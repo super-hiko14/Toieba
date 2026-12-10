@@ -1,0 +1,227 @@
+using System.Diagnostics;
+using Microsoft.Win32;
+
+namespace Toieba;
+
+/// <summary>
+/// インストーラーを別に作らず、この exe 自身が「自分をインストールする」。
+///   インストール先: %LOCALAPPDATA%\Programs\Toieba\Toieba.exe (管理者権限いらない・ユーザーごと)
+///   スタートメニューにショートカット、Windows の「アプリ」にアンインストールの項目を作る。
+/// </summary>
+static class Installer
+{
+    public const string MutexName = "Toieba.SingleInstance", ShowEventName = "Toieba.Show", QuitEventName = "Toieba.Quit";
+    public const string Publisher = "Super Hiko14";
+    public const string DownloadPage = "https://super-hiko14.com/monooki/toieba-windows/";
+
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "Toieba";
+    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Toieba";
+
+    public static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Toieba");
+    public static string InstalledExe => Path.Combine(InstallDir, "Toieba.exe");
+    static string ShortcutPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "トイエバ.lnk");
+
+    public static string CurrentExe => Environment.ProcessPath ?? Application.ExecutablePath;
+    public static bool IsRunningInstalled => SamePath(CurrentExe, InstalledExe);
+    public static bool IsInstalled => File.Exists(InstalledExe);
+    public static Version CurrentVersion => typeof(Installer).Assembly.GetName().Version ?? new Version(1, 0);
+    public static string VersionText => CurrentVersion.ToString(3);
+
+    static bool SamePath(string a, string b) =>
+        string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>セットアップ画面を出すか。インストール先から開いたとき・開発用の引数があるとき・「このまま使う」を選んだ場所なら出さない。</summary>
+    public static bool ShouldOfferSetup(string[] args)
+    {
+        if (IsRunningInstalled || args.Any(a => a.StartsWith("--"))) return false;
+        var portable = AppSettings.LoadFile().PortablePath;
+        return portable == null || !SamePath(portable, CurrentExe);
+    }
+
+    public static Version? InstalledVersion()
+    {
+        try { return IsInstalled && Version.TryParse(FileVersionInfo.GetVersionInfo(InstalledExe).FileVersion, out var v) ? v : null; }
+        catch (Exception) { return null; }
+    }
+
+    // ===================== 起動時に開始 =====================
+    public static bool IsAutoStart()
+    {
+        try { using var k = Registry.CurrentUser.OpenSubKey(RunKey); return k?.GetValue(RunName) is string; }
+        catch (Exception) { return false; }
+    }
+
+    public static void SetAutoStart(bool on, string? exe = null)
+    {
+        try
+        {
+            using var k = Registry.CurrentUser.CreateSubKey(RunKey);
+            if (on) k.SetValue(RunName, "\"" + (exe ?? CurrentExe) + "\"");
+            else k.DeleteValue(RunName, false);
+        }
+        catch (Exception) { }
+    }
+
+    // ===================== インストール =====================
+    static bool IsRunning()
+    {
+        if (!Mutex.TryOpenExisting(MutexName, out var m)) return false;
+        m.Dispose();
+        return true;
+    }
+
+    /// <summary>
+    /// 動いているトイエバに終わってもらう (上書き・削除できるように)。
+    /// force のときは、「終わって」の合図を知らない古い版 (1.0) を強制終了する。
+    /// </summary>
+    public static void StopRunning(bool force = true)
+    {
+        try
+        {
+            if (!IsRunning()) return;
+            if (EventWaitHandle.TryOpenExisting(QuitEventName, out var quit))
+            {
+                using (quit) quit.Set();
+                for (int i = 0; i < 40 && IsRunning(); i++) Thread.Sleep(100);   // 最大 4 秒待つ
+            }
+            if (!force || !IsRunning()) return;
+            int self = Environment.ProcessId;
+            foreach (var p in Process.GetProcessesByName("Toieba"))
+            {
+                using (p)
+                {
+                    if (p.Id == self) continue;
+                    try { p.Kill(); p.WaitForExit(3000); } catch (Exception) { }
+                }
+            }
+        }
+        catch (Exception) { }
+    }
+
+    /// <summary>この exe をインストール先にコピーして、ショートカットなどを作る。失敗したら理由を返す。</summary>
+    public static string? Install(bool autoStart, bool startMenu, bool force = true)
+    {
+        try
+        {
+            StopRunning(force);
+            Directory.CreateDirectory(InstallDir);
+            Exception? last = null;
+            for (int i = 0; i < 10; i++)   // 終わりきる前だと上書きできないので、少し待ちながら何度か試す
+            {
+                try { File.Copy(CurrentExe, InstalledExe, true); last = null; break; }
+                catch (IOException e) { last = e; Thread.Sleep(300); }
+            }
+            if (last != null) throw last;
+
+            if (startMenu) CreateShortcut(ShortcutPath, InstalledExe);
+            else if (File.Exists(ShortcutPath)) File.Delete(ShortcutPath);
+            SetAutoStart(autoStart, InstalledExe);
+            WriteUninstallEntry();
+
+            // 「このまま使う」で覚えていた場所は、もういらない
+            var s = AppSettings.LoadFile();
+            if (s.PortablePath != null) { s.PortablePath = null; s.Save(); }
+            return null;
+        }
+        catch (Exception e) { return e.Message; }
+    }
+
+    static void WriteUninstallEntry()
+    {
+        using var k = Registry.CurrentUser.CreateSubKey(UninstallKey);
+        k.SetValue("DisplayName", "トイエバ");
+        k.SetValue("DisplayVersion", VersionText);
+        k.SetValue("Publisher", Publisher);
+        k.SetValue("DisplayIcon", InstalledExe + ",0");
+        k.SetValue("InstallLocation", InstallDir);
+        k.SetValue("UninstallString", "\"" + InstalledExe + "\" --uninstall");
+        k.SetValue("URLInfoAbout", DownloadPage);
+        k.SetValue("HelpLink", DownloadPage);
+        k.SetValue("NoModify", 1, RegistryValueKind.DWord);
+        k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+        k.SetValue("EstimatedSize", (int)Math.Max(1, new FileInfo(InstalledExe).Length / 1024), RegistryValueKind.DWord);
+        k.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
+    }
+
+    static void CreateShortcut(string lnk, string target)
+    {
+        // WScript.Shell は Windows に最初から入っている COM。ショートカット作りに使う
+        var type = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell");
+        dynamic shell = Activator.CreateInstance(type)!;
+        try
+        {
+            dynamic sc = shell.CreateShortcut(lnk);
+            sc.TargetPath = target;
+            sc.WorkingDirectory = Path.GetDirectoryName(target);
+            sc.IconLocation = target + ",0";
+            sc.Description = "打てば返る万能ボックス";
+            sc.Save();
+        }
+        finally { System.Runtime.InteropServices.Marshal.FinalReleaseComObject(shell); }
+    }
+
+    public static void Launch(string exe, string args = "")
+    {
+        try { Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe) }); }
+        catch (Exception) { }
+    }
+
+    // ===================== アンインストール =====================
+    public static void Uninstall(bool quiet = false)
+    {
+        bool ja = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
+        string T(string j, string e) => ja ? j : e;
+        if (quiet) { RemoveEverything(false, quiet); return; }
+
+        var removeData = new TaskDialogVerificationCheckBox(T("設定と ToDo・ブックマークなどのデータも削除する", "Also delete settings and data (ToDo, bookmarks, ...)"));
+        var yes = new TaskDialogButton(T("アンインストール", "Uninstall"));
+        var page = new TaskDialogPage
+        {
+            Caption = "トイエバ",
+            Heading = T("トイエバをアンインストールしますか?", "Uninstall Toieba?"),
+            Text = T("このパソコンからトイエバを削除します。", "Toieba will be removed from this PC."),
+            Icon = TaskDialogIcon.Warning,
+            Verification = removeData,
+            Buttons = { yes, TaskDialogButton.Cancel },
+            DefaultButton = TaskDialogButton.Cancel,
+        };
+        if (TaskDialog.ShowDialog(page) != yes) return;
+        RemoveEverything(removeData.Checked, false);
+    }
+
+    static void RemoveEverything(bool removeData, bool quiet)
+    {
+        bool ja = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
+        string T(string j, string e) => ja ? j : e;
+        StopRunning();
+        try { if (File.Exists(ShortcutPath)) File.Delete(ShortcutPath); } catch (Exception) { }
+        // 起動時の登録は、インストール先を指しているときだけ消す (別の場所の exe を登録していたらそのまま)
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(RunKey, true);
+            if (k?.GetValue(RunName) is string v && v.Contains(InstallDir, StringComparison.OrdinalIgnoreCase)) k.DeleteValue(RunName, false);
+        }
+        catch (Exception) { }
+        try { Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false); } catch (Exception) { }
+
+        var dirs = new List<string> { InstallDir };
+        if (removeData) dirs.AddRange([AppSettings.DataDir, Path.GetDirectoryName(AppSettings.ConfigPath)!]);
+        if (!quiet) TaskDialog.ShowDialog(new TaskDialogPage
+        {
+            Caption = "トイエバ",
+            Heading = T("アンインストールしました", "Toieba was uninstalled"),
+            Text = T("使ってくれてありがとうございました。", "Thanks for using Toieba."),
+            Icon = TaskDialogIcon.Information,
+            Buttons = { TaskDialogButton.OK },
+        });
+
+        // 動いている自分自身は消せないので、終わったあとに cmd に消してもらう
+        var rm = string.Join(" & ", dirs.Distinct().Select(d => $"rmdir /s /q \"{d}\""));
+        try
+        {
+            Process.Start(new ProcessStartInfo("cmd.exe", $"/c ping 127.0.0.1 -n 3 > nul & {rm}")
+            { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden, WorkingDirectory = Path.GetTempPath() });
+        }
+        catch (Exception) { }
+    }
+}

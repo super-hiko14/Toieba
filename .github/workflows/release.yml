@@ -1,0 +1,50 @@
+# v1.2.0 のようなタグを push すると、Toieba.exe をビルドして Releases に載せる
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Check the version matches the tag
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          $ver = [regex]::Match([IO.File]::ReadAllText("$PWD/src/Toieba.csproj"), '<Version>([^<]+)</Version>').Groups[1].Value
+          if ($tag -ne $ver) { throw "Tag v$tag does not match <Version>$ver</Version> in src/Toieba.csproj" }
+
+      - name: Build
+        run: dotnet publish src -c Release -o dist
+
+      - name: Checksum
+        id: sum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/Toieba.exe -Algorithm SHA256).Hash.ToLower()
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Toieba.exe
+          generate_release_notes: true
+          body: |
+            ### ダウンロード
+            下の **Toieba.exe** を開いて「インストール」を押すだけです (Windows 10 / 11, 64 ビット)。
+            「Windows によって PC が保護されました」と出たら「詳細情報」→「実行」を押してください。
+
+            変更点は [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) を見てください。
+
+            SHA-256: `${{ steps.sum.outputs.sha256 }}`

@@ -1,0 +1,17 @@
+# ビルドでできるもの
+bin/
+obj/
+out/
+dist/
+publish/
+
+# エディタ・IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
