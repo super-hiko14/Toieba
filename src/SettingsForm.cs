@@ -126,7 +126,8 @@ sealed class SettingsForm : Form
     object State() => new
     {
         hotkey = launcher.ActiveHotkey ?? cfg.Hotkey, capturing, keyNote, keyTone,
-        apps = cfg.SearchApps, places = cfg.SearchPlaces, files = cfg.SearchFiles, web = cfg.SearchWeb,
+        apps = cfg.SearchApps, places = cfg.SearchPlaces, files = cfg.SearchFilesWhileTyping, web = cfg.SearchWeb,
+        count = Math.Clamp(cfg.SearchCount, 3, 8), minChars = Math.Clamp(cfg.SearchMinChars, 1, 3), prefix = cfg.FilePrefix, hiddenCount = launcher.HiddenCount,
         auto = Installer.IsAutoStart(), checkUpdates = cfg.CheckUpdates, version = Installer.VersionText,
         updateNote, updateBtn, updateBusy, usageCleared,
     };
@@ -170,11 +171,30 @@ sealed class SettingsForm : Form
                 {
                     case "apps": cfg.SearchApps = v; break;
                     case "places": cfg.SearchPlaces = v; break;
-                    case "files": cfg.SearchFiles = v; break;
+                    case "files": cfg.SearchFilesWhileTyping = v; break;
                     case "web": cfg.SearchWeb = v; break;
                     default: return;
                 }
                 launcher.SearchSettingsChanged();
+                break;
+            case "count":
+                cfg.SearchCount = Math.Clamp(m["value"]?.GetValue<int>() ?? 5, 3, 8);
+                launcher.SearchSettingsChanged();
+                break;
+            case "minChars":
+                cfg.SearchMinChars = Math.Clamp(m["value"]?.GetValue<int>() ?? 1, 1, 3);
+                launcher.SearchSettingsChanged();
+                break;
+            case "prefix":
+                // 空白なしの短い言葉だけ。空にしたら「f」に戻す
+                var p = new string((m["value"]?.GetValue<string>() ?? "").Where(c => !char.IsWhiteSpace(c) && !char.IsControl(c)).Take(12).ToArray());
+                cfg.FilePrefix = p.Length > 0 ? p : "f";
+                launcher.SearchSettingsChanged();
+                Push();
+                break;
+            case "resetHidden":
+                launcher.ResetHidden();
+                Push();
                 break;
             case "resetUsage":
                 launcher.ResetSearchUsage();

@@ -18,10 +18,18 @@ sealed class AppSettings
     public bool SearchApps { get; set; } = true;
     /// <summary>Windows の設定ページ・よく使うフォルダ・PC のロック。</summary>
     public bool SearchPlaces { get; set; } = true;
-    /// <summary>打っている途中にもファイルを探す (「f 」で始めたときは、これに関係なく探す)。</summary>
-    public bool SearchFiles { get; set; } = true;
+    /// <summary>打っている途中にもファイルを探す。ふだんは出さず、「f 」で始めたときだけ探す。</summary>
+    public bool SearchFilesWhileTyping { get; set; }
     /// <summary>候補のいちばん下の「ウェブで検索」。</summary>
     public bool SearchWeb { get; set; } = true;
+    /// <summary>アプリや設定の候補をいくつまで出すか (3 / 5 / 8)。</summary>
+    public int SearchCount { get; set; } = 5;
+    /// <summary>何文字打ったら候補を出し始めるか (1〜3)。</summary>
+    public int SearchMinChars { get; set; } = 1;
+    /// <summary>これで始めるとファイルだけを探す (「f 」「ファイル 」はいつでも使える)。</summary>
+    public string FilePrefix { get; set; } = "f";
+    /// <summary>候補で Ctrl+Delete を押して「出さない」にしたもの (種類:場所)。</summary>
+    public List<string> SearchHidden { get; set; } = [];
     /// <summary>「インストールせずに使う」を選んだ exe の場所 (ここから開いたときはセットアップ画面を出さない)。</summary>
     public string? PortablePath { get; set; }
 

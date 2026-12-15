@@ -197,16 +197,22 @@ sealed class Search : IDisposable
         outList.AddRange(paths);
         if (paths.Count > 0 && files < 2) return outList;
 
+        // 決めた文字数より短いうちは出さない (「f 」で始めたときは別)
+        var hidden = cfg.SearchHidden.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (files < 2 && Norm(q).Length < Math.Clamp(cfg.SearchMinChars, 1, 3)) return outList;
+
         if (files < 2)
         {
             var refresh = RefreshAppsAsync();
             // 起動した直後で、まだ一覧を読んでいる途中なら、読み終わるのを少し待つ (空の一覧で答えないように)
             if (apps.Count == 0 && !refresh.IsCompleted) await Task.WhenAny(refresh, Task.Delay(3000, ct));
             var nq = Norm(q);
-            // 短い入力ほど少なく: 1 文字なら 3 件、2 文字なら 5 件まで
-            int take = nq.Length <= 1 ? 3 : nq.Length == 2 ? 5 : 6;
+            // 出す数は設定で決める (3 / 5 / 8)。ただし 1 文字のうちは 3 件まで
+            int count = Math.Clamp(cfg.SearchCount, 3, 8);
+            int take = nq.Length <= 1 ? Math.Min(3, count) : count;
             // 設定で外したものは探さない
-            var pool = (cfg.SearchApps ? apps : []).Concat(cfg.SearchPlaces ? Builtins : []);
+            var pool = (cfg.SearchApps ? apps : []).Concat(cfg.SearchPlaces ? Builtins : [])
+                .Where(e => !hidden.Contains(e.Kind + ":" + e.Target));
             var named = pool
                 .Select(e => (e, s: Match(e, nq)))
                 .Where(x => x.s > 0)
@@ -218,13 +224,13 @@ sealed class Search : IDisposable
             outList.AddRange(named);
         }
         // 名前がぴったり合うアプリなどがあれば、打つたびのファイル検索はしない (notepad → メモ帳 だけでいい)
-        if (files == 1 && (outList.Any(f => f.Score >= 900) || !cfg.SearchFiles)) files = 0;
+        if (files == 1 && (outList.Any(f => f.Score >= 900) || !cfg.SearchFilesWhileTyping)) files = 0;
 
         // 打つたびのファイル検索は 3 文字から (日本語などは 2 文字から)。「f 」を付けたときは 1 文字から
         var nf = Norm(q);
         if (files == 2 || (files == 1 && (nf.Length >= 3 || (nf.Length == 2 && nf.Any(c => c > 0x2E80)))))
         {
-            try { outList.AddRange(await FileSearch.FindAsync(q, files == 2 ? 12 : 4, strict: files == 1, ct)); }
+            try { outList.AddRange((await FileSearch.FindAsync(q, files == 2 ? 12 : 4, strict: files == 1, ct)).Where(f => !hidden.Contains(f.Kind + ":" + f.Target))); }
             catch (OperationCanceledException) { throw; }
             catch (Exception) { }
         }

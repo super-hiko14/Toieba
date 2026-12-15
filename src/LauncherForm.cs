@@ -143,13 +143,17 @@ sealed class LauncherForm : Form
     void PostHello() => Post(new
     {
         type = "hello", hotkey = activeHotkey ?? T("トレイアイコン", "The tray icon"), version = Installer.VersionText, features = new[] { "launch" },
-        launch = new { web = cfg.SearchWeb },
+        launch = new { web = cfg.SearchWeb, filePrefix = cfg.FilePrefix, hide = true },
     });
 
     /// <summary>設定画面で検索の設定を変えたら、ページにも伝える。</summary>
     public void SearchSettingsChanged() { cfg.Save(); if (pageReady) PostHello(); }
 
     public void ResetSearchUsage() => search.ResetUsage();
+
+    /// <summary>Ctrl+Delete で「出さない」にした候補の数と、それを全部戻す (設定画面から)。</summary>
+    public int HiddenCount => cfg.SearchHidden.Count;
+    public void ResetHidden() { cfg.SearchHidden.Clear(); cfg.Save(); }
 
     public void SuspendHotkey()
     {
@@ -332,6 +336,14 @@ sealed class LauncherForm : Form
                     _ = FindAsync(m.GetProperty("q").GetString() ?? "", m.GetProperty("seq").GetInt32(),
                                   m.TryGetProperty("files", out var fl) && fl.ValueKind == JsonValueKind.Number ? fl.GetInt32() : 0);
                     break;
+                case "hideFound":
+                    // この候補を次から出さない (設定画面で戻せる)
+                    if (m.GetProperty("id").GetString() is string hid && found.TryGetValue(hid, out var hf))
+                    {
+                        var key = hf.Kind + ":" + hf.Target;
+                        if (!cfg.SearchHidden.Contains(key, StringComparer.OrdinalIgnoreCase)) { cfg.SearchHidden.Add(key); cfg.Save(); }
+                    }
+                    break;
                 case "launch":
                     if (m.GetProperty("id").GetString() is string id && found.TryGetValue(id, out var f))
                     {
@@ -352,6 +364,7 @@ sealed class LauncherForm : Form
         searchCts?.Cancel();
         var cts = searchCts = new CancellationTokenSource();
         files = Math.Clamp(files, 0, 2);
+        if (files == 1 && !cfg.SearchFilesWhileTyping) files = 0;   // ふだんは「f 」のときだけファイルを探す
         try
         {
             // アプリや設定はすぐ返す。ファイルも探すときは、打ち終わるのを少し待ってから、もう一度ぜんぶを返す
