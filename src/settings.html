@@ -1,0 +1,188 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- アプリの設定画面 (SettingsForm が WebView2 で開く)。中身の値と操作はすべて SettingsForm とのやりとりで決まる -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Zen+Kaku+Gothic+Antique:wght@400;500;700&display=swap');
+:root{--card:#21201D;--ink:#ECE9E2;--sub:#8E897F;--line:#35332E;--acc:#95af9d;--off:#45423b;--edge:#4a5a4f;--bad:#e3998a;--warn:#d9b872;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--card);color:var(--ink);overflow:hidden}
+body{width:560px;padding:4px 28px 18px;font:13.5px/1.5 "Zen Kaku Gothic Antique","Yu Gothic UI",sans-serif;-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+button{all:unset;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hero{text-align:center;padding:16px 0 20px;border-bottom:1px solid var(--line)}
+.lab{font-size:11.5px;color:var(--sub);letter-spacing:.06em}
+.caps{display:inline-flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0 12px;padding:4px 8px 10px;border-radius:14px;cursor:pointer}
+kbd{min-width:64px;padding:14px 18px 12px;border-radius:10px;background:#2b2925;border:1px solid #3d3a34;box-shadow:0 4px 0 #0f0e0d,inset 0 1px 0 #3a3731;font:600 17px/1.2 "Josefin Sans","Yu Gothic UI",sans-serif;color:var(--ink);text-align:center}
+kbd.wide{min-width:150px}
+.plus{color:var(--sub);font-size:18px}
+.caps:hover kbd{border-color:#47443d}
+.caps.wait kbd{border-color:var(--edge);color:var(--sub)}
+.btns{display:flex;justify-content:center;align-items:center;gap:6px}
+.pill{font-size:12px;color:var(--acc);border:1px solid var(--edge);padding:5px 14px;border-radius:20px}
+.pill:hover{background:#2a2f2b}
+.ghost{font-size:12px;color:var(--sub);padding:5px 10px;border-radius:20px}
+.ghost:hover{color:var(--ink)}
+.keynote{font-size:11.5px;color:var(--sub);margin-top:10px;min-height:1.5em}
+.bad{color:var(--bad)!important}.warn{color:var(--warn)!important}.good{color:var(--acc)!important}
+h3{font:600 11px "Josefin Sans","Zen Kaku Gothic Antique","Yu Gothic UI",sans-serif;letter-spacing:.14em;color:var(--sub);margin:20px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:flex;align-items:center;gap:6px;padding:7px 11px 7px 9px;border-radius:20px;border:1px solid var(--line);color:var(--sub);font-size:12px;white-space:nowrap}
+.chip::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid var(--off);box-sizing:border-box}
+.chip:hover{border-color:#4a4740}
+.chip.on{color:var(--ink);border-color:var(--edge);background:#2a2f2b}
+.chip.on::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px #2a2f2b}
+.note{font-size:11.5px;color:var(--sub);margin-top:8px}
+.link{color:var(--acc);cursor:pointer}
+.link:hover{text-decoration:underline}
+.link.done{color:var(--sub);cursor:default;text-decoration:none}
+.row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 0;font-size:13px}
+.sw{width:34px;height:20px;border-radius:10px;position:relative;flex:none;background:var(--off);transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.row.on .sw{background:var(--acc)}.row.on .sw::after{left:17px}
+.upd{margin-top:6px;padding:10px 12px;border-radius:10px;background:#2a2925;font-size:12px;color:var(--sub);white-space:pre-line}
+.upd:empty{display:none}
+.more{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:8px;font-size:12px}
+.more .link+.link::before{content:"·";color:var(--sub);margin:0 8px;display:inline-block}
+.foot{display:flex;align-items:center;gap:14px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.foot b{font:600 12px "Josefin Sans","Zen Kaku Gothic Antique","Yu Gothic UI",sans-serif;color:var(--ink)}
+.foot .pill{margin-left:auto}
+.busy{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="hero">
+  <p class="lab" id="lab"></p>
+  <div class="caps" id="caps" tabindex="0" role="button"></div>
+  <div class="btns"><button class="pill" id="change"></button><button class="ghost" id="reset"></button></div>
+  <p class="keynote" id="keynote"></p>
+</div>
+
+<h3 id="hSearch"></h3>
+<div class="chips" id="chips"></div>
+<p class="note" id="searchNote"></p>
+<p class="note"><span class="link" id="usage" tabindex="0" role="button"></span></p>
+
+<h3 id="hStart"></h3>
+<button class="row" id="auto"><span></span><i class="sw"></i></button>
+<button class="row" id="notify"><span></span><i class="sw"></i></button>
+<p class="upd" id="upd"></p>
+
+<h3 id="hMore"></h3>
+<p class="note" id="moreNote"></p>
+<p class="more"><span class="link" data-open="download" tabindex="0" role="button"></span><span class="link" data-open="web" tabindex="0" role="button"></span><span class="link" data-open="file" tabindex="0" role="button"></span></p>
+
+<div class="foot"><b id="ver"></b><span class="link" id="update" tabindex="0" role="button"></span><button class="pill" id="close"></button></div>
+
+<script>
+const INIT = /*INIT*/null;
+const ja = INIT.ja, L = (j, e) => ja ? j : e;
+let S = INIT.state;
+const $ = id => document.getElementById(id);
+const post = m => chrome.webview.postMessage(m);
+
+// ---- 決まった文字 ----
+$('lab').textContent = L('呼び出しキー', 'Hotkey');
+$('change').textContent = L('キーを変える', 'Change key');
+$('reset').textContent = L('既定に戻す', 'Reset');
+$('hSearch').textContent = L('検索の候補', 'SEARCH RESULTS');
+$('searchNote').textContent = L('答えといっしょに出す候補です。「f 」で始めると、いつでもファイルだけを探せます。',
+                                'Listed alongside the answer. Start with "f " to search files only, anytime.');
+$('hStart').textContent = L('起動と更新', 'STARTUP & UPDATES');
+$('auto').firstChild.textContent = L('Windows の起動時に開始', 'Start with Windows');
+$('notify').firstChild.textContent = L('新しいバージョンを知らせる', 'Notify me about new versions');
+$('hMore').textContent = L('そのほか', 'MORE');
+$('moreNote').textContent = L('テーマ・言語・テーマカラーは、入力欄の歯車 (または「設定」と入力) から変えられます。',
+                              'Theme, language and accent color are in Toieba\'s own settings (the gear, or type "settings").');
+const opens = { download: L('ダウンロードページ', 'Download page'), web: L('ブラウザ版', 'Web version'), file: L('設定ファイル', 'Settings file') };
+document.querySelectorAll('[data-open]').forEach(el => { el.textContent = opens[el.dataset.open]; el.onclick = () => post({ type: 'open', what: el.dataset.open }); });
+$('close').textContent = L('閉じる', 'Close');
+
+const CHIPS = [['apps', L('アプリ', 'Apps')], ['places', L('Windows の設定・フォルダ', 'Windows settings & folders')], ['files', L('ファイル', 'Files')], ['web', L('ウェブで検索', 'Web search')]];
+$('chips').innerHTML = CHIPS.map(([k, t]) => `<button class="chip" data-k="${k}"></button>`).join('');
+document.querySelectorAll('.chip').forEach((el, i) => {
+  el.textContent = CHIPS[i][1];
+  el.onclick = () => { S[el.dataset.k] = !S[el.dataset.k]; render(); post({ type: 'toggle', name: el.dataset.k, value: S[el.dataset.k] }); };
+});
+
+// ---- キーの表示 ----
+const NAMES = { Oemcomma: ',', OemPeriod: '.', OemMinus: '-', Oemplus: ';', OemQuestion: '/', OemSemicolon: ':', Oemtilde: '@', OemOpenBrackets: '[', OemCloseBrackets: ']', Oem6: ']', OemPipe: '\\', Oem5: '\\', OemQuotes: '^', Oem7: '^', OemBackslash: '\\', Return: 'Enter', Back: 'Backspace', Next: 'PageDown', Prior: 'PageUp', Capital: 'CapsLock' };
+function keyLabel(p) {
+  if (/^D\d$/.test(p)) return p.slice(1);
+  if (/^NumPad\d$/i.test(p)) return 'Num ' + p.slice(-1);
+  return NAMES[p] || p;
+}
+function drawCaps() {
+  const caps = $('caps');
+  caps.replaceChildren();
+  S.hotkey.split('+').forEach((p, i) => {
+    if (i) { const s = document.createElement('span'); s.className = 'plus'; s.textContent = '+'; caps.append(s); }
+    const k = document.createElement('kbd');
+    k.textContent = keyLabel(p.trim());
+    if (/^space$/i.test(p.trim())) k.className = 'wide';
+    caps.append(k);
+  });
+}
+
+function render() {
+  drawCaps();
+  $('caps').classList.toggle('wait', S.capturing);
+  $('change').textContent = S.capturing ? L('やめる', 'Cancel') : L('キーを変える', 'Change key');
+  $('keynote').textContent = S.keyNote;
+  $('keynote').className = 'keynote ' + (S.keyTone || '');
+  document.querySelectorAll('.chip').forEach(el => { el.classList.toggle('on', !!S[el.dataset.k]); el.setAttribute('aria-pressed', !!S[el.dataset.k]); });
+  $('auto').classList.toggle('on', S.auto);
+  $('notify').classList.toggle('on', S.checkUpdates);
+  const u = $('usage');
+  u.textContent = S.usageCleared ? L('消しました (よく開くものを上に出す並びが最初からになります)', 'Cleared. The usual order starts over.') : L('よく開くものの記録を消す', 'Forget what I open often');
+  u.classList.toggle('done', S.usageCleared);
+  $('upd').textContent = S.updateNote;
+  $('ver').textContent = L('トイエバ', 'Toieba') + ' v' + S.version;
+  $('update').textContent = S.updateBtn;
+  $('update').classList.toggle('busy', S.updateBusy);
+  sendSize();
+}
+
+let lastH = 0;
+function sendSize() {
+  const h = Math.ceil(document.documentElement.scrollHeight);
+  if (h !== lastH) { lastH = h; post({ type: 'size', h }); }
+}
+
+// ---- 操作 ----
+const capture = on => post({ type: 'capture', on });
+$('caps').onclick = () => capture(!S.capturing);
+$('change').onclick = () => capture(!S.capturing);
+$('reset').onclick = () => post({ type: 'resetKey' });
+$('usage').onclick = () => { if (!S.usageCleared) post({ type: 'resetUsage' }); };
+$('auto').onclick = () => { S.auto = !S.auto; render(); post({ type: 'auto', value: S.auto }); };
+$('notify').onclick = () => { S.checkUpdates = !S.checkUpdates; render(); post({ type: 'checkUpdates', value: S.checkUpdates }); };
+$('update').onclick = () => { if (!S.updateBusy) post({ type: 'update' }); };
+$('close').onclick = () => post({ type: 'close' });
+addEventListener('blur', () => { if (S.capturing) capture(false); });
+
+// キー入力。Ctrl / Alt を含む組み合わせはふつうアプリ側が先に受け取るが、届いたときはここで拾う
+addEventListener('keydown', e => {
+  if (S.capturing) {
+    e.preventDefault();
+    if (['Control', 'Alt', 'Shift', 'Meta', 'AltGraph'].includes(e.key)) return;
+    if (e.key === 'Escape' && !e.ctrlKey && !e.altKey) { capture(false); return; }
+    if (!e.ctrlKey && !e.altKey) { post({ type: 'plainKey' }); return; }
+    if (e.keyCode) post({ type: 'combo', ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, vk: e.keyCode });
+    return;
+  }
+  if (e.key === 'Escape') { e.preventDefault(); post({ type: 'close' }); return; }
+  const t = document.activeElement;
+  if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute('role') === 'button') { e.preventDefault(); t.click(); }
+}, true);
+addEventListener('contextmenu', e => e.preventDefault());
+
+chrome.webview.addEventListener('message', e => { S = e.data; render(); });
+
+render();
+// 字の形がそろってから大きさを測って見せる (つながらないときは手持ちの字で)
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(() => { lastH = 0; sendSize(); post({ type: 'ready' }); });
+</script>
+</body>
+</html>

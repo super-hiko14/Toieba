@@ -12,7 +12,8 @@
 | --- | --- |
 | `src/Program.cs` | 起動。セットアップ画面を出すか、二重起動か、などの振り分け |
 | `src/LauncherForm.cs` | 入力欄のウィンドウ本体。呼び出しキー・高さ合わせ・クリップボード・タイマー通知・トレイ |
-| `src/SettingsForm.cs` | トレイの「設定」画面 (呼び出しキー・起動時に開始・更新の確認) |
+| `src/SettingsForm.cs` | トレイの「設定」画面 (呼び出しキー・検索の候補・起動時に開始・更新の確認)。値と操作はここが持ち、見た目は `src/settings.html` を WebView2 で描く |
+| `src/settings.html` | 設定画面の見た目 (exe に埋め込み)。`chrome.webview.postMessage` で SettingsForm とやりとりする。`Toieba.exe --settings` で起動直後に開ける |
 | `src/SetupForm.cs` / `src/Installer.cs` | exe 自身がインストーラーを兼ねる (`%LOCALAPPDATA%\Programs\Toieba`) |
 | `src/Updater.cs` | 1 日 1 回 `version.json` を見て、新しい版があれば知らせる |
 | `src/AppSettings.cs` | `%APPDATA%\Toieba\settings.json` (開くページの URL と呼び出しキー) |

@@ -34,4 +34,9 @@
     <PackageReference Include="System.Data.OleDb" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 設定画面の見た目 (SettingsForm が読み込む) -->
+    <EmbeddedResource Include="settings.html" LogicalName="Toieba.settings.html" />
+  </ItemGroup>
+
 </Project>

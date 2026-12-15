@@ -10,7 +10,7 @@ static class Native
     public const int CS_DROPSHADOW = 0x00020000;
     public const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_SHIFT = 0x4, MOD_WIN = 0x8, MOD_NOREPEAT = 0x4000;
 
-    const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20, DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWA_BORDER_COLOR = 34;
+    const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20, DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWA_BORDER_COLOR = 34, DWMWA_CAPTION_COLOR = 35, DWMWA_TEXT_COLOR = 36;
     const int DWMWCP_ROUND = 2;
 
     [DllImport("user32.dll", SetLastError = true)]
@@ -75,6 +75,14 @@ static class Native
         DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref colorRef, sizeof(int));
         int d = dark ? 1 : 0;
         DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref d, sizeof(int));
+    }
+
+    /// <summary>タイトルバーの地の色と文字の色 (Windows 11。10 では何も起きない)。</summary>
+    public static void SetCaption(IntPtr hwnd, Color caption, Color text)
+    {
+        int c = caption.R | (caption.G << 8) | (caption.B << 16), t = text.R | (text.G << 8) | (text.B << 16);
+        DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref c, sizeof(int));
+        DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, ref t, sizeof(int));
     }
 
     /// <summary>その画面の拡大率 (100% = 1.0)。</summary>

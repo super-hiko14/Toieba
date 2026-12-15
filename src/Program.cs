@@ -49,6 +49,7 @@ static class Program
         }, null, Timeout.Infinite, true);
 
         _ = form.StartAsync();
+        if (args.Contains("--settings")) form.OpenSettings();   // 起動してすぐ設定画面を開く (確かめる用)
         Application.Run();   // ウィンドウは隠れたまま常駐する (終了はトレイから)
         waitShow.Unregister(null);
         waitQuit.Unregister(null);
