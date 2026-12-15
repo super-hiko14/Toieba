@@ -66,6 +66,32 @@ sealed class SettingsForm : Form
         auto.CheckedChanged += (_, _) => Installer.SetAutoStart(auto.Checked);
         col.Controls.Add(auto);
 
+        // ---- 検索の候補 ----
+        col.Controls.Add(Heading(T("検索の候補", "Search results")));
+        col.Controls.Add(Note(T("入力欄に打ったとき、答えといっしょに出す候補です。", "What to list alongside the answer as you type.")));
+        var picks = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0, 6, 0, 0) };
+        CheckBox Pick(string text, bool value, Action<bool> set)
+        {
+            var c = new CheckBox { Text = text, AutoSize = true, Checked = value, Margin = new Padding(0, 0, 24, 4) };
+            c.CheckedChanged += (_, _) => { set(c.Checked); launcher.SearchSettingsChanged(); };
+            return c;
+        }
+        picks.Controls.Add(Pick(T("アプリ", "Apps"), cfg.SearchApps, v => cfg.SearchApps = v));
+        picks.Controls.Add(Pick(T("Windows の設定・フォルダ", "Windows settings & folders"), cfg.SearchPlaces, v => cfg.SearchPlaces = v));
+        picks.Controls.Add(Pick(T("ファイル", "Files"), cfg.SearchFiles, v => cfg.SearchFiles = v));
+        picks.Controls.Add(Pick(T("ウェブで検索", "Web search"), cfg.SearchWeb, v => cfg.SearchWeb = v));
+        col.Controls.Add(picks);
+        col.Controls.Add(Note(T("ファイルを外しても、「f 」で始めればいつでもファイルだけを探せます。",
+                                "Even with Files off, start with \"f \" to search files only.")));
+        var resetUsage = new LinkLabel { Text = T("よく開くものの記録を消す", "Forget what I open often"), AutoSize = true, Margin = new Padding(0, 6, 0, 0) };
+        resetUsage.LinkClicked += (_, _) =>
+        {
+            launcher.ResetSearchUsage();
+            resetUsage.Text = T("消しました (よく開くものを上に出す並びが最初からになります)", "Cleared. The usual order starts over.");
+            resetUsage.Enabled = false;
+        };
+        col.Controls.Add(resetUsage);
+
         // ---- 更新 ----
         col.Controls.Add(Heading(T("バージョン", "Version")));
         var verRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };

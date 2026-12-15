@@ -57,7 +57,7 @@ sealed class LauncherForm : Form
     {
         this.headless = headless;
         cfg = settings;
-        search = new Search(ja);
+        search = new Search(ja, cfg);
         baseUri = new Uri(cfg.Url);
         Text = "トイエバ";
         FormBorderStyle = FormBorderStyle.None;
@@ -140,7 +140,16 @@ sealed class LauncherForm : Form
     }
 
     // features: このアプリができること。ページはこれを見て、アプリ版だけの機能を出す
-    void PostHello() => Post(new { type = "hello", hotkey = activeHotkey ?? T("トレイアイコン", "The tray icon"), version = Installer.VersionText, features = new[] { "launch" } });
+    void PostHello() => Post(new
+    {
+        type = "hello", hotkey = activeHotkey ?? T("トレイアイコン", "The tray icon"), version = Installer.VersionText, features = new[] { "launch" },
+        launch = new { web = cfg.SearchWeb },
+    });
+
+    /// <summary>設定画面で検索の設定を変えたら、ページにも伝える。</summary>
+    public void SearchSettingsChanged() { cfg.Save(); if (pageReady) PostHello(); }
+
+    public void ResetSearchUsage() => search.ResetUsage();
 
     public void SuspendHotkey()
     {

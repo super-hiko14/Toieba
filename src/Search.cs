@@ -18,6 +18,7 @@ sealed record Found(string Kind, string Name, string Sub, string Target, string?
 sealed class Search : IDisposable
 {
     readonly bool ja;
+    readonly AppSettings cfg;
     readonly StaWorker sta = new();
     List<Entry> apps = [];
     DateTime appsLoadedAt = DateTime.MinValue;
@@ -28,9 +29,10 @@ sealed class Search : IDisposable
     // 起動に使うもの (名前で探す)。Keys は別名・英語名など
     sealed record Entry(string Kind, string Name, string Sub, string Target, string? Reveal, string? IconSource, string[] Keys);
 
-    public Search(bool ja)
+    public Search(bool ja, AppSettings cfg)
     {
         this.ja = ja;
+        this.cfg = cfg;
         usage = LoadUsage();
     }
 
@@ -203,7 +205,9 @@ sealed class Search : IDisposable
             var nq = Norm(q);
             // 短い入力ほど少なく: 1 文字なら 3 件、2 文字なら 5 件まで
             int take = nq.Length <= 1 ? 3 : nq.Length == 2 ? 5 : 6;
-            var named = apps.Concat(Builtins)
+            // 設定で外したものは探さない
+            var pool = (cfg.SearchApps ? apps : []).Concat(cfg.SearchPlaces ? Builtins : []);
+            var named = pool
                 .Select(e => (e, s: Match(e, nq)))
                 .Where(x => x.s > 0)
                 .Select(x => (x.e, s: x.s + Boost(x.e.Kind + ":" + x.e.Target)))
@@ -214,7 +218,7 @@ sealed class Search : IDisposable
             outList.AddRange(named);
         }
         // 名前がぴったり合うアプリなどがあれば、打つたびのファイル検索はしない (notepad → メモ帳 だけでいい)
-        if (files == 1 && outList.Any(f => f.Score >= 900)) files = 0;
+        if (files == 1 && (outList.Any(f => f.Score >= 900) || !cfg.SearchFiles)) files = 0;
 
         // 打つたびのファイル検索は 3 文字から (日本語などは 2 文字から)。「f 」を付けたときは 1 文字から
         var nf = Norm(q);
@@ -347,6 +351,13 @@ sealed class Search : IDisposable
         if (usage.Count > 500)   // 増えすぎたら少ないものから捨てる
             foreach (var k in usage.OrderBy(x => x.Value).Take(100).Select(x => x.Key).ToList()) usage.Remove(k);
         try { File.WriteAllText(UsagePath, JsonSerializer.Serialize(usage)); } catch (Exception) { }
+    }
+
+    /// <summary>「よく開くものを上に」の記録を消す (設定画面から)。</summary>
+    public void ResetUsage()
+    {
+        usage.Clear();
+        try { File.Delete(UsagePath); } catch (Exception) { }
     }
 
     static Dictionary<string, int> LoadUsage()

@@ -56,7 +56,7 @@ dist\Toieba.exe --url http://localhost:8765/monooki/toieba/ --show
 | ページ → 本体 | `quit` | アプリを終了 |
 | ページ → 本体 | `search` | `{ q, seq, files }` で探す。files: 0 = アプリなどだけ / 1 = ファイルも少し / 2 = ファイルだけ |
 | ページ → 本体 | `launch` | `{ id, reveal }` 候補を開く (reveal ならエクスプローラーで場所を表示) |
-| 本体 → ページ | `hello` | 実際に使っている呼び出しキー・バージョン・`features` (できること。いまは `["launch"]`) |
+| 本体 → ページ | `hello` | 実際に使っている呼び出しキー・バージョン・`features` (できること。いまは `["launch"]`)・`launch.web` (「ウェブで検索」を出すか。設定画面で変えたら送り直す) |
 | 本体 → ページ | `shown` | ウィンドウを出した (入力欄にフォーカスする) |
 | 本体 → ページ | `found` | `{ seq, items: [{ id, kind, name, sub, icon, reveal }] }` 見つかったもの。ファイルも探すときは、アプリなどだけで 1 回、ファイルも入れてもう 1 回返す |
 | 本体 → ページ | `launchFailed` | 開けなかった (`name`, `error`) |

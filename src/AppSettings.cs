@@ -13,6 +13,15 @@ sealed class AppSettings
     public string Hotkey { get; set; } = "Alt+Space";
     /// <summary>新しいバージョンが出たらトレイで知らせる。</summary>
     public bool CheckUpdates { get; set; } = true;
+    // ---- 検索の候補に出すもの (アプリ版だけの機能) ----
+    /// <summary>スタートメニューのアプリ。</summary>
+    public bool SearchApps { get; set; } = true;
+    /// <summary>Windows の設定ページ・よく使うフォルダ・PC のロック。</summary>
+    public bool SearchPlaces { get; set; } = true;
+    /// <summary>打っている途中にもファイルを探す (「f 」で始めたときは、これに関係なく探す)。</summary>
+    public bool SearchFiles { get; set; } = true;
+    /// <summary>候補のいちばん下の「ウェブで検索」。</summary>
+    public bool SearchWeb { get; set; } = true;
     /// <summary>「インストールせずに使う」を選んだ exe の場所 (ここから開いたときはセットアップ画面を出さない)。</summary>
     public string? PortablePath { get; set; }
 
