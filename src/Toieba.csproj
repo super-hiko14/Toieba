@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Toieba</AssemblyName>
     <RootNamespace>Toieba</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Company>Super Hiko14</Company>
     <Authors>Super Hiko14</Authors>
     <Copyright>© 2026 Super Hiko14</Copyright>
@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="System.Data.OleDb" Version="11.0.1" />
   </ItemGroup>
 
 </Project>

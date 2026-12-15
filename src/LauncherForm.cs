@@ -10,7 +10,8 @@ namespace Toieba;
 /// <summary>
 /// 画面中央に出る入力欄だけのウィンドウ。中身は Web 版のページ (…/toieba/?app=1) をそのまま表示しているだけで、
 /// 計算などのロジックは一切持たない。Web を更新すればこのアプリの中身も変わる。
-/// ここが受け持つのは: 呼び出しキー、ウィンドウの出し入れと高さ合わせ、クリップボード、タイマーの通知、トレイ。
+/// ここが受け持つのは: 呼び出しキー、ウィンドウの出し入れと高さ合わせ、クリップボード、タイマーの通知、トレイ、
+/// それとアプリ版だけの「アプリ・ファイルを探して開く」(<see cref="Search"/>)。
 /// </summary>
 sealed class LauncherForm : Form
 {
@@ -46,11 +47,17 @@ sealed class LauncherForm : Form
     string T(string japanese, string english) => ja ? japanese : english;
 
     readonly bool headless;
+    readonly Search search;
+    // ページに渡した検索結果の番号 → 実体。ページには番号しか渡さないので、ページが勝手なものを開かせることはできない
+    readonly Dictionary<string, Found> found = new();
+    int foundSeq;
+    CancellationTokenSource? searchCts;
 
     public LauncherForm(AppSettings settings, bool headless = false)
     {
         this.headless = headless;
         cfg = settings;
+        search = new Search(ja);
         baseUri = new Uri(cfg.Url);
         Text = "トイエバ";
         FormBorderStyle = FormBorderStyle.None;
@@ -88,6 +95,7 @@ sealed class LauncherForm : Form
         reloadTick.Start();
         updateTick.Tick += async (_, _) => { updateTick.Interval = 24 * 60 * 60 * 1000; await CheckUpdateAsync(); };
         updateTick.Start();
+        _ = search.RefreshAppsAsync(true);   // アプリの一覧は先に読んでおく
     }
 
     // タスクバーにも Alt+Tab にも出さない。影つき
@@ -128,8 +136,11 @@ sealed class LauncherForm : Form
     {
         if (openItem != null) openItem.Text = T("開く", "Open") + (activeHotkey != null ? $"  ({activeHotkey})" : "");
         tray.Text = "トイエバ" + (activeHotkey != null ? $" ({activeHotkey})" : "");
-        if (pageReady) Post(new { type = "hello", hotkey = activeHotkey ?? T("トレイアイコン", "The tray icon"), version = Installer.VersionText });
+        if (pageReady) PostHello();
     }
+
+    // features: このアプリができること。ページはこれを見て、アプリ版だけの機能を出す
+    void PostHello() => Post(new { type = "hello", hotkey = activeHotkey ?? T("トレイアイコン", "The tray icon"), version = Installer.VersionText, features = new[] { "launch" } });
 
     public void SuspendHotkey()
     {
@@ -276,7 +287,7 @@ sealed class LauncherForm : Form
             {
                 case "ready":
                     pageOk = true; pageReady = true; staleRetries = 0; readyWatch.Stop();
-                    Post(new { type = "hello", hotkey = activeHotkey ?? T("トレイアイコン", "The tray icon"), version = Installer.VersionText });
+                    PostHello();
                     if (Visible) Post(new { type = "shown" });
                     break;
                 case "size":
@@ -308,9 +319,54 @@ sealed class LauncherForm : Form
                     HideLauncher();
                     OpenSettings();
                     break;
+                case "search":
+                    _ = FindAsync(m.GetProperty("q").GetString() ?? "", m.GetProperty("seq").GetInt32(),
+                                  m.TryGetProperty("files", out var fl) && fl.ValueKind == JsonValueKind.Number ? fl.GetInt32() : 0);
+                    break;
+                case "launch":
+                    if (m.GetProperty("id").GetString() is string id && found.TryGetValue(id, out var f))
+                    {
+                        bool reveal = m.TryGetProperty("reveal", out var rv) && rv.ValueKind == JsonValueKind.True;
+                        var error = search.Open(f, reveal);
+                        if (error == null) HideLauncher();
+                        else Post(new { type = "launchFailed", name = f.Name, error });
+                    }
+                    break;
             }
         }
         catch (Exception) { /* 形のおかしい連絡は無視 */ }
+    }
+
+    // ===================== アプリ・ファイルを探す =====================
+    async Task FindAsync(string q, int seq, int files)
+    {
+        searchCts?.Cancel();
+        var cts = searchCts = new CancellationTokenSource();
+        files = Math.Clamp(files, 0, 2);
+        try
+        {
+            // アプリや設定はすぐ返す。ファイルも探すときは、打ち終わるのを少し待ってから、もう一度ぜんぶを返す
+            if (files < 2) await SendFound(await search.FindAsync(q, 0, cts.Token), seq, cts);
+            if (files == 0) return;
+            await Task.Delay(150, cts.Token);
+            await SendFound(await search.FindAsync(q, files, cts.Token), seq, cts);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception) { if (!cts.IsCancellationRequested) Post(new { type = "found", seq, items = Array.Empty<object>() }); }
+    }
+
+    async Task SendFound(List<Found> list, int seq, CancellationTokenSource cts)
+    {
+        var icons = await search.IconsAsync(list);
+        if (cts.IsCancellationRequested) return;
+        if (found.Count > 400) found.Clear();
+        var items = list.Select((f, i) =>
+        {
+            var id = (++foundSeq).ToString();
+            found[id] = f;
+            return new { id, kind = f.Kind, name = f.Name, sub = f.Sub, icon = icons[i], reveal = f.Reveal != null };
+        }).ToArray();
+        Post(new { type = "found", seq, items });
     }
 
     void Post(object message)
@@ -344,6 +400,7 @@ sealed class LauncherForm : Form
         Activate();
         web.Focus();
         Post(new { type = "shown" });
+        _ = search.RefreshAppsAsync();   // 新しく入れたアプリも見つかるように (数分に 1 回だけ)
     }
 
     void HideLauncher()
@@ -452,7 +509,7 @@ sealed class LauncherForm : Form
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { settingsForm?.Dispose(); updateTick.Dispose(); tray.Dispose(); timerTick.Dispose(); retryTick.Dispose(); readyWatch.Dispose(); reloadTick.Dispose(); web.Dispose(); }
+        if (disposing) { settingsForm?.Dispose(); updateTick.Dispose(); tray.Dispose(); timerTick.Dispose(); retryTick.Dispose(); readyWatch.Dispose(); reloadTick.Dispose(); search.Dispose(); web.Dispose(); }
         base.Dispose(disposing);
     }
 }

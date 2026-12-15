@@ -51,8 +51,8 @@ sealed class SetupForm : Form
 
         col.Controls.Add(new Label
         {
-            Text = T("どの画面からでも Alt+Space で呼び出せる入力欄です。\n計算・単位変換・日付・色・パスワード・ToDo・タイマーを、ひとつの入力欄で。",
-                     "A box you can summon anywhere with Alt+Space.\nMath, units, dates, colors, passwords, ToDo and timers in one input."),
+            Text = T("どの画面からでも Alt+Space で呼び出せる入力欄です。\n計算・単位変換・日付・色・パスワード・ToDo・タイマー、\nアプリやファイルを開くのも、ひとつの入力欄で。",
+                     "A box you can summon anywhere with Alt+Space.\nMath, units, dates, colors, passwords, ToDo, timers,\nand opening apps and files, in one input."),
             AutoSize = true, MaximumSize = new Size(420, 0), Margin = new Padding(0, 0, 0, 12),
         });
 

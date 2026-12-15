@@ -17,6 +17,8 @@
 | `src/Updater.cs` | 1 日 1 回 `version.json` を見て、新しい版があれば知らせる |
 | `src/AppSettings.cs` | `%APPDATA%\Toieba\settings.json` (開くページの URL と呼び出しキー) |
 | `src/Native.cs` | Win32 の呼び出し (ホットキー・角丸・拡大率) |
+| `src/Search.cs` | アプリ・設定ページ・フォルダ・ファイルを探して開く (アプリ版だけの機能) |
+| `src/ShellIcons.cs` | エクスプローラーと同じアイコンを PNG にする。シェルの COM を呼ぶ STA のスレッドもここ |
 
 ## ビルド
 
@@ -52,8 +54,20 @@ dist\Toieba.exe --url http://localhost:8765/monooki/toieba/ --show
 | ページ → 本体 | `theme` | 背景と枠の色 |
 | ページ → 本体 | `appSettings` | アプリの設定画面を開く |
 | ページ → 本体 | `quit` | アプリを終了 |
-| 本体 → ページ | `hello` | 実際に使っている呼び出しキーとバージョン |
+| ページ → 本体 | `search` | `{ q, seq, files }` で探す。files: 0 = アプリなどだけ / 1 = ファイルも少し / 2 = ファイルだけ |
+| ページ → 本体 | `launch` | `{ id, reveal }` 候補を開く (reveal ならエクスプローラーで場所を表示) |
+| 本体 → ページ | `hello` | 実際に使っている呼び出しキー・バージョン・`features` (できること。いまは `["launch"]`) |
 | 本体 → ページ | `shown` | ウィンドウを出した (入力欄にフォーカスする) |
+| 本体 → ページ | `found` | `{ seq, items: [{ id, kind, name, sub, icon, reveal }] }` 見つかったもの。ファイルも探すときは、アプリなどだけで 1 回、ファイルも入れてもう 1 回返す |
+| 本体 → ページ | `launchFailed` | 開けなかった (`name`, `error`) |
+
+### アプリ・ファイル検索
+
+- ページに渡すのは候補の番号 (`id`) だけで、パスなどの実体は本体が持つ。ページから好きなパスやコマンドを開かせることはできない
+- アプリは `shell:AppsFolder` (スタートの「すべてのアプリ」) を読む。数分に 1 回、呼び出したときに読み直す
+- ファイルは Windows Search のインデックスに問い合わせる (`System.Data.OleDb`)。Windows Search が止まっている PC では、デスクトップ・ドキュメント・ダウンロードなどを浅く見て回る
+- 開いた回数は `%APPDATA%\Toieba\usage.json` に残し、よく開くものを上に出す
+- `features` に `launch` がない古いアプリでは、ページは何も出さない (Web 版を先に公開しても大丈夫)
 
 ## 新しいバージョンを出す (Releases)
 
