@@ -14,7 +14,7 @@ namespace Toieba;
 sealed class SettingsForm : Form
 {
     const int PageWidth = 560;
-    static readonly Color Card = Color.FromArgb(0x21, 0x20, 0x1D), Sub = Color.FromArgb(0x8E, 0x89, 0x7F);
+    static readonly Color Card = Color.FromArgb(0xFB, 0xFA, 0xF7), Sub = Color.FromArgb(0x8A, 0x85, 0x7B);
 
     readonly LauncherForm launcher;
     readonly AppSettings cfg;
@@ -63,7 +63,7 @@ sealed class SettingsForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        Native.SetFrame(Handle, Color.FromArgb(0x35, 0x33, 0x2E), dark: true);
+        Native.SetFrame(Handle, Color.FromArgb(0xE6, 0xE2, 0xD9), dark: false);
         Native.SetCaption(Handle, Card, Sub);
     }
 
