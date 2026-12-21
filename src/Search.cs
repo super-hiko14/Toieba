@@ -211,7 +211,7 @@ sealed class Search : IDisposable
             int count = Math.Clamp(cfg.SearchCount, 3, 8);
             int take = nq.Length <= 1 ? Math.Min(3, count) : count;
             // 設定で外したものは探さない
-            var pool = (cfg.SearchApps ? apps : []).Concat(cfg.SearchPlaces ? Builtins : [])
+            var pool = (cfg.SearchApps ? apps : []).Concat(Builtins.Where(e => e.Kind == "folder" ? cfg.SearchFolders : cfg.SearchSettings))
                 .Where(e => !hidden.Contains(e.Kind + ":" + e.Target));
             var named = pool
                 .Select(e => (e, s: Match(e, nq)))

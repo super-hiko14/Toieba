@@ -82,7 +82,8 @@ static class Installer
             if (EventWaitHandle.TryOpenExisting(QuitEventName, out var quit))
             {
                 using (quit) quit.Set();
-                for (int i = 0; i < 40 && IsRunning(); i++) Thread.Sleep(100);   // 最大 4 秒待つ
+                // 最大 10 秒待つ。終わる側は保存を書き切るために WebView2 のプロセスが終わるのを最大 5 秒待つので、それより長く
+                for (int i = 0; i < 100 && IsRunning(); i++) Thread.Sleep(100);
             }
             if (!force || !IsRunning()) return;
             int self = Environment.ProcessId;

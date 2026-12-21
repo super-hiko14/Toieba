@@ -521,12 +521,32 @@ sealed class LauncherForm : Form
                 ToolTipIcon.Info, () => { OpenSettings(); settingsForm?.SetFound(info); }, 12000);
     }
 
-    public void ExitApp()
+    public async void ExitApp()
     {
+        if (exiting) return;
         exiting = true;
         if (IsHandleCreated) Native.UnregisterHotKey(Handle, HotkeyId);
         tray.Visible = false;
+        Hide();
+        await CloseWebViewsAsync();
         Application.Exit();
+    }
+
+    /// <summary>
+    /// WebView2 を閉じて、ブラウザのプロセスが終わるまで待つ (最大 5 秒)。
+    /// WebView2 はページの保存 (localStorage) を少し遅らせてまとめて書くので、待たずに終えると
+    /// 直前の変更 (消したブックマークなど) が書かれないまま消え、次に開いたとき元に戻ってしまう。
+    /// </summary>
+    async Task CloseWebViewsAsync()
+    {
+        var env = web.CoreWebView2?.Environment;
+        var exited = new TaskCompletionSource();
+        if (env != null) env.BrowserProcessExited += (_, _) => exited.TrySetResult();
+        // 設定画面も同じ保存先 (同じブラウザのプロセス) を使うので、先に閉じる
+        var sf = settingsForm;
+        try { sf?.Close(); sf?.Dispose(); } catch (Exception) { }
+        try { web.Dispose(); } catch (Exception) { }
+        if (env != null) await Task.WhenAny(exited.Task, Task.Delay(5000));
     }
 
     protected override void Dispose(bool disposing)

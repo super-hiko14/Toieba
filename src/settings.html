@@ -115,7 +115,7 @@ const opens = { download: L('ダウンロードページ', 'Download page'), web
 document.querySelectorAll('[data-open]').forEach(el => { el.textContent = opens[el.dataset.open]; el.onclick = () => post({ type: 'open', what: el.dataset.open }); });
 $('close').textContent = L('閉じる', 'Close');
 
-const CHIPS = [['apps', L('アプリ', 'Apps')], ['places', L('Windows の設定・フォルダ', 'Windows settings & folders')], ['files', L('ファイル', 'Files')], ['web', L('ウェブで検索', 'Web search')]];
+const CHIPS = [['apps', L('アプリ', 'Apps')], ['settings', L('Windows の設定', 'Windows settings')], ['folders', L('フォルダ', 'Folders')], ['files', L('ファイル', 'Files')], ['web', L('ウェブで検索', 'Web search')]];
 $('chips').innerHTML = CHIPS.map(([k, t]) => `<button class="chip" data-k="${k}"></button>`).join('');
 document.querySelectorAll('.chip').forEach((el, i) => {
   el.textContent = CHIPS[i][1];

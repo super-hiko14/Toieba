@@ -126,7 +126,7 @@ sealed class SettingsForm : Form
     object State() => new
     {
         hotkey = launcher.ActiveHotkey ?? cfg.Hotkey, capturing, keyNote, keyTone,
-        apps = cfg.SearchApps, places = cfg.SearchPlaces, files = cfg.SearchFilesWhileTyping, web = cfg.SearchWeb,
+        apps = cfg.SearchApps, settings = cfg.SearchSettings, folders = cfg.SearchFolders, files = cfg.SearchFilesWhileTyping, web = cfg.SearchWeb,
         count = Math.Clamp(cfg.SearchCount, 3, 8), minChars = Math.Clamp(cfg.SearchMinChars, 1, 3), prefix = cfg.FilePrefix, hiddenCount = launcher.HiddenCount,
         auto = Installer.IsAutoStart(), checkUpdates = cfg.CheckUpdates, version = Installer.VersionText,
         updateNote, updateBtn, updateBusy, usageCleared,
@@ -170,7 +170,8 @@ sealed class SettingsForm : Form
                 switch (m["name"]?.GetValue<string>())
                 {
                     case "apps": cfg.SearchApps = v; break;
-                    case "places": cfg.SearchPlaces = v; break;
+                    case "settings": cfg.SearchSettings = v; break;
+                    case "folders": cfg.SearchFolders = v; break;
                     case "files": cfg.SearchFilesWhileTyping = v; break;
                     case "web": cfg.SearchWeb = v; break;
                     default: return;

@@ -16,8 +16,12 @@ sealed class AppSettings
     // ---- 検索の候補に出すもの (アプリ版だけの機能) ----
     /// <summary>スタートメニューのアプリ。</summary>
     public bool SearchApps { get; set; } = true;
-    /// <summary>Windows の設定ページ・よく使うフォルダ・PC のロック。</summary>
-    public bool SearchPlaces { get; set; } = true;
+    /// <summary>Windows の設定ページと PC のロック。</summary>
+    public bool SearchSettings { get; set; } = true;
+    /// <summary>よく使うフォルダ (ダウンロード・ごみ箱など)。</summary>
+    public bool SearchFolders { get; set; } = true;
+    /// <summary>前の版の「Windows の設定・フォルダ」(ひとつのスイッチ)。読むだけで、<see cref="Migrate"/> で上の 2 つに移して消す。</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? SearchPlaces { get; set; }
     /// <summary>打っている途中にもファイルを探す。ふだんは出さず、「f 」で始めたときだけ探す。</summary>
     public bool SearchFilesWhileTyping { get; set; }
     /// <summary>候補のいちばん下の「ウェブで検索」。</summary>
@@ -55,7 +59,7 @@ sealed class AppSettings
         var s = new AppSettings();
         try
         {
-            if (File.Exists(ConfigPath)) s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(ConfigPath), Json) ?? s;
+            if (File.Exists(ConfigPath)) s = (JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(ConfigPath), Json) ?? s).Migrate();
             else { Directory.CreateDirectory(ConfigDir); File.WriteAllText(ConfigPath, JsonSerializer.Serialize(s, Json)); }
         }
         catch (Exception) { /* 読めなければ既定値で動かす */ }
@@ -92,9 +96,17 @@ sealed class AppSettings
     /// <summary>設定ファイルだけ読む (引数は見ない)。セットアップ画面から使う。</summary>
     public static AppSettings LoadFile()
     {
-        try { if (File.Exists(ConfigPath)) return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(ConfigPath), Json) ?? new(); }
+        try { if (File.Exists(ConfigPath)) return (JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(ConfigPath), Json) ?? new()).Migrate(); }
         catch (Exception) { }
         return new();
+    }
+
+    /// <summary>前の版の設定を今の形にする。「Windows の設定・フォルダ」をオフにしていたら、分けた 2 つともオフにする。</summary>
+    AppSettings Migrate()
+    {
+        if (SearchPlaces == false) { SearchSettings = false; SearchFolders = false; }
+        SearchPlaces = null;   // 次に保存するときは書かない
+        return this;
     }
 
     /// <summary>"Ctrl+Alt+Space" のような書き方を RegisterHotKey の引数にする。</summary>
