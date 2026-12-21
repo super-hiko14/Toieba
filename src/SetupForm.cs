@@ -27,7 +27,7 @@ sealed class SetupForm : Form
         AutoSize = true;
         AutoSizeMode = AutoSizeMode.GrowAndShrink;
         BackColor = Color.White;
-        Icon = Icon.ExtractAssociatedIcon(Installer.CurrentExe);
+        Icon = AppIcon.All();
 
         var col = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, Margin = Padding.Empty, Padding = new Padding(22, 20, 22, 16) };
 
@@ -35,7 +35,7 @@ sealed class SetupForm : Form
         var head = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0, 0, 0, 12) };
         var pic = new PictureBox
         {
-            Image = new Icon(Icon!, 48, 48).ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom,
+            Image = AppIcon.Sized(new Size(48, 48)).ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom,
             Size = new Size(48, 48), Margin = new Padding(0, 0, 14, 0),
         };
         var names = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, Margin = Padding.Empty, Anchor = AnchorStyles.Left };

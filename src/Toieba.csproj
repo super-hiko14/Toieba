@@ -37,6 +37,8 @@
   <ItemGroup>
     <!-- 設定画面の見た目 (SettingsForm が読み込む) -->
     <EmbeddedResource Include="settings.html" LogicalName="Toieba.settings.html" />
+    <!-- 窓・トレイ・インストール画面のアイコン (大きさごとの絵を AppIcon が取り出す) -->
+    <EmbeddedResource Include="toieba.ico" LogicalName="Toieba.toieba.ico" />
   </ItemGroup>
 
 </Project>

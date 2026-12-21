@@ -66,11 +66,11 @@ sealed class LauncherForm : Form
         StartPosition = FormStartPosition.Manual;
         AutoScaleMode = AutoScaleMode.None;
         BackColor = Color.FromArgb(0x21, 0x20, 0x1D);
-        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Icon = AppIcon.All();
         Controls.Add(web);
         Place(Screen.PrimaryScreen!);
 
-        tray.Icon = Icon;
+        tray.Icon = AppIcon.Sized(SystemInformation.SmallIconSize);   // 16x16 (100% のとき) は専用に描いた絵
         tray.Text = "トイエバ";
         tray.ContextMenuStrip = BuildMenu();
         tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left && Environment.TickCount64 - hiddenAtTick > 250) ShowLauncher(); };

@@ -1,30 +1,26 @@
-﻿# toieba.ico を作り直す (テーマカラーの角丸四角に「ト」)。アイコンを変えたいときだけ実行する。
+﻿# toieba.ico を作り直す。アイコンを変えたいときだけ実行する。
 #   powershell -ExecutionPolicy Bypass -File make-icon.ps1
+# 元の絵はリポジトリ直下の icon.png (大きい絵) と icon_16_16.png (16x16 用に描いた絵)。
+# 16x16 は icon_16_16.png をそのまま入れ、ほかの大きさは icon.png を縮めて作る。
+# (icon.xcf は GIMP で編集するための元ファイルなので、ここでは使わない)
 Add-Type -AssemblyName System.Drawing
+
+$root = Split-Path $PSScriptRoot -Parent
+$big = [System.Drawing.Image]::FromFile((Join-Path $root 'icon.png'))
+$small = Join-Path $root 'icon_16_16.png'
 
 $sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
 $pngs = foreach ($s in $sizes) {
+    if ($s -eq 16) { , [System.IO.File]::ReadAllBytes($small); continue }
     $bmp = New-Object System.Drawing.Bitmap $s, $s
     $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.SmoothingMode = 'AntiAlias'
-    $g.TextRenderingHint = 'AntiAliasGridFit'
     $g.Clear([System.Drawing.Color]::Transparent)
-
-    $r = [float]($s * 0.24); $d = $r * 2; $e = [float]($s - 1)
-    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $path.AddArc(0, 0, $d, $d, 180, 90)
-    $path.AddArc($e - $d, 0, $d, $d, 270, 90)
-    $path.AddArc($e - $d, $e - $d, $d, $d, 0, 90)
-    $path.AddArc(0, $e - $d, $d, $d, 90, 90)
-    $path.CloseFigure()
-    $fill = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#95af9d'))
-    $g.FillPath($fill, $path)
-
-    $font = New-Object System.Drawing.Font 'Yu Gothic UI', ([float]($s * 0.56)), ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
-    $fmt = New-Object System.Drawing.StringFormat
-    $fmt.Alignment = 'Center'; $fmt.LineAlignment = 'Center'
-    $rect = New-Object System.Drawing.RectangleF 0, ([float]($s * 0.02)), $s, $s
-    $g.DrawString([string][char]0x30C8, $font, [System.Drawing.Brushes]::White, $rect, $fmt)
+    $g.InterpolationMode = 'HighQualityBicubic'
+    $g.PixelOffsetMode = 'HighQuality'
+    $g.CompositingQuality = 'HighQuality'
+    $attr = New-Object System.Drawing.Imaging.ImageAttributes
+    $attr.SetWrapMode('TileFlipXY')   # 縁がにじんで薄くならないように
+    $g.DrawImage($big, (New-Object System.Drawing.Rectangle 0, 0, $s, $s), 0, 0, $big.Width, $big.Height, 'Pixel', $attr)
     $g.Dispose()
 
     $ms = New-Object System.IO.MemoryStream
@@ -32,6 +28,7 @@ $pngs = foreach ($s in $sizes) {
     $bmp.Dispose()
     , $ms.ToArray()
 }
+$big.Dispose()
 
 # ICO (PNG をそのまま格納する形式)
 $out = New-Object System.IO.MemoryStream
