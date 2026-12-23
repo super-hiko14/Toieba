@@ -16,7 +16,7 @@ sealed class SetupForm : Form
     public SetupForm()
     {
         var installed = Installer.InstalledVersion();
-        bool update = installed != null;
+        bool update = installed != null, again = update && installed! >= Installer.CurrentVersion;
 
         Text = T("トイエバ セットアップ", "Toieba Setup");
         Font = new Font("Yu Gothic UI", 9.75f);
@@ -56,12 +56,14 @@ sealed class SetupForm : Form
             AutoSize = true, MaximumSize = new Size(420, 0), Margin = new Padding(0, 0, 0, 12),
         });
 
-        if (update)
+        if (installed != null)
             col.Controls.Add(new Label
             {
-                Text = installed! >= Installer.CurrentVersion
-                    ? T($"このパソコンにはすでに v{installed!.ToString(3)} が入っています。入れ直します。", $"v{installed.ToString(3)} is already installed. It will be reinstalled.")
-                    : T($"入っている v{installed!.ToString(3)} を v{Installer.VersionText} に更新します。設定やデータはそのまま残ります。",
+                Text = again
+                    ? (installed > Installer.CurrentVersion
+                        ? T($"このパソコンにはもっと新しい v{installed.ToString(3)} が入っています。入れ直すと v{Installer.VersionText} に戻ります。", $"A newer version (v{installed.ToString(3)}) is installed. Reinstalling goes back to v{Installer.VersionText}.")
+                        : T($"このパソコンにはすでに v{installed.ToString(3)} が入っています。設定やデータを残したまま入れ直せます。", $"v{installed.ToString(3)} is already installed. You can reinstall it and keep your settings and data."))
+                    : T($"入っている v{installed.ToString(3)} を v{Installer.VersionText} に更新します。設定やデータはそのまま残ります。",
                         $"v{installed.ToString(3)} will be updated to v{Installer.VersionText}. Your settings and data are kept."),
                 AutoSize = true, MaximumSize = new Size(420, 0), ForeColor = Color.FromArgb(0x2B, 0x5D, 0x8C), Margin = new Padding(0, 0, 0, 10),
             });
@@ -89,7 +91,7 @@ sealed class SetupForm : Form
         var portable = new LinkLabel { Text = T("インストールせずに使う", "Use without installing"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = Padding.Empty };
         portable.LinkClicked += (_, _) => UsePortable();
         var buttons = new FlowLayoutPanel { AutoSize = true, Margin = Padding.Empty, WrapContents = false };
-        installBtn = new Button { Text = update ? T("更新する", "Update") : T("インストール", "Install"), AutoSize = true, MinimumSize = new Size(110, 32), Margin = new Padding(8, 0, 0, 0) };
+        installBtn = new Button { Text = again ? T("入れ直す", "Reinstall") : update ? T("更新する", "Update") : T("インストール", "Install"), AutoSize = true, MinimumSize = new Size(110, 32), Margin = new Padding(8, 0, 0, 0) };
         var cancel = new Button { Text = T("キャンセル", "Cancel"), AutoSize = true, MinimumSize = new Size(90, 32), DialogResult = DialogResult.Cancel, Margin = new Padding(8, 0, 0, 0) };
         installBtn.Click += (_, _) => DoInstall();
         buttons.Controls.Add(installBtn);

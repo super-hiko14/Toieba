@@ -52,6 +52,30 @@ static class Native
         AttachThreadInput(me, other, false);
     }
 
+    /// <summary>
+    /// クリップボードに文字を入れる。secret (パスワードなど) のときは、クリップボード履歴 (Win+V) と
+    /// ほかの PC との同期に残さないよう印をつける。入れられなければ false。
+    /// </summary>
+    public static bool CopyText(string text, bool secret)
+    {
+        try
+        {
+            Clipboard.SetDataObject(TextData(text, secret), true, 10, 50);   // ほかのアプリが使っている間は少し待って試し直す
+            return true;
+        }
+        catch (Exception) { return false; }
+    }
+
+    internal static DataObject TextData(string text, bool secret)
+    {
+        var data = new DataObject();
+        data.SetText(text, TextDataFormat.UnicodeText);
+        if (secret)
+            foreach (var mark in new[] { "ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard" })
+                data.SetData(mark, false, new MemoryStream([0, 0, 0, 0]));   // 0 = 残さない・送らない
+        return data;
+    }
+
     [DllImport("dwmapi.dll")]
     static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 

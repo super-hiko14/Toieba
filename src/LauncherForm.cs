@@ -278,7 +278,7 @@ sealed class LauncherForm : Form
 
     string OfflineHtml() =>
         "<!doctype html><meta charset=utf-8><body style=\"margin:0;height:100vh;display:flex;align-items:center;padding:0 24px;" +
-        "font:15px 'Yu Gothic UI',system-ui,sans-serif;background:#21201D;color:#8E897F\">" +
+        "font:15px 'Yu Gothic UI',system-ui,sans-serif;background:" + ColorTranslator.ToHtml(BackColor) + ";color:" + (BackColor.GetBrightness() > 0.5f ? "#716C62" : "#A39E93") + "\">" +
         T("トイエバに接続できません。ネットワークを確認してください (自動で再試行します)", "Can't reach Toieba. Check your connection (retrying automatically)") + "</body>";
 
     static void OpenExternal(Uri u)
@@ -312,7 +312,8 @@ sealed class LauncherForm : Form
                     break;
                 case "copy":
                     var text = m.GetProperty("text").GetString();
-                    if (!string.IsNullOrEmpty(text)) { try { Clipboard.SetText(text); } catch (Exception) { } }
+                    bool secret = m.TryGetProperty("secret", out var sc) && sc.ValueKind == JsonValueKind.True;
+                    if (!string.IsNullOrEmpty(text) && !Native.CopyText(text, secret)) Post(new { type = "copyFailed" });
                     break;
                 case "theme":
                     var bg = ParseColor(m.GetProperty("bg").GetString(), BackColor);

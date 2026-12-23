@@ -11,7 +11,7 @@ static class Updater
 {
     public const string VersionUrl = Installer.DownloadPage + "version.json";
 
-    public sealed record Info(Version Version, Uri Download, string Notes);
+    public sealed record Info(Version Version, Uri Download, string Notes, string Sha256);
 
     static HttpClient NewClient()
     {
@@ -34,7 +34,8 @@ static class Updater
             var url = new Uri(new Uri(VersionUrl), r.GetProperty("url").GetString());
             if (url.Scheme != "https") return null;
             var notes = r.TryGetProperty("notes", out var n) ? n.GetString() ?? "" : "";
-            return new Info(v, url, notes);
+            var sha = r.TryGetProperty("sha256", out var h) ? h.GetString() ?? "" : "";
+            return new Info(v, url, notes, sha);
         }
         catch (Exception) { return null; }
     }
@@ -47,6 +48,9 @@ static class Updater
             using var http = NewClient();
             var bytes = await http.GetByteArrayAsync(info.Download);
             if (bytes.Length < 64 * 1024 || bytes[0] != 'M' || bytes[1] != 'Z') return "the downloaded file is not a valid program";
+            // version.json に指紋 (SHA-256) が書いてあれば、途中で壊れたり入れ替わったりしていないか確かめてから開く
+            if (info.Sha256.Length > 0 && !Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).Equals(info.Sha256.Trim(), StringComparison.OrdinalIgnoreCase))
+                return "the downloaded file does not match its checksum";
             var path = Path.Combine(Path.GetTempPath(), $"Toieba-{info.Version.ToString(3)}.exe");
             await File.WriteAllBytesAsync(path, bytes);
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });

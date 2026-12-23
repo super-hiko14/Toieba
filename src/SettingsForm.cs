@@ -13,8 +13,8 @@ namespace Toieba;
 /// </summary>
 sealed class SettingsForm : Form
 {
-    const int PageWidth = 560;
-    static readonly Color Card = Color.FromArgb(0xFB, 0xFA, 0xF7), Sub = Color.FromArgb(0x8A, 0x85, 0x7B);
+    const int PageWidth = 560, ScrollBarWidth = 10;   // スクロールバーの幅は settings.html と同じ
+    static readonly Color Card = Color.FromArgb(0xFB, 0xFA, 0xF7), Sub = Color.FromArgb(0x71, 0x6C, 0x62);
 
     readonly LauncherForm launcher;
     readonly AppSettings cfg;
@@ -56,8 +56,15 @@ sealed class SettingsForm : Form
     int Px(int css) => (int)Math.Round(css * DeviceDpi / 96.0);
     void ApplySize()
     {
-        var size = new Size(Px(PageWidth), Px(pageHeight));
+        // 小さい画面や拡大率の高い画面では、画面に収まる高さで止めて中をスクロールさせる (下の「閉じる」に届かなくならないように)
+        var wa = (IsHandleCreated ? Screen.FromHandle(Handle) : Screen.FromPoint(Cursor.Position)).WorkingArea;
+        int frame = Height - ClientSize.Height;
+        int max = wa.Height - frame - Px(16);
+        bool scroll = Px(pageHeight) > max;
+        var size = new Size(Px(PageWidth) + (scroll ? Px(ScrollBarWidth) : 0), Math.Min(Px(pageHeight), max));
         if (ClientSize != size) ClientSize = size;
+        // まだ見せていないうちは真ん中に置き直す (高さはページを描いてから決まるので)
+        if (IsHandleCreated && (Opacity == 0 || Bottom > wa.Bottom || Top < wa.Top)) Top = Math.Max(wa.Top, wa.Top + (wa.Height - Height) / 2);
     }
 
     protected override void OnHandleCreated(EventArgs e)
