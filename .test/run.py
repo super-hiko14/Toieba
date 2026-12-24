@@ -17,13 +17,13 @@ for v in('on','off','old'):
         a="dark: root.dataset.theme === 'dark' });";assert s.count(a)==1;s=s.replace(a,"dark: root.dataset.theme === 'dark', motion: motionOn() });");open(p,'w',encoding='utf8',newline='').write(s)
     p=d+'/index.html';s=open(p,encoding='utf8').read()
     m='off' if v=='off' else 'on'
-    s=s.replace('<meta charset="UTF-8">','<meta charset="UTF-8"><script>localStorage.setItem("toieba:settings",JSON.stringify({lang:"ja",theme:"light",motion:"%s"}));addEventListener("DOMContentLoaded",()=>{const q=document.querySelector("#q");const L=(k,v)=>fetch("/log?k="+k+"&v="+encodeURIComponent(v));q.addEventListener("input",()=>L("q",q.value));document.addEventListener("visibilitychange",()=>L("vis",document.visibilityState));L("ready","%s")});</script>'%(m,v))
+    s=s.replace('<meta charset="UTF-8">','<meta charset="UTF-8"><script>localStorage.setItem("toieba:settings",JSON.stringify({lang:"ja",theme:"light",motion:"%s"}));addEventListener("DOMContentLoaded",()=>{const q=document.querySelector("#q");const L=(k,v)=>fetch("/log?n="+(window.__n=(window.__n||0)+1)+"&k="+k+"&v="+encodeURIComponent(v));q.addEventListener("input",()=>L("q",q.value));document.addEventListener("visibilitychange",()=>L("vis",document.visibilityState));L("ready","%s")});</script>'%(m,v))
     open(p,'w',encoding='utf8',newline='').write(s)
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a):super().__init__(*a,directory='www')
     def do_GET(s):
         if s.path.startswith('/log'):
-            q=urllib.parse.parse_qs(urllib.parse.urlparse(s.path).query,keep_blank_values=True);seen.append((time.perf_counter(),q['k'][0],q['v'][0]));s.send_response(204);s.end_headers();return
+            q=urllib.parse.parse_qs(urllib.parse.urlparse(s.path).query,keep_blank_values=True);seen.append((time.perf_counter(),q['k'][0],q['v'][0],int(q['n'][0])));s.send_response(204);s.end_headers();return
         super().do_GET()
     def log_message(s,*a):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',8765),H);threading.Thread(target=srv.serve_forever,daemon=True).start()
@@ -74,14 +74,14 @@ other=subprocess.Popen([sys.executable,'.test/other.py',os.path.abspath('other.t
 SW,SH=u.GetSystemMetrics(0),u.GetSystemMetrics(1);PX=(SW//2+150,int(SH*.2)+20)
 got=lambda:open('other.txt').read()
 def last(k):
-    x=[v for _,q,v in seen if q==k];return x[-1] if x else None
+    x=sorted((n,v) for _,q,v,n in list(seen) if q==k);return x[-1][1] if x else None
 def session(name,exe,page,motion):
     P('=====',name);seen.clear()
     p=subprocess.Popen([exe,'--url',f'http://127.0.0.1:8765/{page}/monooki/toieba/','--hotkey','Ctrl+Alt+F9']);
     T(name+' ページが読めた',until(lambda:last('ready'),60));time.sleep(3)
     u.SetForegroundWindow(u.FindWindowW(None,'OTHERAPP'));time.sleep(.5);P('fg',fg())
     # 1) 出る
-    f=film(name+'-show',lambda:key(*HOT),1500);c0=f[0][1].getpixel(PX);P('最初に見えるまで',next((t for t,im in f if im.getpixel(PX)!=c0),None),'すっかり出るまで',next((t for t,im in f if im.getpixel(PX)==f[-1][1].getpixel(PX)),None));T(name+' 出た',len(big(p.pid))==1 and fg()=='トイエバ',(big(p.pid),fg()))
+    f=film(name+'-show',lambda:key(*HOT),900);c0=f[0][1].getpixel(PX);P('最初に見えるまで',next((t for t,im in f if im.getpixel(PX)!=c0),None),'すっかり出るまで',next((t for t,im in f if im.getpixel(PX)==f[-1][1].getpixel(PX)),None));T(name+' 出た',len(big(p.pid))==1 and fg()=='トイエバ',(big(p.pid),fg()))
     mid=[t for t,im in f if im.getpixel(PX) not in(f[0][1].getpixel(PX),f[-1][1].getpixel(PX))];T(name+(' 途中の濃さがある' if motion else ' 途中の濃さがない'),bool(mid)==motion,mid)
     h=big(p.pid)[0][0];T(name+' 透かしの印が残らない',not u.GetWindowLongW(h,-20)&0x80000)
     # 2) 打つ → 高さ
@@ -95,6 +95,7 @@ def session(name,exe,page,motion):
     for i in range(6):
         time.sleep(.4);seen.clear();t0=time.perf_counter();key(*HOT);until(lambda:fg()=='トイエバ',2);t1=time.perf_counter();text('7');r=until(lambda:[x for x in seen if x[1]=='q'],2);lat.append((round((t1-t0)*1000),round((r[0][0]-t0)*1000) if r else None,r and r[0][2]));time.sleep(.35);key(*HOT)
     T(name+' 出してすぐ打てる',all(x[2] and x[2].endswith('7') for x in lat),lat)
+    time.sleep(.5);f=film(name+'-show2',lambda:key(*HOT),500);c0=f[0][1].getpixel(PX);P('2回目: 最初に見えるまで',next((t for t,im in f if im.getpixel(PX)!=c0),None),'すっかり出るまで',next((t for t,im in f if im.getpixel(PX)==f[-1][1].getpixel(PX)),None));key(*HOT)
     # 5) 連打しても、おかしな状態で止まらない
     time.sleep(.5)
     for d in(.03,.06,.09,.12,.02,.15,.05,.2,.08,.01):key(*HOT);time.sleep(d)

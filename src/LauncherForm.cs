@@ -306,6 +306,7 @@ sealed class LauncherForm : Form
                     pageOk = true; pageReady = true; staleRetries = 0; readyWatch.Stop();
                     PostHello();
                     if (Visible) Post(new { type = "shown" });
+                    else WarmUp();
                     break;
                 case "size":
                     contentCss = Math.Max(MinHeightDip, m.GetProperty("height").GetDouble());
@@ -450,6 +451,17 @@ sealed class LauncherForm : Form
     // 窓が出る・消えるときの動き。ページの「アニメーション」がオフ、Windows の「アニメーション効果」がオフ、
     // リモートデスクトップ (画面の転送が追いつかない) のときは、すぐ出してすぐ消す
     const int FadeInMs = 130, FadeOutMs = 100;
+    bool warmed;
+
+    // 起動して最初の 1 回だけ動きが遅れないように、隠れている間に一度ずつ空回しして、部品を読み込んでおく
+    void WarmUp()
+    {
+        if (warmed) return;
+        warmed = true;
+        fade.Start(0, 255, 1, fade.Stop);
+        Ghost.FadeAway(new Rectangle(-32000, -32000, 1, 1), border, dark, 1);
+    }
+
     bool Motion => pageMotion && Native.AnimationsOn() && !SystemInformation.TerminalServerSession;
 
     void Place(Screen screen)
