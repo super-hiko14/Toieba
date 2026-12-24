@@ -41,6 +41,9 @@ sealed class LauncherForm : Form
     ToolStripMenuItem? openItem;
     bool exiting, pageOk, pageReady;
     long hiddenAtTick, shownAtTick;
+    readonly Fade fade;
+    bool pageMotion = true, dark = true;   // ページの設定「アニメーション」と、いまダークか (theme の連絡で届く)
+    Color border = Color.FromArgb(0x35, 0x33, 0x2E);
     int staleRetries;                   // 古いページを掴んだときに読み直した回数
     readonly System.Windows.Forms.Timer readyWatch = new() { Interval = 6000 };
 
@@ -56,6 +59,7 @@ sealed class LauncherForm : Form
     public LauncherForm(AppSettings settings, bool headless = false)
     {
         this.headless = headless;
+        fade = new Fade(this);
         cfg = settings;
         search = new Search(ja, cfg);
         baseUri = new Uri(cfg.Url);
@@ -319,7 +323,10 @@ sealed class LauncherForm : Form
                     var bg = ParseColor(m.GetProperty("bg").GetString(), BackColor);
                     BackColor = bg;
                     web.DefaultBackgroundColor = bg;
-                    Native.SetFrame(Handle, ParseColor(m.GetProperty("border").GetString(), bg), m.GetProperty("dark").GetBoolean());
+                    border = ParseColor(m.GetProperty("border").GetString(), bg);
+                    dark = m.GetProperty("dark").GetBoolean();
+                    pageMotion = !m.TryGetProperty("motion", out var mo) || mo.ValueKind != JsonValueKind.False;   // 古いページは送ってこない
+                    Native.SetFrame(Handle, border, dark);
                     break;
                 case "timers":
                     timers.Clear();
@@ -416,12 +423,16 @@ sealed class LauncherForm : Form
     {
         var screen = Screen.FromPoint(Cursor.Position);   // いまマウスがある画面に出す
         shownAtTick = Environment.TickCount64;
+        bool appear = !Visible && Motion;
+        Ghost.Clear();
+        if (appear) fade.Hold(0);
         Place(screen);
         Show();
         Place(screen);                                    // 拡大率の違う画面へ移ったときのずれを直す
         Native.BringToFront(Handle);
         Activate();
         web.Focus();
+        if (appear) fade.Start(0, 255, FadeInMs, fade.Stop);   // 窓はもう前面にあって打てる。見た目だけがあとから追いつく
         Post(new { type = "shown" });
         _ = search.RefreshAppsAsync();   // 新しく入れたアプリも見つかるように (数分に 1 回だけ)
     }
@@ -430,8 +441,16 @@ sealed class LauncherForm : Form
     {
         if (!Visible) return;
         hiddenAtTick = Environment.TickCount64;
+        // 出しかけですぐ引っこめたときは、残像もなし (まだはっきり見えていない)
+        if (Motion && hiddenAtTick - shownAtTick > FadeInMs) Ghost.FadeAway(Bounds, border, dark, FadeOutMs);
         Hide();
+        fade.Stop();
     }
+
+    // 窓が出る・消えるときの動き。ページの「アニメーション」がオフ、Windows の「アニメーション効果」がオフ、
+    // リモートデスクトップ (画面の転送が追いつかない) のときは、すぐ出してすぐ消す
+    const int FadeInMs = 130, FadeOutMs = 100;
+    bool Motion => pageMotion && Native.AnimationsOn() && !SystemInformation.TerminalServerSession;
 
     void Place(Screen screen)
     {
