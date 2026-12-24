@@ -65,7 +65,7 @@ def film(name,act,ms=420,box=None):
     o=[];t0=time.perf_counter();act()
     while (time.perf_counter()-t0)*1000<ms:
         t=(time.perf_counter()-t0)*1000;im=ImageGrab.grab(bbox=box);o.append((round(t),im))
-    for i,(t,im) in enumerate(o):im.save(f'out/{name}-{i:02d}-{t:03d}ms.png')
+    for i,(t,im) in enumerate(o[:16]):im.save(f'out/{name}-{i:02d}-{t:03d}ms.png')
     # 画面中央 (窓の帯) の明るさの移り変わり
     P(name,[(t,im.getpixel(PX)) for t,im in o]);return o
 val=C.c_int(1);u.SystemParametersInfoW(0x1043,0,C.c_void_p(1),2)   # Windows の「アニメーション効果」をオンに
@@ -81,7 +81,7 @@ def session(name,exe,page,motion):
     T(name+' ページが読めた',until(lambda:last('ready'),60));time.sleep(3)
     u.SetForegroundWindow(u.FindWindowW(None,'OTHERAPP'));time.sleep(.5);P('fg',fg())
     # 1) 出る
-    f=film(name+'-show',lambda:key(*HOT));T(name+' 出た',len(big(p.pid))==1 and fg()=='トイエバ',(big(p.pid),fg()))
+    f=film(name+'-show',lambda:key(*HOT),1500);c0=f[0][1].getpixel(PX);P('最初に見えるまで',next((t for t,im in f if im.getpixel(PX)!=c0),None),'すっかり出るまで',next((t for t,im in f if im.getpixel(PX)==f[-1][1].getpixel(PX)),None));T(name+' 出た',len(big(p.pid))==1 and fg()=='トイエバ',(big(p.pid),fg()))
     mid=[t for t,im in f if im.getpixel(PX) not in(f[0][1].getpixel(PX),f[-1][1].getpixel(PX))];T(name+(' 途中の濃さがある' if motion else ' 途中の濃さがない'),bool(mid)==motion,mid)
     h=big(p.pid)[0][0];T(name+' 透かしの印が残らない',not u.GetWindowLongW(h,-20)&0x80000)
     # 2) 打つ → 高さ
@@ -107,7 +107,7 @@ def session(name,exe,page,motion):
     P('mem',subprocess.run(['tasklist','/fi',f'PID eq {p.pid}','/fo','csv','/nh'],capture_output=True,text=True).stdout.strip())
     subprocess.run(['taskkill','/t','/f','/pid',str(p.pid)],capture_output=True);time.sleep(2)
 new='dist\\Toieba.exe';old='site\\monooki\\toieba-windows\\Toieba.exe'
-for a in(('new-on',new,'on',True),('new-off',new,'off',False),('new-oldpage',new,'old',True),('v130-newpage',old,'on',False)):
+for a in(('v130-1',old,'on',False),('new-1',new,'on',True),('v130-2',old,'on',False),('new-2',new,'on',True),('new-off',new,'off',False),('new-3',new,'old',True)):
     try:session(*a)
     except Exception as e:
         import traceback;P(traceback.format_exc());bad.append(a[0]);subprocess.run(['taskkill','/f','/im','Toieba.exe'],capture_output=True)
