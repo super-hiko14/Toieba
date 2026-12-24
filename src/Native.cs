@@ -6,7 +6,7 @@ namespace Toieba;
 static class Native
 {
     public const int WM_HOTKEY = 0x0312;
-    public const int WS_EX_TOOLWINDOW = 0x00000080;
+    public const int WS_EX_TOPMOST = 0x00000008, WS_EX_TRANSPARENT = 0x00000020, WS_EX_TOOLWINDOW = 0x00000080, WS_EX_LAYERED = 0x00080000, WS_EX_NOACTIVATE = 0x08000000;
     public const int CS_DROPSHADOW = 0x00020000;
     public const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_SHIFT = 0x4, MOD_WIN = 0x8, MOD_NOREPEAT = 0x4000;
 
@@ -107,6 +107,56 @@ static class Native
         int c = caption.R | (caption.G << 8) | (caption.B << 16), t = text.R | (text.G << 8) | (text.B << 16);
         DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref c, sizeof(int));
         DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, ref t, sizeof(int));
+    }
+
+    // ---- 窓の濃さ (出る・消えるときの動き) ----
+    const int GWL_EXSTYLE = -20;
+    const uint LWA_ALPHA = 2, RDW_INVALIDATE = 0x1, RDW_ALLCHILDREN = 0x80, RDW_FRAME = 0x400, SPI_GETCLIENTAREAANIMATION = 0x1042;
+
+    [DllImport("user32.dll")]
+    static extern int GetWindowLong(IntPtr hwnd, int index);
+
+    [DllImport("user32.dll")]
+    static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+
+    [DllImport("user32.dll")]
+    static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint key, byte alpha, uint flags);
+
+    [DllImport("user32.dll")]
+    static extern bool RedrawWindow(IntPtr hwnd, IntPtr rect, IntPtr region, uint flags);
+
+    [DllImport("dwmapi.dll")]
+    static extern int DwmFlush();
+
+    [DllImport("user32.dll")]
+    static extern bool SystemParametersInfo(uint action, uint param, ref int value, uint flags);
+
+    /// <summary>窓全体の濃さ (0 = 見えない、255 = ふつう)。</summary>
+    public static void SetAlpha(IntPtr hwnd, byte alpha)
+    {
+        int ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+        if ((ex & WS_EX_LAYERED) == 0) SetWindowLong(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED);
+        SetLayeredWindowAttributes(hwnd, 0, alpha, LWA_ALPHA);
+    }
+
+    /// <summary>透かせる印を外して、ふつうの窓に戻す。</summary>
+    public static void ClearAlpha(IntPtr hwnd)
+    {
+        int ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+        if ((ex & WS_EX_LAYERED) == 0) return;
+        SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
+        SetWindowLong(hwnd, GWL_EXSTYLE, ex & ~WS_EX_LAYERED);
+        RedrawWindow(hwnd, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_FRAME | RDW_ALLCHILDREN);
+    }
+
+    /// <summary>次の画面の書き換えまで待つ。</summary>
+    public static void WaitFrame() { try { if (DwmFlush() != 0) Thread.Sleep(10); } catch (Exception) { Thread.Sleep(10); } }
+
+    /// <summary>Windows の「アニメーション効果」がオンか。</summary>
+    public static bool AnimationsOn()
+    {
+        int on = 1;
+        return !SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, ref on, 0) || on != 0;
     }
 
     /// <summary>その画面の拡大率 (100% = 1.0)。</summary>
