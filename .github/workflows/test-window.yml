@@ -25,6 +25,8 @@ jobs:
           # 角を丸くする・影 (画面のない機械では切られているので、見た目だけ実機に合わせる)
           reg add "HKLM\SOFTWARE\Microsoft\Windows\Dwm" /v ForceEffectMode /t REG_DWORD /d 2 /f
           Get-Process dwm | Stop-Process -Force
+          # 画面の部品の位置を調べるための口 (押す場所を知るだけに使う)
+          reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v Toieba.exe /t REG_SZ /d "--remote-debugging-port=9333 --remote-allow-origins=*" /f
           tzutil /s "Tokyo Standard Time"
           # 公開中の v1.3.1 をそのまま使う
           Invoke-WebRequest https://github.com/super-hiko14/toieba/releases/download/v1.3.1/Toieba.exe -OutFile Toieba.exe

@@ -18,7 +18,10 @@ class App:
             try:
                 l=[x for x in json.load(urllib.request.urlopen('http://127.0.0.1:9333/json',timeout=1)) if x['type']=='page' and 'toieba' in x['url']]; return l and l[0]['webSocketDebuggerUrl']
             except OSError: return None
-        s.ws=websocket.create_connection(until(con,60),max_size=None); s.n=0; time.sleep(1)
+        u_=until(con,30)
+        if not u_:
+            P('alive',s.p.poll()); q=subprocess.run(['powershell','-c',"Get-CimInstance Win32_Process -Filter \"name='msedgewebview2.exe'\" | select -First 1 -Expand CommandLine; netstat -ano | findstr 9333; Get-WinEvent -LogName Application -MaxEvents 6 | select -Expand Message"],capture_output=True); P(q.stdout.decode('utf8','replace')[:3000])
+        s.ws=websocket.create_connection(u_,suppress_origin=True); s.n=0; time.sleep(1)
         st={'settings':dict(lang='ja',theme='light',motion='on'),**seed}
         s.js('for(const [k,v] of Object.entries(%s))localStorage.setItem("toieba:"+k,JSON.stringify(v));location.reload()'%json.dumps(st)); time.sleep(3)
         r=s.js('''(async()=>{let t='';for(const f of ['app.js','engine.js'])t+=await(await fetch(f)).text();const c=[...new Set(t)].filter(x=>x>' ').join('');let n=0;
