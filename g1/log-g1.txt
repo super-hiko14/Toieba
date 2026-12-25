@@ -1,0 +1,101 @@
+screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 175, 'max': 175, 'rec': 100} anim 1
+===== split
+FAIL split Traceback (most recent call last):
+  File "D:\a\Toieba\Toieba\.shoot\scenes.py", line 52, in <module>
+    a=App(seed)
+  File "D:\a\Toieba\Toieba\.shoot\shoot.py", line 21, in __init__
+    s.ws=websocket.create_connection(until(con,60),max_size=None); s.n=0; time.sleep(1)
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_core.py", line 734, in create_connection
+    websock.connect(url, **options)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_core.py", line 279, in connect
+    self.sock, addrs = connect(
+                       ~~~~~~~^
+        url, self.sock_opt, proxy_info(**options), options.pop("socket", None)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_http.py", line 145, in connect
+    hostname, port_from_url, resource, is_secure = parse_url(url)
+                                                   ~~~~~~~~~^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_url.py", line 39, in parse_url
+    if ":" not in url:
+       ^^^^^^^^^^^^^^
+TypeError: argument of type 'NoneType' is not iterable
+
+===== todo
+FAIL todo Traceback (most recent call last):
+  File "D:\a\Toieba\Toieba\.shoot\scenes.py", line 52, in <module>
+    a=App(seed)
+  File "D:\a\Toieba\Toieba\.shoot\shoot.py", line 21, in __init__
+    s.ws=websocket.create_connection(until(con,60),max_size=None); s.n=0; time.sleep(1)
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_core.py", line 734, in create_connection
+    websock.connect(url, **options)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_core.py", line 279, in connect
+    self.sock, addrs = connect(
+                       ~~~~~~~^
+        url, self.sock_opt, proxy_info(**options), options.pop("socket", None)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_http.py", line 145, in connect
+    hostname, port_from_url, resource, is_secure = parse_url(url)
+                                                   ~~~~~~~~~^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_url.py", line 39, in parse_url
+    if ":" not in url:
+       ^^^^^^^^^^^^^^
+TypeError: argument of type 'NoneType' is not iterable
+
+===== timer
+FAIL timer Traceback (most recent call last):
+  File "D:\a\Toieba\Toieba\.shoot\scenes.py", line 52, in <module>
+    a=App(seed)
+  File "D:\a\Toieba\Toieba\.shoot\shoot.py", line 21, in __init__
+    s.ws=websocket.create_connection(until(con,60),max_size=None); s.n=0; time.sleep(1)
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_core.py", line 734, in create_connection
+    websock.connect(url, **options)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_core.py", line 279, in connect
+    self.sock, addrs = connect(
+                       ~~~~~~~^
+        url, self.sock_opt, proxy_info(**options), options.pop("socket", None)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_http.py", line 145, in connect
+    hostname, port_from_url, resource, is_secure = parse_url(url)
+                                                   ~~~~~~~~~^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_url.py", line 39, in parse_url
+    if ":" not in url:
+       ^^^^^^^^^^^^^^
+TypeError: argument of type 'NoneType' is not iterable
+
+===== color
+FAIL color Traceback (most recent call last):
+  File "D:\a\Toieba\Toieba\.shoot\scenes.py", line 52, in <module>
+    a=App(seed)
+  File "D:\a\Toieba\Toieba\.shoot\shoot.py", line 21, in __init__
+    s.ws=websocket.create_connection(until(con,60),max_size=None); s.n=0; time.sleep(1)
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_core.py", line 734, in create_connection
+    websock.connect(url, **options)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_core.py", line 279, in connect
+    self.sock, addrs = connect(
+                       ~~~~~~~^
+        url, self.sock_opt, proxy_info(**options), options.pop("socket", None)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_http.py", line 145, in connect
+    hostname, port_from_url, resource, is_secure = parse_url(url)
+                                                   ~~~~~~~~~^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\websocket\_url.py", line 39, in parse_url
+    if ":" not in url:
+       ^^^^^^^^^^^^^^
+TypeError: argument of type 'NoneType' is not iterable
+
