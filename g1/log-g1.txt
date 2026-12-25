@@ -1,14 +1,9 @@
 screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 100, 'max': 175, 'rec': 100} anim 1
-===== split
+===== pas
 scale 175 0 work 1 996
 page 315 ja super-hiko14.com
-split {'frames': 64, 'grabs': 316, 'sec': 7.76, 'grab_ms': 24.6}
-===== todo
+pas {'frames': 78, 'grabs': 373, 'sec': 10.27, 'grab_ms': 27.5}
+===== look
+scale 150 0 work 1 1008
 page 315 ja super-hiko14.com
-todo {'frames': 87, 'grabs': 485, 'sec': 11.68, 'grab_ms': 24.1}
-===== timer
-page 315 ja super-hiko14.com
-timer {'frames': 63, 'grabs': 417, 'sec': 9.97, 'grab_ms': 23.9}
-===== dark
-page 315 ja super-hiko14.com
-dark {'frames': 105, 'grabs': 459, 'sec': 11.49, 'grab_ms': 25.0}
+look {'frames': 60, 'grabs': 489, 'sec': 11.78, 'grab_ms': 24.1}

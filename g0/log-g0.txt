@@ -2,13 +2,7 @@ screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 100, 'max': 175, 'rec': 1
 ===== calc
 scale 175 0 work 1 996
 page 315 ja super-hiko14.com
-calc {'frames': 103, 'grabs': 489, 'sec': 11.04, 'grab_ms': 22.6}
-===== unit
+calc {'frames': 110, 'grabs': 478, 'sec': 11.07, 'grab_ms': 23.2}
+===== split
 page 315 ja super-hiko14.com
-unit {'frames': 83, 'grabs': 420, 'sec': 9.11, 'grab_ms': 21.7}
-===== date
-page 315 ja super-hiko14.com
-date {'frames': 93, 'grabs': 478, 'sec': 10.22, 'grab_ms': 21.4}
-===== hero
-page 315 ja super-hiko14.com
-hero {'frames': 65, 'grabs': 352, 'sec': 8.22, 'grab_ms': 23.4}
+split {'frames': 64, 'grabs': 353, 'sec': 7.75, 'grab_ms': 22.0}
