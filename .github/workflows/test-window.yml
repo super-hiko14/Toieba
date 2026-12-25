@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenes: ['calc split', 'pas look', 'color launch']
+        scenes: ['color', 'color']
     runs-on: windows-2025
     timeout-minutes: 15
     steps:

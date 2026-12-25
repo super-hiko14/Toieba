@@ -51,8 +51,11 @@ def tidy():   # タスクバーとほかの窓を片づける
         if u.IsWindowVisible(h) and b.value in('CASCADIA_HOSTING_WINDOW_CLASS','ConsoleWindowClass','CabinetWClass'): u.ShowWindow(h,6)
         return True
     u.EnumWindows(EP(f),0)
-    h=u.FindWindowW(None,'System Properties')   # 機械が起動したときに出す、関係のないお知らせ
-    if h: u.PostMessageW(h,0x10,0,0); time.sleep(.5)
+    def k(h,_):   # 機械が起動したときに出す、関係のないお知らせなど
+        b=C.create_unicode_buffer(99); u.GetWindowTextW(h,b,99); r=rect(h)
+        if u.IsWindowVisible(h) and b.value and b.value not in('TSUKUE','トイエバ','おえかき','Program Manager') and r[2]-r[0]>80: u.ShowWindow(h,0)
+        return True
+    u.EnumWindows(EP(k),0)
 # ---- キーとマウス
 class KI(C.Structure):_fields_=[('vk',W.WORD),('sc',W.WORD),('fl',W.DWORD),('t',W.DWORD),('x',C.c_void_p)]
 class IU(C.Union):_fields_=[('ki',KI),('pad',C.c_byte*32)]
