@@ -1,9 +1,0 @@
-screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 100, 'max': 175, 'rec': 100} anim 1
-===== color
-scale 125 0 work 1 1020
-page 315 ja super-hiko14.com
-color {'frames': 85, 'grabs': 602, 'sec': 13.23, 'grab_ms': 22.0}
-===== launch
-scale 150 0 work 1 1008
-page 315 ja super-hiko14.com
-launch {'frames': 75, 'grabs': 568, 'sec': 11.74, 'grab_ms': 20.7}
