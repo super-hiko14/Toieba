@@ -31,20 +31,19 @@ def cap(names,bottom):
         ImageDraw.Draw(k).text((w/2,33),n,font=f,fill='#2e2c28',anchor='mm'); parts.append(k)
     im=Image.new('RGBA',(sum(p.width for p in parts)+18*(len(parts)-1),76)); x=0
     for p in parts: im.alpha_composite(p,(x,0)); x+=p.width+18
-    x,y=(W-im.width)//2,bottom; bg=base.crop((x,y,x+im.width,y+76)).convert('RGBA') if not memo else None
-    if bg: bg.alpha_composite(im); im=bg
+    x,y=(W-im.width)//2,bottom; bg=base.crop((x,y,x+im.width,y+76)).convert('RGBA'); bg.alpha_composite(im); im=bg
     show('cap',im,x,y)
 memo=None
 def openmemo(text):
     global memo
-    x,y,w,h=350,180,1220,640
-    im=base.crop((x-20,y-10,x+w+20,y+h+40)).convert('RGBA'); im.alpha_composite(rr((w+4,h+8),18,'#6d8f7a'),(18,12)); im.alpha_composite(rr((w,h),16,'#ffffff'),(20,10)); im.alpha_composite(rr((w,64),16,'#eef2ee'),(20,10))
-    d=ImageDraw.Draw(im); d.rectangle((20,50,20+w-1,74),fill='#eef2ee'); d.text((52,42),'メモ',font=font(['YuGothB.ttc','meiryob.ttc','msgothic.ttc'],26),fill='#55605a',anchor='lm')
-    for i,c in enumerate(('#c9d4cd','#c9d4cd','#c9d4cd')): d.ellipse((w-40-i*40,32,w-20-i*40,52),fill=c)
+    x,y,w,h=400,270,1120,600
+    im=base.crop((x-20,y-10,x+w+20,y+h+40)).convert('RGBA'); im.alpha_composite(rr((w+4,h+8),18,'#6d8f7a'),(18,12)); im.alpha_composite(rr((w,h),16,'#dfe9e2'),(20,10)); im.alpha_composite(rr((w,64),16,'#a9c4b5'),(20,10))
+    d=ImageDraw.Draw(im); d.rectangle((20,50,20+w-1,74),fill='#a9c4b5'); d.text((52,42),'メモ',font=font(['YuGothB.ttc','meiryob.ttc','msgothic.ttc'],26),fill='#2e2c28',anchor='lm')
+    for i,c in enumerate(('#dfe9e2',)*3): d.ellipse((w-40-i*40,32,w-20-i*40,52),fill=c)
     show('memo',im,x-20,y-10)
     fam=next((f for f in('Yu Gothic UI','Yu Gothic','Meiryo','MS Gothic') if f in tkfont.families()),'Segoe UI'); print('font',fam,flush=True)
-    t=memo=tk.Text(root,font=(fam,-38),bd=0,highlightthickness=0,bg='#ffffff',fg='#2e2c28',insertwidth=3,insertbackground='#2e2c28',spacing1=10,spacing3=14,padx=0,pady=0)
-    t.insert('1.0',text); t.mark_set('insert','end-1c'); cv.create_window(x+44,y+96,window=t,anchor='nw',width=w-88,height=h-130,tags='memo'); t.focus_force()
+    t=memo=tk.Text(root,font=(fam,-40),bd=0,highlightthickness=0,bg='#dfe9e2',fg='#2e2c28',insertwidth=3,insertbackground='#2e2c28',spacing1=9,spacing3=13,padx=0,pady=0)
+    t.insert('1.0',text); t.mark_set('insert','end-1c'); cv.create_window(x+44,y+88,window=t,anchor='nw',width=w-88,height=h-100,tags='memo'); t.focus_force()
 from tkinter import font as tkfont
 Q=queue.Queue(); threading.Thread(target=lambda:[Q.put(l.rstrip('\n')) for l in iter(sys.stdin.readline,'')],daemon=True).start()
 hide=None

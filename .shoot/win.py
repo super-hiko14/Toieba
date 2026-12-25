@@ -42,6 +42,15 @@ def anim():
     v=C.c_int(1); u.SystemParametersInfoW(0x1043,0,C.c_void_p(1),2); a=C.c_int(); u.SystemParametersInfoW(0x1042,0,C.byref(a),0); return a.value
 def workarea(full=True):
     r=W.RECT(0,0,*size()); return u.SystemParametersInfoW(0x2F,0,C.byref(r),2)
+def tidy():   # タスクバーとほかの窓を片づける
+    for c in ('Shell_TrayWnd','Shell_SecondaryTrayWnd'):
+        h=u.FindWindowW(c,None)
+        if h: u.ShowWindow(h,0)
+    def f(h,_):
+        b=C.create_unicode_buffer(99); u.GetClassNameW(h,b,99)
+        if u.IsWindowVisible(h) and b.value in('CASCADIA_HOSTING_WINDOW_CLASS','ConsoleWindowClass','CabinetWClass'): u.ShowWindow(h,6)
+        return True
+    u.EnumWindows(EP(f),0)
 # ---- キーとマウス
 class KI(C.Structure):_fields_=[('vk',W.WORD),('sc',W.WORD),('fl',W.DWORD),('t',W.DWORD),('x',C.c_void_p)]
 class IU(C.Union):_fields_=[('ki',KI),('pad',C.c_byte*32)]
@@ -54,6 +63,10 @@ def key(*ks):
 def char(c):
     for x in c.encode('utf-16-le')[::2] and [int.from_bytes(c.encode('utf-16-le')[i:i+2],'little') for i in range(0,len(c.encode('utf-16-le')),2)]:
         send([IN(1,IU(ki=KI(0,x,4,0,None))),IN(1,IU(ki=KI(0,x,6,0,None)))])
+def burst(t):
+    b=t.encode('utf-16-le'); a=[]
+    for i in range(0,len(b),2): x=int.from_bytes(b[i:i+2],'little'); a+=[IN(1,IU(ki=KI(0,x,4,0,None))),IN(1,IU(ki=KI(0,x,6,0,None)))]
+    send(a)
 def move(x,y): u.SetCursorPos(int(x),int(y))
 def click(): u.mouse_event(2,0,0,0,0); time.sleep(.06); u.mouse_event(4,0,0,0,0)
 EP=C.WINFUNCTYPE(W.BOOL,W.HWND,W.LPARAM)
@@ -77,7 +90,7 @@ class CI(C.Structure): _fields_=[('s',W.DWORD),('f',W.DWORD),('h',W.HANDLE),('x'
 class II(C.Structure): _fields_=[('icon',W.BOOL),('hx',W.DWORD),('hy',W.DWORD),('m',W.HBITMAP),('c',W.HBITMAP)]
 u.GetIconInfo.argtypes=[W.HANDLE,C.c_void_p]; u.DrawIconEx.argtypes=[W.HDC,C.c_int,C.c_int,W.HANDLE,C.c_int,C.c_int,W.UINT,W.HBRUSH,W.UINT]
 class Rec:
-    def __init__(s,box,cursor=False): s.box,s.cursor=box,cursor; s.frames=[]; s.n=0; s.stop=False
+    def __init__(s,box,cursor=False,where=lambda:None): s.box,s.cursor,s.where=box,cursor,where; s.rects=[]; s.frames=[]; s.n=0; s.stop=False
     def grab(s):
         x,y,X,Y=s.box; g.BitBlt(s.dc,0,0,X-x,Y-y,s.sdc,x,y,0x00CC0020)
         if s.cursor:
@@ -93,7 +106,7 @@ class Rec:
         s.t0=time.perf_counter()
         while not s.stop:
             t=time.perf_counter(); f=s.grab(); s.n+=1
-            if f!=last: s.frames.append((t-s.t0,f)); last=f
+            if f!=last: s.frames.append((t-s.t0,f)); s.rects.append(s.where()); last=f
             d=.0085-(time.perf_counter()-t)
             if d>0: time.sleep(d)
         s.t1=time.perf_counter()-s.t0
