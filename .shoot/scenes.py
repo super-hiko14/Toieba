@@ -20,7 +20,7 @@ def todo(a):
 def timer(a):
     hot(); Z(.6); typ('タイマー'); Z(.8); tap('enter'); Z(.5); typ('2','5','m',' ','集中タイム'); Z(.6); tap('enter'); Z(.7); typ('3','m',' ','カップ麺'); Z(.6); tap('enter'); Z(3.2)
 def color(a):
-    subprocess.run(['powershell','-c',"Set-Clipboard '#5b8fd9'"]); hot(); Z(.7); tap('ctrl','v'); Z(1.1); press(a.at('#rbig .swatch')); Z(.9); drag(a.at('#cpHue',.6),a.at('#cpHue',.06),1300); Z(.4); drag(a.at('#cpCursor'),a.at('#cpSquare',.62,.12),900); Z(1.5)
+    subprocess.run(['powershell','-c',"Set-Clipboard '#5b8fd9'"]); hot(); Z(.7); tap('ctrl','v'); Z(1.2); press(a.at('#rbig .swatch')); Z(.9); drag(a.at('#cpHue',.6),a.at('#cpHue',.06),1300); Z(.4); drag(a.at('#cpCursor'),a.at('#cpSquare',.62,.12),900); Z(1.5)
 def pas(a):
     hot(); Z(.6); typ('pass'); typ(' ','1','6'); Z(1.0); drag(a.at('#ppLen',.2),a.at('#ppLen',.42),900); Z(.6); press(a.at('#ppToggles [data-k=sym]')); Z(.9); tap('shift','enter'); Z(.8); tap('shift','enter'); Z(1.0); tap('enter'); Z(.9)
 def pick(a):
@@ -37,14 +37,14 @@ def theme(a):
     tap('esc'); Z(.45); typ('3','0','℃',d=.16); Z(1.9)
 def look(a):
     hot(); Z(.6); typ('設定'); Z(1.1)
-    for s in ('[data-set=size] [data-v=l]','[data-set=size] [data-v=m]','[data-set=face] [data-v=round]','[data-set=face] [data-v=serif]','[data-set=face] [data-v=dot]','[data-set=face] [data-v=std]','[data-set=round] [data-v=square]','[data-set=round] [data-v=round]'): press(a.at(s),320); Z(.9)
+    for s in ('[data-set=face] [data-v=round]','[data-set=face] [data-v=serif]','[data-set=face] [data-v=dot]','[data-set=face] [data-v=std]','[data-set=round] [data-v=square]','[data-set=round] [data-v=round]'): press(a.at(s),320); Z(.9)
 def dark(a):
     hot(); Z(.6); typ('大さじ2'); Z(1.2); tap('esc'); Z(.4); typ('ダークモード'); Z(.7); tap('enter'); Z(1.6); typ('大さじ2'); Z(1.8); tap('esc'); Z(.4); typ('ライトモード'); Z(.7); tap('enter'); Z(1.8)
 S=dict(hero=(hero,dict(bottom=992),{}),calc=(calc,dict(cursor=True),{}),unit=(unit,{},{}),date=(date,{},{}),split=(split,{},{}),
   todo=(todo,dict(cursor=True),dict(todos=todos)),timer=(timer,{},{}),color=(color,dict(cursor=True,bottom=1064),dict(settings=dict(rows=False))),pas=(pas,dict(cursor=True,bottom=1064),{}),pick=(pick,{},{}),
   bookmark=(bookmark,dict(cursor=True),dict(bookmarks=marks)),launch=(launch,dict(bottom=1064),{}),theme=(theme,dict(cursor=True,bottom=1072),{}),look=(look,dict(cursor=True,bottom=1072),{}),dark=(dark,{},{}))
 CAPS=dict(hero=896,color=970,pas=970,launch=974,theme=980,look=980)
-SCALES=dict(color=150,launch=150,theme=150,look=150)
+SCALES=dict(color=125,launch=150,theme=150,look=150)
 import shoot
 now=None
 for n in sys.argv[3:]:
