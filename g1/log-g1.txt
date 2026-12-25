@@ -1,34 +1,14 @@
-screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 175, 'max': 175, 'rec': 100} anim 1
+screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 100, 'max': 175, 'rec': 100} anim 1
 ===== split
-page 315 ja en-US
-split {'frames': 79, 'grabs': 308, 'sec': 7.66, 'grab_ms': 24.9}
-rect [] #FBFAF7
+scale 175 0 work 1 996
+page 315 ja super-hiko14.com
+split {'frames': 64, 'grabs': 316, 'sec': 7.76, 'grab_ms': 24.6}
 ===== todo
-JS SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
-page 315 en en-US
-NO #tpList li:nth-child(2) .tp-check
-NO #tpList li:nth-child(2) .it-text
-NO #tpList li:nth-child(2) .del
-NO #toast button
-todo {'frames': 51, 'grabs': 440, 'sec': 9.71, 'grab_ms': 22.1}
-rect [] #FBFAF7
+page 315 ja super-hiko14.com
+todo {'frames': 87, 'grabs': 485, 'sec': 11.68, 'grab_ms': 24.1}
 ===== timer
-page 315 ja en-US
-timer {'frames': 75, 'grabs': 454, 'sec': 10.33, 'grab_ms': 22.8}
-rect [(365, 199, 1555, 782)] #FBFAF7
-===== color
-page 315 ja en-US
-ERR color Traceback (most recent call last):
-  File "D:\a\Toieba\Toieba\.shoot\shoot.py", line 68, in film
-    try: fn(app)
-         ~~^^^^^
-  File "D:\a\Toieba\Toieba\.shoot\scenes.py", line 23, in color
-    hot(); Z(.6); typ('#5b8fd9',.13); Z(1.0); press(a.at('#rbig .swatch')); Z(.8); drag(a.at('#cpHue',.6),a.at('#cpHue',.06),1300); Z(.4); drag(a.at('#cpCursor'),a.at('#cpSquare',.62,.12),900); Z(1.4)
-                                                                                                                                                ~~~~^^^^^^^^^^^^^
-  File "D:\a\Toieba\Toieba\.shoot\shoot.py", line 41, in at
-    r=rect(wins(s.p.pid)[0]); return r[0]+q[0]*1.75,r[1]+q[1]*1.75
-           ~~~~~~~~~~~~~^^^
-IndexError: list index out of range
-
-color {'frames': 58, 'grabs': 294, 'sec': 7.02, 'grab_ms': 23.9}
-rect [] #FBFAF7
+page 315 ja super-hiko14.com
+timer {'frames': 63, 'grabs': 417, 'sec': 9.97, 'grab_ms': 23.9}
+===== dark
+page 315 ja super-hiko14.com
+dark {'frames': 105, 'grabs': 459, 'sec': 11.49, 'grab_ms': 25.0}

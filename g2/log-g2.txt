@@ -1,19 +1,11 @@
-screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 175, 'max': 175, 'rec': 100} anim 1
+screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 100, 'max': 175, 'rec': 100} anim 1
 ===== pas
-page 315 ja en-US
-pas {'frames': 76, 'grabs': 380, 'sec': 9.61, 'grab_ms': 25.3}
-rect [(365, 199, 1555, 917)] #FBFAF7
+scale 175 0 work 1 996
+page 315 ja super-hiko14.com
+pas {'frames': 87, 'grabs': 445, 'sec': 10.25, 'grab_ms': 23.0}
 ===== pick
-JS SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
-page 315 en en-US
-pick {'frames': 117, 'grabs': 403, 'sec': 10.31, 'grab_ms': 25.6}
-rect [(365, 199, 1555, 679)] #FBFAF7
+page 315 ja super-hiko14.com
+pick {'frames': 108, 'grabs': 501, 'sec': 10.77, 'grab_ms': 21.5}
 ===== bookmark
-page 315 ja en-US
-NO #hist li:nth-child(1) .it-text
-bookmark {'frames': 84, 'grabs': 339, 'sec': 8.54, 'grab_ms': 25.2}
-rect [(365, 199, 1555, 789)] #FBFAF7
-===== launch
-page 315 ja en-US
-launch {'frames': 87, 'grabs': 453, 'sec': 11.32, 'grab_ms': 25.0}
-rect [(365, 199, 1555, 936)] #FBFAF7
+page 315 ja super-hiko14.com
+bookmark {'frames': 85, 'grabs': 464, 'sec': 9.92, 'grab_ms': 21.4}

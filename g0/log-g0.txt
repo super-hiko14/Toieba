@@ -1,17 +1,14 @@
-screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 175, 'max': 175, 'rec': 100} anim 1
-===== hero
-page 315 ja en-US
-hero {'frames': 59, 'grabs': 306, 'sec': 7.22, 'grab_ms': 23.6}
-rect [] #FBFAF7
+screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 100, 'max': 175, 'rec': 100} anim 1
 ===== calc
-page 315 ja en-US
-calc {'frames': 138, 'grabs': 422, 'sec': 10.82, 'grab_ms': 25.6}
-rect [(365, 199, 1555, 789)] #FBFAF7
+scale 175 0 work 1 996
+page 315 ja super-hiko14.com
+calc {'frames': 103, 'grabs': 489, 'sec': 11.04, 'grab_ms': 22.6}
 ===== unit
-page 315 ja en-US
-unit {'frames': 95, 'grabs': 354, 'sec': 8.77, 'grab_ms': 24.8}
-rect [(365, 199, 1555, 936)] #FBFAF7
+page 315 ja super-hiko14.com
+unit {'frames': 83, 'grabs': 420, 'sec': 9.11, 'grab_ms': 21.7}
 ===== date
-page 315 ja en-US
-date {'frames': 105, 'grabs': 394, 'sec': 9.77, 'grab_ms': 24.8}
-rect [(365, 199, 1555, 784)] #FBFAF7
+page 315 ja super-hiko14.com
+date {'frames': 93, 'grabs': 478, 'sec': 10.22, 'grab_ms': 21.4}
+===== hero
+page 315 ja super-hiko14.com
+hero {'frames': 65, 'grabs': 352, 'sec': 8.22, 'grab_ms': 23.4}

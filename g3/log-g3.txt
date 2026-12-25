@@ -1,16 +1,8 @@
-screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 175, 'max': 175, 'rec': 100} anim 1
+screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 100, 'max': 175, 'rec': 100} anim 1
 ===== theme
-page 315 ja en-US
-theme {'frames': 78, 'grabs': 448, 'sec': 10.69, 'grab_ms': 23.9}
-rect [(365, 199, 1555, 684)] #FBFAF7
+scale 150 0 work 1 1008
+page 315 ja super-hiko14.com
+theme {'frames': 89, 'grabs': 563, 'sec': 11.91, 'grab_ms': 21.2}
 ===== look
-page 315 ja en-US
-look {'frames': 62, 'grabs': 445, 'sec': 10.69, 'grab_ms': 24.0}
-rect [(365, 199, 1555, 936)] #FBFAF7
-===== dark
-JS TypeError: Failed to execute 'fetch' on 'Window': Failed to parse URL from app.js
-    at <anonymous>:1:74
-    at <anonymous>:2:280
-page {'message': "Failed to execute 'fetch' on 'Window': Failed to parse URL from app.js"}
-dark {'frames': 28, 'grabs': 556, 'sec': 11.62, 'grab_ms': 20.9}
-rect [] #FBFAF7
+page 315 ja super-hiko14.com
+look {'frames': 72, 'grabs': 710, 'sec': 14.55, 'grab_ms': 20.5}
