@@ -9,12 +9,7 @@ def font(names,size):
         except OSError: pass
     return ImageFont.load_default(size)
 SKY,FAR,MID,NEAR,DARK,CLOUD=('#c9dcd6','#b3ccc1','#9dbbab','#86a894','#739781','#e3eeea')
-def wall():
-    im=Image.new('RGB',(W//S,H//S),SKY); d=ImageDraw.Draw(im); w,h=im.size
-    def hill(cx,cy,rx,ry,c): d.ellipse((cx-rx,cy-ry,cx+rx,cy+ry),fill=c)
-    for x,y,n in((18,14,14),(196,10,16),(150,22,9),(66,8,10),(8,60,9),(214,52,11)): d.rectangle((x,y,x+n,y+2),fill=CLOUD); d.rectangle((x+3,y-2,x+n-3,y),fill=CLOUD)
-    hill(40,150,90,60,FAR); hill(200,155,95,70,FAR); hill(120,165,110,62,MID); hill(10,170,70,58,NEAR); hill(236,175,80,66,NEAR); hill(120,196,200,76,DARK)
-    return im.resize((W,H),Image.NEAREST)
+def wall(): return Image.new('RGB',(W,H),'#d3e2da')   # 淡い1色だけ
 def rr(size,r,fill,edge=None,k=4):
     im=Image.new('RGBA',(size[0]*k,size[1]*k)); ImageDraw.Draw(im).rounded_rectangle((0,0,size[0]*k-1,size[1]*k-1),r*k,fill=fill,outline=edge,width=2*k if edge else 0); return im.resize(size,Image.LANCZOS)
 root=tk.Tk(); root.title('TSUKUE'); root.overrideredirect(True); root.geometry(f'{W}x{H}+0+0')

@@ -5,7 +5,7 @@ T0=int(_t.time()*1000)
 todos=[dict(id='a',text='図書館に本を返す',done=False),dict(id='b',text='歯医者の予約',done=False)]
 marks=[dict(q='5kmは何マイル',a='3.106856 mi',label='',id=None),dict(q='#d97757',a='#D97757',label='',id='color')]
 def hero(a):
-    Z(.5); hot(); Z(.75); ch('1280+980*3'); Z(1.4); tap('enter'); Z(.75); tap('ctrl','v'); Z(2.0)
+    hot(); Z(.7); ch('1280+980*3'); Z(1.5); tap('enter'); Z(.7); hot(); Z(.7); typ('9','0','日後',d=.17); Z(1.6); tap('enter'); Z(.7); hot(); Z(.7); typ('5','km','は何マイル',d=.2); Z(1.7)
 def calc(a):
     hot(); Z(.6); typ('3','割引 5','0','0','0'); Z(1.5); press(a.at('#qClear')); Z(.45); ch('2980'); typ(' 税込'); Z(1.6); press(a.at('#qClear'),200); Z(.45); typ('1','時間','30分',' ×',' 3',d=.17); Z(1.8)
 def unit(a):
@@ -30,7 +30,7 @@ def pick(a):
 def bookmark(a):
     hot(); Z(.6); ch('2980'); typ(' 税込'); Z(.9); tap('ctrl','s'); Z(1.6); tap('esc'); Z(.6); tap('ctrl','b'); Z(1.3); press(a.at('#hist li:nth-child(2) .bm-open',.3)); go((1700,1000),500); Z(1.5)
 def launch(a):
-    hot(); Z(.6); typ('おえかき'); Z(1.5); tap('enter'); Z(2.3); hot(); Z(.7); typ('ディスプレイ'); Z(1.6); tap('esc'); Z(.45); typ('カレーの','作り方',d=.3); Z(2.0)
+    hot(); Z(.6); typ('おえかき'); Z(1.8); tap('esc'); Z(.45); typ('ディスプレイ'); Z(1.8); tap('esc'); Z(.45); typ('カレーの','作り方',d=.3); Z(2.0)
 def theme(a):
     hot(); Z(.6); typ('設定'); Z(1.1)
     for i in (2,3,5,6): press(a.at(f'#accList button.acc:nth-child({i})'),380); Z(.85)
@@ -52,7 +52,6 @@ for n in sys.argv[3:]:
     try:
         if SCALES.get(n,175)!=now: now=SCALES.get(n,175); setscale(now)
         a=App(seed)
-        if n=='hero': tell('memo','文化祭の買い出し\\n\\n模造紙セット  1,280円\\nガムテープ  980円 × 3本\\n\\n合計  '); Z(1)
         film(n,fn,app=a,**kw)
     except Exception as e:
         import traceback; P('FAIL',n,traceback.format_exc()); ImageGrab.grab().save(f'out/fail-{n}.png')

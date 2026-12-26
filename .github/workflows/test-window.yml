@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenes: ['color', 'color']
+        scenes: ['hero calc unit', 'date split todo', 'timer dark pick', 'pas bookmark color', 'launch theme look']
     runs-on: windows-2025
     timeout-minutes: 15
     steps:

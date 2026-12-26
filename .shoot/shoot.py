@@ -49,7 +49,7 @@ class App:
         if not q: P('NO',sel); return None
         r=rect(wins(s.p.pid)[0]); return r[0]+q[0]*SC,r[1]+q[1]*SC
 CAP=960; pos=[5,1070]
-def cap(ms,*k): tell("cap",ms,CAP,"|".join(k))
+def cap(ms,*k): pass   # トイエバだけを見せるので、キーの絵は出さない
 def hot(ms=900): cap(ms,'Alt','Space'); time.sleep(.12); key('alt','space')
 def tap(*k,show=True,ms=650):
     if show: cap(ms,*[{'up':'↑','down':'↓'}.get(x,x.capitalize() if len(x)>1 else x.upper()) for x in k]); time.sleep(.08)
@@ -72,7 +72,7 @@ def drag(a,b,ms=900):
 def park(x=1700,y=1000): pos[:]=[x,y]; move(x,y)
 Z=time.sleep
 def film(name,fn,bottom=960,cursor=False,app=None):
-    hw=round((680+97)*SC/2)//2*2; box=(960-hw,152,960+hw,bottom); tidy(); workarea(); u.SetForegroundWindow(u.FindWindowW(None,'TSUKUE'))
+    hw=round((680+97)*SC/2)//2*2; box=(960-hw,100,960+hw,1078); tidy(); workarea(); u.SetForegroundWindow(u.FindWindowW(None,'TSUKUE'))
     park(5,1070) if not cursor else park(1500,1040); Z(.6)
     def where():
         l=wins(app.p.pid); return [v-box[i%2] for i,v in enumerate(rect(l[0]))] if l else None
