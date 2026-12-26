@@ -1,11 +1,5 @@
 screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 100, 'max': 175, 'rec': 100} anim 1
-===== timer
+===== bookmark
 scale 175 0 work 1 996
 page 315 ja super-hiko14.com
-timer {'frames': 51, 'grabs': 383, 'sec': 10.02, 'grab_ms': 26.2}
-===== dark
-page 315 ja super-hiko14.com
-dark {'frames': 99, 'grabs': 415, 'sec': 11.5, 'grab_ms': 27.7}
-===== pick
-page 315 ja super-hiko14.com
-pick {'frames': 99, 'grabs': 392, 'sec': 10.77, 'grab_ms': 27.5}
+bookmark {'frames': 69, 'grabs': 384, 'sec': 9.95, 'grab_ms': 25.9}

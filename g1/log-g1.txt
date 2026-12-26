@@ -1,11 +1,8 @@
 screen (1920, 1080) {'ret': (0, 0), 'min': 100, 'cur': 100, 'max': 175, 'rec': 100} anim 1
-===== date
+===== unit
 scale 175 0 work 1 996
 page 315 ja super-hiko14.com
-date {'frames': 82, 'grabs': 394, 'sec': 10.27, 'grab_ms': 26.1}
-===== split
+unit {'frames': 73, 'grabs': 347, 'sec': 9.16, 'grab_ms': 26.4}
+===== date
 page 315 ja super-hiko14.com
-split {'frames': 59, 'grabs': 295, 'sec': 7.78, 'grab_ms': 26.4}
-===== todo
-page 315 ja super-hiko14.com
-todo {'frames': 81, 'grabs': 452, 'sec': 11.68, 'grab_ms': 25.8}
+date {'frames': 77, 'grabs': 395, 'sec': 10.24, 'grab_ms': 25.9}
