@@ -44,6 +44,7 @@ class App:
                 r=m.get('result',{}); 
                 if 'exceptionDetails' in r: P('JS',r['exceptionDetails'].get('exception',{}).get('description'))
                 return r.get('result',{}).get('value')
+    def commit(s,t): s.n+=1; s.ws.send(json.dumps(dict(id=s.n,method='Input.insertText',params=dict(text=t))))   # 日本語入力の確定と同じく、まとめて1回で入れる
     def at(s,sel,fx=.5,fy=.5):
         q=s.js('(()=>{const e=document.querySelector(%s);if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width*%f,r.y+r.height*%f]})()'%(json.dumps(sel),fx,fy))
         if not q: P('NO',sel); return None
@@ -55,7 +56,10 @@ def tap(*k,show=True,ms=650):
     if show: cap(ms,*[{'up':'↑','down':'↓'}.get(x,x.capitalize() if len(x)>1 else x.upper()) for x in k]); time.sleep(.08)
     key(*k)
 def typ(*a,d=.13):   # ひとつずつが、一度に入る文字 (変換の確定やコピペと同じ)
-    for x in a: burst(x); time.sleep(d)
+    for x in a:
+        if len(x)>1: APP.commit(x)
+        else: burst(x)
+        time.sleep(d)
 def ch(x,d=.12): typ(*x,d=d)
 def bye(a): time.sleep(.1); key('alt','space') if wins(a.p.pid) else None; time.sleep(.7)
 def go(p,ms=420):
@@ -72,6 +76,7 @@ def drag(a,b,ms=900):
 def park(x=1700,y=1000): pos[:]=[x,y]; move(x,y)
 Z=time.sleep
 def film(name,fn,bottom=960,cursor=False,app=None):
+    global APP; APP=app
     hw=round((680+97)*SC/2)//2*2; box=(960-hw,100,960+hw,1078); tidy(); workarea(); u.SetForegroundWindow(u.FindWindowW(None,'TSUKUE'))
     park(5,1070) if not cursor else park(1500,1040); Z(.6)
     def where():
