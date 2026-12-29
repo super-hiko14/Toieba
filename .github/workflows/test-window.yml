@@ -24,7 +24,7 @@ jobs:
           # 角の丸みと影を実機に合わせる (画面のない機械では切られている)
           reg add "HKLM\SOFTWARE\Microsoft\Windows\Dwm" /v ForceEffectMode /t REG_DWORD /d 2 /f
           Get-Process dwm | Stop-Process -Force
-      - run: python .test/quit.py
+      - run: python .test/quit.py; Remove-Item -Recurse -Force www; python .test/run.py
         env: { PYTHONUTF8: '1' }
       # 結果は同じ試験用ブランチの out/ に残す
       - if: always()
