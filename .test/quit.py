@@ -43,12 +43,30 @@ def hides(a,name,n=12):
             for k in range(len(R.frames)): R.image(k).save(f'out/{name}-{i}-{k:02d}.png')
         Z(.3)
     P(name,'中身のないコマ',bad,'/',n)
-for name,exe in (('1.3.1','site\\monooki\\toieba-windows\\Toieba.exe'),('new','dist\\Toieba.exe'),('1.3.1b','site\\monooki\\toieba-windows\\Toieba.exe'),('newb','dist\\Toieba.exe')):
-    try:
-        shutil.rmtree(prof,ignore_errors=True); a=start(exe); hides(a,name)
-        for i in range(3):
-            t,tb,last=quit_(a); a=start(exe); first=next((v for k,v in seen if k=='first'),0)
-            P(name,'終了まで',t,'秒 / ブラウザが消えるまで',tb,'秒 / 直前の保存との差',last-first,'ms')
-        quit_(a); until(lambda:not browsers(),15)
-    except Exception:
-        import traceback; P(traceback.format_exc()); subprocess.run(['taskkill','/t','/f','/im','Toieba.exe'],capture_output=True)
+LIVE='https://super-hiko14.com/monooki/toieba/'
+def start2(exe,live,extra=()):
+    seen.clear(); a=subprocess.Popen([exe,'--url',LIVE if live else 'http://127.0.0.1:8765/monooki/toieba/','--hotkey','Ctrl+Alt+F9',*extra])
+    if live: Z(9)
+    else: until(lambda:any(k=='probe' for k,_ in seen),60); Z(3)
+    return a
+def timed(a,act):
+    t=time.perf_counter(); act(); tb=None
+    while a.poll() is None and time.perf_counter()-t<15:
+        if tb is None and not browsers(): tb=time.perf_counter()-t
+        time.sleep(.02)
+    r=round(time.perf_counter()-t,2),(None if tb is None else round(tb,2)); subprocess.run(['taskkill','/t','/f','/im','Toieba.exe'],capture_output=True); until(lambda:not browsers(),10); return r
+def ev(): n=w32.OpenEventW(2,False,'Toieba.Quit'); w32.SetEvent(n); w32.CloseHandle(n)
+OLD,NEW='site\\monooki\\toieba-windows\\Toieba.exe','dist\\Toieba.exe'
+for name,exe in (('1.3.1',OLD),('new',NEW)):
+    for live in (False,True):
+        for how in ('event','page','settings'):
+            for i in range(2):
+                try:
+                    a=start2(exe,live,('--settings',) if how=='settings' else ())
+                    if how=='page':
+                        hot(); until(lambda:wins(a.pid),3); Z(.7); burst('quit'); Z(.8); im=__import__('PIL.ImageGrab').ImageGrab.grab(); im.save(f'out/{name}-{live}-{i}.png') if i==0 else None
+                        r=timed(a,lambda:key('enter'))
+                    else: r=timed(a,ev)
+                    P(name,'公開サイト' if live else '手元',how,'終了まで',r[0],'ブラウザが消えるまで',r[1])
+                except Exception:
+                    import traceback; P(traceback.format_exc()); subprocess.run(['taskkill','/t','/f','/im','Toieba.exe'],capture_output=True)
