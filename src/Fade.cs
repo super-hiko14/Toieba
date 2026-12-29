@@ -106,6 +106,7 @@ sealed class Ghost : Form
             ghost.Show();
             ghost.Bounds = at;
             ghost.Update();
+            Native.WaitFrame();   // 写しが画面に出てから本物を隠す (待たないと、枠線だけのコマがはさまることがある)
             ghost.fade.Start(255, 0, ms, () => { if (current == ghost) Clear(); });
         }
         catch (Exception) { shot?.Dispose(); Clear(); }

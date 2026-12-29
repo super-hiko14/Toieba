@@ -577,8 +577,14 @@ sealed class LauncherForm : Form
         // 設定画面も同じ保存先 (同じブラウザのプロセス) を使うので、先に閉じる
         var sf = settingsForm;
         try { sf?.Close(); sf?.Dispose(); } catch (Exception) { }
+        // 終わったという連絡 (BrowserProcessExited) が遅い、または来ないことがあるので、ブラウザのプロセスそのものも見て、早いほうで進む。
+        // プロセスが終わっていれば、保存は書き終わっている
+        Process? browser = null;
+        try { if (web.CoreWebView2 is { } core) browser = Process.GetProcessById((int)core.BrowserProcessId); } catch (Exception) { }
         try { web.Dispose(); } catch (Exception) { }
-        if (env != null) await Task.WhenAny(exited.Task, Task.Delay(5000));
+        if (env != null) await Task.WhenAny(exited.Task, browser?.WaitForExitAsync() ?? exited.Task, Task.Delay(5000));
+        GC.KeepAlive(env);
+        browser?.Dispose();
     }
 
     protected override void Dispose(bool disposing)
