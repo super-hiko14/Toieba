@@ -6,6 +6,8 @@ mode 0
 トイエバ 1.4.0.0 / トイエバ 1.4.0 / run "C:\Users\runneradmin\AppData\Local\Programs\Toieba\Toieba.exe"
 menu ['トイエバ.lnk'] pins ['トイエバ.lnk']
 cfg {"url": "https://super-hiko14.com/monooki/toieba/", "hotkey": "Alt+Space", "checkUpdates": true, "searchApps": true, "searchSettings": true, "searchFolders": true, "searchFilesWhileTyping": false, "searchWeb": true, "searchCount": 8, "searchMinChars": 1, "filePrefix": "f", "searchHidden": [], "portablePath": null}
+dnd Notifications No new notifications (Do not disturb on) | ControlType.Button
+invoked
 settings windows []
 settings トイエバの設定
 rect (672, 75, 1248, 956)
@@ -23,7 +25,7 @@ web {
   "url": "https://super-hiko14.com/dl/toieba-app-windows.exe",
   "date": "2027-01-02",
   "notes": "ååãããã¤ã¨ãappãã«å¤ããã¾ãããçªå·ã¯ 1.0.0 ããæ°ãç´ããã®ã§ãå¥ããã¨ v1.0.0 ã«ãªãã¾ãããããããã¡ã°ãæ°ããçã§ããè¨­å®ããã¼ã¿ã¯ãã®ã¾ã¾æ®ãã¾ãã",
-  "sha256": "00f5af2df2c7a41e775d6c29d20d017619e372390b06cb5992ab3e793d7a2c91"
+  "sha256": "de9660a45d5ebe39dc2cd45ab1436aaeae7440e835957266068360fa4e5216d9"
 }
 == back to 1.4.0
 トイエバ 1.4.0.0 / トイエバapp 1.0.0 / run "C:\Users\runneradmin\AppData\Local\Programs\Toieba\Toieba.exe"
