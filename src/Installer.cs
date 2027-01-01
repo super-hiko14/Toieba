@@ -12,8 +12,8 @@ static class Installer
 {
     public const string MutexName = "Toieba.SingleInstance", ShowEventName = "Toieba.Show", QuitEventName = "Toieba.Quit";
 
-    const string RunKey = @"Software\Microsoft\Windows\Product.Version\Run", RunName = "Toieba";
-    const string UninstallKey = @"Software\Microsoft\Windows\Product.Version\Uninstall\Toieba";
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "Toieba";
+    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Toieba";
 
     public static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Toieba");
     public static string InstalledExe => Path.Combine(InstallDir, "Toieba.exe");
