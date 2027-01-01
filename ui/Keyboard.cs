@@ -23,7 +23,7 @@ public sealed class Keyboard : Control
 
     static Keyboard() => AffectsRender<Keyboard>(FaceProperty, EdgeProperty, InkProperty, LitFaceProperty, LitEdgeProperty, LitInkProperty, LitProperty);
 
-    const double U = 34, H = 31, Gap = 4;
+    const double U = 34, H = 29, Gap = 4;
     protected override Size MeasureOverride(Size _) => new(15 * U - Gap, 6 * H - Gap + 1);
 
     IEnumerable<(string Key, double Width)[]> Rows()
