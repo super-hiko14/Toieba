@@ -80,7 +80,8 @@ sealed class Launcher
         await RegisterAsync();
         if (cfg.FirstRun)
         {
-            desk.Notify(Product.Name, T($"{Reads(active) ?? "アイコン"} でいつでも呼び出せます。設定や終了はアイコンから。", $"Summon it anytime with {Reads(active) ?? "the icon"}. Settings and Quit are in the icon."), false, Show);
+            desk.Notify(Product.Name, T($"{Reads(active) ?? "アイコン"} でいつでも呼び出せます。", $"Summon it anytime with {Reads(active) ?? "the icon"}. ") +
+                (OperatingSystem.IsMacOS() ? T("設定や終了はメニューバーのアイコンから。", "Settings and Quit are in the menu bar icon.") : T("設定は、歯車を押すか「設定」と打つと開きます。", "Click the gear or type \"settings\" to open Settings.")), false, Show);
             if (!cfg.ShowOnStart) Show();
         }
         else if (active == null)

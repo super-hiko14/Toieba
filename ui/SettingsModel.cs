@@ -123,16 +123,18 @@ public sealed class SettingsModel : INotifyPropertyChanged
     {
         get
         {
-            var folder = h.System == System3.Windows ? @"path=C:\Users" : "path=~/Documents";
+            // Linux の書類フォルダは、言葉によって名前が違う ("ドキュメント" など)
+            var docs = h.System == System3.Linux ? Path.GetFileName(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)) : "";
+            var folder = h.System == System3.Windows ? @"path=C:\Users" : "path=~/" + (docs is { Length: > 0 } && docs != Environment.UserName ? docs : "Documents");
             bool mac = h.System == System3.Mac;
             (string, string)[] w =
             [
-                (L("メモ帳", "notes"), L("アプリや設定を開く", "Open an app or a setting")),
+                (h.System switch { System3.Mac => L("メモ", "notes"), System3.Linux => "firefox", _ => L("メモ帳", "notepad") }, L("アプリや設定を開く", "Open an app or a setting")),
                 (h.FilePrefix + L(" 請求書", " invoice"), L("ファイルだけを探す", "Search files only")),
                 (folder + L(" 請求書", " invoice"), L("そのフォルダの中だけを探す", "Search inside that folder only")),
                 (folder, L("フォルダの中身を見る。→ で中へ進む", "See what is in a folder. → goes in")),
                 (mac ? "⌘+Enter" : "Ctrl+Enter", L("候補をフォルダで表示", "Show the result in its folder")),
-                (mac ? "⌃+Delete" : "Ctrl+Delete", L("その候補を次から出さない", "Stop showing that result")),
+                (mac ? "⌃+⌫" : "Ctrl+Delete", L("その候補を次から出さない", "Stop showing that result")),
             ];
             return [.. w.Select((x, i) => i < 4 ? new Way(x.Item1, [], x.Item2, i == 0) : new Way("", x.Item1.Split('+'), x.Item2, false))];
         }
