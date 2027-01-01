@@ -48,7 +48,7 @@ A(80,58); key('ctrl','shift','k'); time.sleep(.6); ok('Ctrl+Shift+K',cfg()['hotk
 A(80,58); key('esc'); time.sleep(.3); ok('Esc でやめても窓は残る',bool(u.IsWindowVisible(h)))
 A(80,58); key('ctrl','shift','k'); time.sleep(.5); A(80,58); key('alt','space'); time.sleep(.6); ok('Alt+Space',cfg()['hotkey']=='Alt+Space')
 A(448,449); key('ctrl','a'); burst('ふぁ'); key('enter'); time.sleep(.4); ok('合図',cfg()['filePrefix']=='ふぁ')
-A(200,577); ok('知らせない',cfg()['checkUpdates'] is False); A(485,616); time.sleep(3); shot(h,'after')
+A(200,577); ok('知らせない',cfg()['checkUpdates'] is False); shot(h,'after')
 ps=r"""Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; $h=[IntPtr]%d; $r=[Windows.Automation.AutomationElement]::FromHandle($h)
 $r.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition)|%%{$c=$_.Current; if($c.IsKeyboardFocusable){$s=''; $p=$null; if($_.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$p)){$s=$p.Current.ToggleState}; if($_.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$p)){$s=$p.Current.IsSelected}; "$($c.ControlType.ProgrammaticName) | $($c.Name) | $s"}}"""%h
 r=subprocess.run(['powershell','-c','[Console]::OutputEncoding=[Text.Encoding]::UTF8;'+ps],capture_output=True); P('UIA\n'+r.stdout.decode('utf8','replace')+r.stderr.decode('utf8','replace')[:500])
