@@ -32,6 +32,15 @@ public partial class SettingsWindow : Window
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
         Deactivated += (_, _) => EndCapture();
         Closed += (_, _) => EndCapture();
+        // Mac では窓の帯も同じ色にそろえる (丸い 3 つのボタンはそのまま)。中身は帯の分だけ下げる
+        if (OperatingSystem.IsMacOS())
+        {
+            ExtendClientAreaToDecorationsHint = true;
+            Body.Margin = new Thickness(0, 26, 0, 0);
+        }
+        Opened += (_, _) => Fit();
+        SizeChanged += (_, _) => Fit();
+        ScalingChanged += (_, _) => Fit();
     }
 
     /// <summary>ページの設定 (ダーク・テーマカラー) が変わったら呼ぶ。</summary>
@@ -52,7 +61,23 @@ public partial class SettingsWindow : Window
         Resources["Tile"] = new SolidColorBrush(Shades.Mix(accent, card, dark ? .2 : .26));
         Resources["AccentSoft"] = new SolidColorBrush(Shades.Mix(accent, card, dark ? .3 : .28));
         Art.SetAccent(host.Accent);
+        LookChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>明るさか色が変わった。窓の帯の色を合わせるのは本体がする。</summary>
+    public event EventHandler? LookChanged;
+
+    /// <summary>小さい画面や拡大率の高い画面では、画面に収まる高さで止めて中をスクロールさせる。下にはみ出したら上へずらす。</summary>
+    void Fit()
+    {
+        if (Screens.ScreenFromWindow(this) is not { } screen) return;
+        double scale = RenderScaling, frame = (FrameSize?.Height ?? ClientSize.Height) - ClientSize.Height;
+        var area = screen.WorkingArea;
+        MaxHeight = Math.Min(Tallest, area.Height / scale - frame - 8);
+        int over = Position.Y + (int)Math.Ceiling((ClientSize.Height + frame) * scale) - area.Bottom;
+        if (over > 0) Position = Position.WithY(Math.Max(area.Y, Position.Y - over));
+    }
+    const double Tallest = 680;
 
     public void SetFound(UpdateInfo info) { model.SetFound(info); ShowTab(3); }
     public void ShowTab(int i) => Tabs.SelectedIndex = i;
@@ -93,16 +118,24 @@ public partial class SettingsWindow : Window
             if (e.Key == Key.Escape) EndCapture(); else model.NeedsModifier();
             return;
         }
-        var key = host.Describe(new KeyCombo(ctrl, alt, shift, meta, e.Key, e.PhysicalKey));
+        Take(new KeyCombo(ctrl, alt, shift, meta, e.Key, e.PhysicalKey));
+    }
+
+    public bool Capturing => model.Capturing;
+
+    /// <summary>押されたキーに決める。Windows の Alt+Space のように、窓より先に OS が受け取るキーは本体がここへ渡す。</summary>
+    public void Take(KeyCombo combo)
+    {
+        var key = host.Describe(combo);
         if (key == null) { model.NeedsModifier(); return; }
         EndCapture();
         model.SetKey(key);
     }
 
     // ===================== そのほか =====================
-    void OnPrefixDone(object? s, RoutedEventArgs e) => Take();
-    void OnPrefixKey(object? s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; Take(); Prefix.SelectAll(); } }
-    void Take() { model.Prefix = Prefix.Text ?? ""; Prefix.Text = model.Prefix; }
+    void OnPrefixDone(object? s, RoutedEventArgs e) => TakePrefix();
+    void OnPrefixKey(object? s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; TakePrefix(); Prefix.SelectAll(); } }
+    void TakePrefix() { model.Prefix = Prefix.Text ?? ""; Prefix.Text = model.Prefix; }
 
     void OnResetUsage(object? s, RoutedEventArgs e) => model.ResetUsage();
     void OnResetHidden(object? s, RoutedEventArgs e) => model.ResetHidden();

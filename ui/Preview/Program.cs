@@ -10,7 +10,7 @@ sealed class PreviewApp : Application
     public override void Initialize() => Styles.Add(new SimpleTheme());
     public override void OnFrameworkInitializationCompleted()
     {
-        var d = (IClassicDesktopStyleApplicationLifetime)ApplicationLifetime!;
+        if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime d) return;
         var a = d.Args ?? [];
         var w = new SettingsWindow(new Sample(a));
         if (a.FirstOrDefault(x => x.StartsWith("tab=")) is { } t) w.ShowTab(int.Parse(t[4..]));

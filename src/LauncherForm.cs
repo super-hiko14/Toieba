@@ -555,13 +555,8 @@ sealed class LauncherForm : Form
     {
         if (settings == null)
         {
-            WinSettings.Start();
-            settings = new Ui.SettingsWindow(new WinSettings(this, cfg));
+            settings = WinSettings.Create(this, cfg);
             settings.Closed += (_, _) => settings = null;
-            settings.Opened += (s, _) =>
-            {
-                if ((s as Ui.SettingsWindow)?.TryGetPlatformHandle()?.Handle is { } h) Native.BringToFront(h);
-            };
             settings.Show();
         }
         if (found != null) settings.SetFound(WinSettings.ToUi(found));
