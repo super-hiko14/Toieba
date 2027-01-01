@@ -44,4 +44,4 @@ Copy-Item "$temp\version-toieba-windows.json" "$Site\monooki\toieba-windows\vers
 Write-Host "置いた: monooki\toieba-app\version.json と monooki\toieba-windows\version.json (v$version)"
 
 Write-Host "`nこのあと、ホームページのフォルダで次の 3 つを打つと、お知らせが届くようになります:" -ForegroundColor Green
-Write-Host "cd `"$Site`"`ngit add -A`ngit commit -m `"toieba-app v$version`"`ngit push"
+Write-Host "cd `"$Site`"`ngit add monooki/toieba-app monooki/toieba-windows toieba`ngit commit -m `"toieba-app v$version`"`ngit push"
