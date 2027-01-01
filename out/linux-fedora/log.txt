@@ -1,5 +1,5 @@
 Fedora Linux 45 (Container Image) x86_64
-1.0.0
+1.0.0 Beta
 The XKEYBOARD keymap compiler (xkbcomp) reports:
 > Warning:          Multiple symbols for level 1/group 1 on key <FK23>
 >                   Using F23, ignoring XF86TouchpadOff
@@ -17,11 +17,11 @@ Openbox-Message: Couldn't set messages locale category from environment.
 Openbox-Message: Couldn't set locale from environment.
 D-Bus library appears to be incorrectly set up: see the manual page for dbus-uuidgen to correct this issue. (Failed to open "/var/lib/dbus/machine-id": No such file or directory; UUID file '/etc/machine-id' should contain a hex string of length 32, not length 0, with no other text)
 
-(process:1195): Gtk-WARNING **: 14:29:31.368: Locale not supported by C library.
+(process:1194): Gtk-WARNING **: 16:04:40.205: Locale not supported by C library.
 	Using the fallback 'C' locale.
 MESA-EGL: warning: DRI3 error: Could not get DRI3 device
 MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
 WARNING: Glycin running without sandbox. Bubblewrap (bwrap) doesn't work in the environment.
 
-** (process:1298): WARNING **: 14:29:32.044: Locale not supported by C library.
+** (process:1298): WARNING **: 16:04:41.078: Locale not supported by C library.
 	Using the fallback 'C' locale.
