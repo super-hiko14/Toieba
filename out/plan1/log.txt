@@ -1,0 +1,36 @@
+rect (564, 148, 1356, 883)
+OK ファイル on・8個・3文字
+OK Ctrl+Shift+K
+OK Esc でやめても窓は残る
+OK Alt+Space
+OK 合図
+OK 知らせない
+UIA
+ControlType.RadioButton | 候補の数 3 | False
+ControlType.RadioButton | 候補の数 5 | False
+ControlType.RadioButton | 候補の数 8 | True
+ControlType.Button | アプリ | On
+ControlType.Button | Windows の設定 | On
+ControlType.Button | フォルダ | On
+ControlType.Button | ファイル | On
+ControlType.Button | ウェブで検索 | On
+ControlType.Edit | ファイルだけを探す合図 | 
+ControlType.RadioButton | 何文字目から出すか 1 | False
+ControlType.RadioButton | 何文字目から出すか 2 | False
+ControlType.RadioButton | 何文字目から出すか 3 | True
+ControlType.Button | 打ち方を見る | 
+ControlType.Button | 呼び出しキー Alt + Space | 
+ControlType.Button | パソコンの起動時に開始 | Off
+ControlType.Button | 新しいバージョンを知らせる | Off
+ControlType.Button | 見た目と言語 | 
+ControlType.Button | 更新を確認 | 
+ControlType.Button | ダウンロードページ | 
+ControlType.Button | ブラウザ版 | 
+ControlType.Button | 設定ファイル | 
+ControlType.Button | よく開くものの記録を消す | 
+ControlType.Button | 出さないようにした候補を戻す | 
+
+OK 見た目と言語で入力欄が出る トイエバ
+OK Esc で閉じる
+OK Alt+Space で入力欄
+small (244, 4, 1036, 668)
