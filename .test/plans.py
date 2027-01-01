@@ -1,0 +1,55 @@
+# 設定画面を本物の Windows で: 絵・操作・開く速さ・メモリ・読み上げの名前
+import os,sys,time,json,subprocess,shutil
+D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D)
+from win import *
+from PIL import ImageGrab
+PLAN=sys.argv[1]; out='out/plan'+PLAN; os.makedirs(out,exist_ok=True); log=open(out+'/log.txt','w',encoding='utf8')
+def P(*a): s=' '.join(map(str,a)); print(s,flush=True); log.write(s+'\n'); log.flush()
+def ok(n,v): P('OK' if v else 'NG',n)
+cfgp=os.path.join(os.environ['APPDATA'],'Toieba','settings.json')
+cfg=lambda: json.load(open(cfgp,encoding='utf-8-sig'))
+env=dict(os.environ,TOIEBA_PLAN=PLAN,DOTNET_STARTUP_HOOKS=os.path.abspath('hook/hook.dll'))
+def title(h): b=C.create_unicode_buffer(99); u.GetWindowTextW(h,b,99); return b.value
+def find(t):
+    o=[]
+    def f(h,_):
+        if u.IsWindowVisible(h) and t in title(h) and rect(h)[2]-rect(h)[0]>300: o.append(h)
+        return True
+    u.EnumWindows(EP(f),0); return o[0] if o else None
+def kill(): subprocess.run(['taskkill','/t','/f','/im','Toieba.exe'],capture_output=True); time.sleep(.8)
+def theme(light): subprocess.run(['reg','add',r'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize','/v','AppsUseLightTheme','/t','REG_DWORD','/d',str(int(light)),'/f'],capture_output=True)
+def mem():
+    r=subprocess.run(['powershell','-c',"$p=Get-CimInstance Win32_Process; $t=($p|? Name -eq 'Toieba.exe'); $ids=@($t.ProcessId); $w=$p|? {$_.Name -eq 'msedgewebview2.exe' -and $_.CommandLine -match 'Toieba'}; '{0:N0} MB app, {1:N0} MB webview x{2}' -f (($t|measure PrivatePageCount -Sum).Sum/1MB),(($w|measure PrivatePageCount -Sum).Sum/1MB),@($w).Count"],capture_output=True,text=True); return r.stdout.strip()
+def start(exe,*a):
+    t=time.perf_counter(); p=subprocess.Popen([exe,*a],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT); return p,t
+def shot(h,n):
+    move(5,5); time.sleep(.5); r=W.RECT(); C.windll.dwmapi.DwmGetWindowAttribute(h,9,C.byref(r),16); ImageGrab.grab((r.left,r.top,r.right,r.bottom)).save(f'{out}/{n}.png')
+def at(h,x,y):
+    s=u.GetDpiForWindow(h)/96; p=W.POINT(int(x*s),int(y*s)); u.ClientToScreen(h,C.byref(p)); move(p.x,p.y); time.sleep(.1); click(); time.sleep(.35)
+setmode(1920,1080); time.sleep(1); smooth(); tidy()
+new,old=os.path.abspath('dist/Toieba.exe'),''
+
+T='トイエバappの設定'
+def opened():
+    h=until(lambda:find(T),25); time.sleep(3.5); return h
+scale(150); time.sleep(2); tidy()
+for dark in (0,1):
+    theme(not dark); kill(); start(new,'--settings'); h=opened()
+    if not h: P('NG no window'); continue
+    shot(h,'dark' if dark else 'light')
+kill(); theme(True); scale(100); time.sleep(2); tidy()
+os.path.exists(cfgp) and os.remove(cfgp); start(new,'--settings'); h=opened(); P('rect',rect(h))
+XY=dict(key=(250,520),file=(693,175),n8=(477,274),m3=(118,351),pre=(693,265),auto=(650,453),tell=(650,510),look=(650,565)) if PLAN=='1' else dict(key=(120,48),file=(285,265),n8=(492,163),m3=(151,163),pre=(435,322),auto=(390,105),tell=(480,378),look=(83,606))
+def A(k): at(h,*XY[k])
+A('file'); A('n8'); A('m3'); c=cfg(); ok('ファイル on・8個・3文字',(c['searchFilesWhileTyping'],c['searchCount'],c['searchMinChars'])==(True,8,3)); shot(h,'changed')
+A('key'); key('ctrl','shift','k'); time.sleep(.6); ok('Ctrl+Shift+K',cfg()['hotkey']=='Ctrl+Shift+K'); shot(h,'key')
+A('key'); key('esc'); time.sleep(.3); ok('Esc でやめても窓は残る',bool(u.IsWindowVisible(h)))
+A('key'); key('alt','space'); time.sleep(.6); ok('Alt+Space',cfg()['hotkey']=='Alt+Space')
+A('pre'); key('ctrl','a'); burst('ふぁ'); key('enter'); time.sleep(.4); ok('合図',cfg()['filePrefix']=='ふぁ'); shot(h,'prefix'); key('ctrl','a'); burst('f'); key('enter'); time.sleep(.3)
+A('tell'); ok('知らせない',cfg()['checkUpdates'] is False)
+ps=r"""Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; $h=[IntPtr]%d; $r=[Windows.Automation.AutomationElement]::FromHandle($h)
+$r.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition)|%%{$c=$_.Current; if($c.IsKeyboardFocusable){$s=''; $p=$null; if($_.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$p)){$s=$p.Current.ToggleState}; if($_.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$p)){$s=$p.Current.IsSelected}; "$($c.ControlType.ProgrammaticName) | $($c.Name) | $s"}}"""%h
+r=subprocess.run(['powershell','-c','[Console]::OutputEncoding=[Text.Encoding]::UTF8;'+ps],capture_output=True); P('UIA\n'+r.stdout.decode('utf8','replace')+r.stderr.decode('utf8','replace')[:500])
+A('look'); time.sleep(1); f=u.GetForegroundWindow(); ok('見た目と言語で入力欄が出る '+title(f),title(f)=='トイエバ')
+u.SetForegroundWindow(h); time.sleep(.5); key('esc'); time.sleep(.6); ok('Esc で閉じる',not find(T)); key('alt','space'); time.sleep(1); ok('Alt+Space で入力欄',title(u.GetForegroundWindow())=='トイエバ')
+kill(); setmode(1280,720); time.sleep(1.5); start(new,'--settings'); h=opened(); ImageGrab.grab().save(out+'/small.png'); P('small',rect(h)); kill()
