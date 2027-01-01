@@ -3,11 +3,11 @@ old setup トイエバ セットアップ
 トイエバ 1.4.0+f1b76c084165dcaa65e297852da552c352957e47 []
 トイエバ 1.4.0+f1b76c084165dcaa65e297852da552c352957e47 / トイエバ / "C:\Users\runneradmin\AppData\Local\Programs\Toieba\Toieba.exe" ['トイエバ.lnk']
 new setup トイエバapp セットアップ
-トイエバapp 1.0.0+1c5a9edf83c080c538f035d0404137a060b9f9f8 / トイエバapp / "C:\Users\runneradmin\AppData\Local\Programs\Toieba\Toieba.exe" ['トイエバapp.lnk']
+トイエバapp 1.0.0+dd7fff728564ea3829eaa686f5c1d96681392fc4 / トイエバapp / "C:\Users\runneradmin\AppData\Local\Programs\Toieba\Toieba.exe" ['トイエバapp.lnk']
 count kept 8
-36 MB app, 128 MB webview x6
+34 MB app, 125 MB webview x6
 
 Image Name                     PID Session Name        Session#    Mem Usage
 ========================= ======== ================ =========== ============
-Toieba.exe                    6916 Console                    2    123,844 K
+Toieba.exe                    8500 Console                    2    121,848 K
 
