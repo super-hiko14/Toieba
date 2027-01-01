@@ -118,7 +118,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
             [
                 (L("メモ帳", "notes"), L("アプリや設定を開く", "Open an app or a setting")),
                 (h.FilePrefix + L(" 請求書", " invoice"), L("ファイルだけを探す", "Search files only")),
-                (folder + L(" 請求書", " invoice"), L("そのフォルダの中を、下の階層まで探す", "Search inside that folder and below")),
+                (folder + L(" 請求書", " invoice"), L("そのフォルダの中だけを探す", "Search inside that folder only")),
                 (folder, L("フォルダの中身を見る。→ で中へ進む", "See what is in a folder. → goes in")),
                 (mac ? "⌘+Enter" : "Ctrl+Enter", L("候補をフォルダで表示", "Show the result in its folder")),
                 (mac ? "⌃+Delete" : "Ctrl+Delete", L("その候補を次から出さない", "Stop showing that result")),
