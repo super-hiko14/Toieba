@@ -1457,11 +1457,13 @@ function drawLaunchKeys() {
 // → で中へ進めるフォルダか (もうそのフォルダの中を見ているときは出さない)
 const canInto = x => !!x && !!ln.mode && !!ln.mode.path && !launchEl.hidden && typeof x.fill === 'string' && x.fill !== '' && x.fill !== ln.mode.q;
 const isPng = s => typeof s === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s);
+// 絵の元の大きさ (PNG の頭に書いてある幅)。小さい絵しか持っていないアプリや前の版の本体 (32px) では、引きのばさない
+const pngW = s => { try { const b = atob(s.slice(22, 54)); return (b.charCodeAt(18) << 8) + b.charCodeAt(19); } catch (e) { return 0; } };
 // いちばん合う候補の絵。アプリは本物のアイコンを皿にのせ、ほかは種類の絵
 function cardArt(x) {
   if (!artOn) return '<span class="ln-icon">' + glyph(x.kind) + '</span>';
   const real = x.kind === 'app' && isPng(x.icon);
-  return '<span class="art" aria-hidden="true">' + (real ? window.sprite('plate', {}, 128) + '<img alt="" src="' + x.icon + '">' : artHtml({ kind: x.kind }, 128)) + '</span>';
+  return '<span class="art' + (real && pngW(x.icon) >= 64 ? ' big' : '') + '" aria-hidden="true">' + (real ? window.sprite('plate', {}, 128) + '<img alt="" src="' + x.icon + '">' : artHtml({ kind: x.kind }, 128)) + '</span>';
 }
 // 打った文字と一致したところを強調する
 function mark(name, q) {

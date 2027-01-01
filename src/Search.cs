@@ -395,7 +395,7 @@ sealed class Search : IDisposable
 
     /// <summary>アイコン (STA のスレッドで作る)。</summary>
     public Task<string?[]> IconsAsync(IReadOnlyList<Found> list) =>
-        sta.Run(() => list.Select(f => f.IconSource == null ? null : ShellIcons.Get(f.IconSource, f.IconKey)).ToArray());
+        sta.Run(() => list.Select(f => f.IconSource == null ? null : ShellIcons.Get(f.IconSource, f.IconKey, f.Kind == "app" ? ShellIcons.Large : ShellIcons.Small)).ToArray());
 
     [DllImport("user32.dll")]
     static extern bool LockWorkStation();
