@@ -39,7 +39,7 @@ for dark in (0,1):
     shot(h,'dark' if dark else 'light')
 kill(); theme(True); scale(100); time.sleep(2); tidy()
 os.path.exists(cfgp) and os.remove(cfgp); start(new,'--settings'); h=opened(); P('rect',rect(h))
-XY=dict(key=(250,520),file=(693,175),n8=(477,274),m3=(118,351),pre=(693,265),auto=(650,453),tell=(650,510),look=(650,565)) if PLAN=='1' else dict(key=(120,48),file=(285,265),n8=(492,163),m3=(151,163),pre=(435,322),auto=(390,105),tell=(480,378),look=(83,606))
+XY=dict(key=(250,480),file=(693,157),n8=(477,254),m3=(118,327),pre=(693,245),tell=(650,476),look=(650,529)) if PLAN=='1' else dict(key=(120,41),file=(285,251),n8=(492,148),m3=(151,148),pre=(435,304),tell=(480,356),look=(83,570))
 def A(k): at(h,*XY[k])
 A('file'); A('n8'); A('m3'); c=cfg(); ok('ファイル on・8個・3文字',(c['searchFilesWhileTyping'],c['searchCount'],c['searchMinChars'])==(True,8,3)); shot(h,'changed')
 A('key'); key('ctrl','shift','k'); time.sleep(.6); ok('Ctrl+Shift+K',cfg()['hotkey']=='Ctrl+Shift+K'); shot(h,'key')
