@@ -1,0 +1,13 @@
+darwin-firefox 162.0.1
+std 底のズレ 計算 0 ToDo 0 色とパスワード 0 ボタン 60,60
+round 底のズレ 計算 0 ToDo 0 色とパスワード 0 ボタン 60,60
+serif 底のズレ 計算 0 ToDo 0 色とパスワード 0 ボタン 60,60
+dot 底のズレ 計算 0 ToDo 0 色とパスワード 0 ボタン 60,60
+toieba/ はみ出し 0
+toieba/changelog/ はみ出し 0
+monooki/toieba-app/ はみ出し 0
+monooki/toieba-windows/ はみ出し 0
+見えてから20秒 1231231
+2を押して6秒後 2
+離れているあいだ 2 2
+戻って10秒 1231
