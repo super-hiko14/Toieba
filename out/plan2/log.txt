@@ -1,4 +1,4 @@
-rect (572, 144, 1348, 887)
+rect (572, 184, 1348, 848)
 OK ファイル on・8個・3文字
 OK Ctrl+Shift+K
 OK Esc でやめても窓は残る
@@ -7,8 +7,8 @@ OK 合図
 OK 知らせない
 UIA
 ControlType.Button | 呼び出しキー Alt + Space | 
-ControlType.RadioButton | 始める | False
-ControlType.RadioButton | 始めない | True
+ControlType.RadioButton | パソコンの起動時に 始める | False
+ControlType.RadioButton | パソコンの起動時に 始めない | True
 ControlType.RadioButton | 何文字目から出すか 1 | False
 ControlType.RadioButton | 何文字目から出すか 2 | False
 ControlType.RadioButton | 何文字目から出すか 3 | True
@@ -21,8 +21,8 @@ ControlType.Button | フォルダ | On
 ControlType.Button | ファイル | On
 ControlType.Button | ウェブで検索 | On
 ControlType.Edit | ファイルだけを探す合図 | 
-ControlType.RadioButton | 知らせる | False
-ControlType.RadioButton | 知らせない | True
+ControlType.RadioButton | 新しいバージョンが出たら 知らせる | False
+ControlType.RadioButton | 新しいバージョンが出たら 知らせない | True
 ControlType.Button | 見た目と言語 | 
 ControlType.Button | よく開くものの記録を消す | 
 ControlType.Button | 出さないようにした候補を戻す | 
