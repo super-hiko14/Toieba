@@ -1,0 +1,27 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Toieba app
+Name[ja]=トイエバapp
+GenericName=Launcher
+GenericName[ja]=ランチャー
+Comment=Calculate, convert, and open apps and files from one box
+Comment[ja]=計算も変換も、アプリやファイルを開くのも、1つの入力欄で
+Exec=toieba-app
+Icon=toieba-app
+Terminal=false
+Categories=Utility;
+Keywords=toieba;launcher;calculator;converter;search;トイエバ;といえば;電卓;計算;変換;検索;
+StartupWMClass=toieba-app
+StartupNotify=false
+Actions=settings;quit;
+
+[Desktop Action settings]
+Name=Settings
+Name[ja]=設定
+Exec=toieba-app --settings
+
+[Desktop Action quit]
+Name=Quit
+Name[ja]=終了
+Exec=toieba-app --quit

@@ -267,7 +267,7 @@ sealed class Launcher
 
     async Task CheckUpdateAsync()
     {
-        if (!cfg.CheckUpdates || await Updater.CheckAsync() is not { } info || info.Version == notified) return;
+        if (!cfg.CheckUpdates || await Updater.PeekAsync() is not { } info || info.Version == notified) return;
         notified = info.Version;
         desk.Notify(Product.Name, T($"新しいバージョン v{info.Version.ToString(3)} があります。押すと更新できます。", $"Version {info.Version.ToString(3)} is available. Click to update."), false, () => OpenSettings(info));
     }

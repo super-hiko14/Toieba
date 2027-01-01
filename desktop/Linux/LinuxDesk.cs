@@ -13,9 +13,20 @@ sealed unsafe class LinuxDesk : IDesk
 
     public static void Prepare()
     {
+        if (!NativeLibrary.TryLoad("libwebkit2gtk-4.1.so.0", out _)) { Missing(); Environment.Exit(1); }
         // Wayland では、アプリが自分の窓の場所を決められない。X11 のしくみ (XWayland) で出して、いつも画面の上のほうに出るようにする
         if (Environment.GetEnvironmentVariable("DISPLAY") is { Length: > 0 }) setenv("GDK_BACKEND", "x11", 1);
         gtk_init_check(0, 0);
+    }
+
+    /// <summary>ページを出す部品がない。入れ方を知らせる (展開して使う形のときだけ起きる。deb と rpm なら一緒に入る)。</summary>
+    static void Missing()
+    {
+        var text = (Product.Japanese ? "WebKitGTK 4.1 が見つかりません。先に入れてください。" : "WebKitGTK 4.1 was not found. Please install it first.") +
+            "\n\nUbuntu / Debian / Mint: sudo apt install libwebkit2gtk-4.1-0\nFedora: sudo dnf install webkit2gtk4.1\nArch: sudo pacman -S webkit2gtk-4.1";
+        Console.Error.WriteLine(text);
+        foreach (var (file, args) in new (string, string[])[] { ("zenity", ["--error", "--no-markup", "--title", Product.Name, "--text", text]), ("kdialog", ["--title", Product.Name, "--error", text]), ("notify-send", [Product.Name, text]) })
+            try { Process.Start(file, args).Dispose(); return; } catch (Exception) { }
     }
 
     public IBox NewBox(Uri page) => new GtkBox(page);

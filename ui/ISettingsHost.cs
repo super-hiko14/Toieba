@@ -56,6 +56,7 @@ public interface ISettingsHost
     bool AutoStart { get; set; }
     bool CheckUpdates { get; set; }
 
+    /// <summary>新しいものがなければ null、確認できなければ例外。</summary>
     Task<UpdateInfo?> CheckUpdateAsync();
     /// <summary>新しい版を入れる。うまくいかなければ理由を返す。</summary>
     Task<string?> InstallUpdateAsync(UpdateInfo info);

@@ -505,7 +505,7 @@ sealed class LauncherForm : Form
     async Task CheckUpdateAsync()
     {
         if (!cfg.CheckUpdates) return;
-        var info = await Updater.CheckAsync();
+        var info = await Updater.PeekAsync();
         if (info == null || info.Version == notifiedVersion) return;
         notifiedVersion = info.Version;
         Balloon(T($"新しいバージョン v{info.Version.ToString(3)} があります。クリックで更新できます。", $"Version {info.Version.ToString(3)} is available. Click to update."),

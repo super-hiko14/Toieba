@@ -21,16 +21,15 @@ static partial class Updater
         return http;
     }
 
-    /// <summary>新しいバージョンがあればその情報、なければ (または確認できなければ) null。</summary>
+    /// <summary>新しいバージョンがあればその情報、なければ null。確認できなければ例外。</summary>
     public static async Task<Info?> CheckAsync()
     {
-        try
-        {
-            using var http = NewClient(10);
-            return Read(await http.GetStringAsync(VersionUrl + "?t=" + DateTime.UtcNow.Ticks), Kind, Product.Version);
-        }
-        catch (Exception) { return null; }
+        using var http = NewClient(10);
+        return Read(await http.GetStringAsync(VersionUrl + "?t=" + DateTime.UtcNow.Ticks), Kind, Product.Version);
     }
+
+    /// <summary>裏で確認するとき用。確認できなければ、だまって null。</summary>
+    public static async Task<Info?> PeekAsync() { try { return await CheckAsync(); } catch (Exception) { return null; } }
 
     /// <summary>{ "version": "1.0.0", "notes": "…", "files": { "windows": { "url": "…", "sha256": "…" }, "mac-arm64": … } }</summary>
     internal static Info? Read(string json, string kind, Version now)

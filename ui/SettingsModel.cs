@@ -169,8 +169,12 @@ public sealed class SettingsModel : INotifyPropertyChanged
                 return;
             }
             State(L("確認しています…", "Checking…"));
-            if (await h.CheckUpdateAsync() is { } f) SetFound(f);
-            else State(L("最新です", "Up to date"));
+            try
+            {
+                if (await h.CheckUpdateAsync() is { } f) SetFound(f);
+                else State(L("最新です", "Up to date"));
+            }
+            catch (Exception) { State(L("確認できませんでした", "Could not check")); }
         }
         finally { Busy = false; }
     }
