@@ -61,8 +61,7 @@ subprocess.Popen([exe]); time.sleep(9); key('alt','space'); time.sleep(2); burst
 c=cfg(); c['searchCount']=8; kill(); json.dump(c,open(cfgp,'w',encoding='utf8')); state('before'); before=cfg()
 # 「おやすみモード」を切る (試験用の Windows は、はじめから入っている)
 u.keybd_event(0x5B,0,0,0); key('n'); u.keybd_event(0x5B,0,2,0); time.sleep(3); full('0nc')
-P('dnd',ps("Add-Type -A UIAutomationClient,UIAutomationTypes; $r=[Windows.Automation.AutomationElement]::RootElement; $all=$r.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition); foreach($e in $all){ $n=$e.Current.Name; if($n -match 'disturb|Notification'){ $n+' | '+$e.Current.ControlType.ProgrammaticName; $p=$null; if($n -match 'disturb' -and $e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$p)){ 'was '+$p.Current.ToggleState; $p.Toggle(); 'now '+$p.Current.ToggleState } elseif($n -match 'disturb' -and $e.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$p)){ $p.Invoke(); 'invoked' } } }"))
-time.sleep(1); full('0nc2'); key('esc'); time.sleep(1)
+move(1872,701); time.sleep(.5); click(); time.sleep(1.5); full('0nc2'); key('esc'); time.sleep(1); move(900,900); click(); time.sleep(1)
 # --- お知らせ
 subprocess.Popen([exe]); got=False
 for i in range(14): time.sleep(2); full('1notice-%02d'%i)
