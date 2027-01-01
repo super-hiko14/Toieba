@@ -18,18 +18,21 @@ jobs:
       - run: dotnet build .test/hook -c Release -o hook
       - shell: bash
         run: pip install pillow; mkdir -p old; curl -sSL -o old/Toieba.exe https://github.com/super-hiko14/toieba/releases/download/v1.4.0/Toieba.exe
-      - run: python .test/plans.py
+      - run: python .test/swap.py
         env: { PYTHONUTF8: '1' }
       - if: always()
         shell: bash
-        run: bash .test/push.sh one
+        run: bash .test/push.sh swap
   mac:
-    runs-on: macos-15
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { include: [ { os: macos-15, kind: arm64 }, { os: macos-15-intel, kind: x64 } ] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '10.0.x' }
-      - run: bash .test/mac.sh
+      - run: bash .test/mac.sh ${{ matrix.kind }}
       - if: always()
-        run: bash .test/push.sh mac3
+        run: bash .test/push.sh mac-${{ matrix.kind }}
