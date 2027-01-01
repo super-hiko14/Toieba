@@ -20,7 +20,7 @@ static class PathSearch
 {
     const int Max = 12;
     /// <summary>とても大きいフォルダでも、ここまでで切り上げる。</summary>
-    internal static TimeSpan Limit = TimeSpan.FromSeconds(15);
+    internal static TimeSpan Limit = TimeSpan.FromSeconds(60);
 
     // ===================== 打った文字を読む =====================
     /// <summary>

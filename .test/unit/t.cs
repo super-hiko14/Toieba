@@ -54,4 +54,5 @@ if(win){
  await Task.Delay(300);Console.WriteLine($"cancel worst {worst}ms threads {th0}->{Process.GetCurrentProcess().Threads.Count}"); T("cancel fast",worst<100,true);
  sw.Restart(); var b=await Go(@"C:\ e"); Console.WriteLine($"C:\\ 全体: {b.Count} 回, 最初 {b[0].State}, 最後 {b[^1].State}, {sw.ElapsedMilliseconds}ms");
 }
+if(win){ var w=Environment.GetFolderPath(Environment.SpecialFolder.Windows); foreach(var (d,q) in new[]{(@"C:\","notepad.exe"),(@"C:\Users","*.md")}){ var x=new PathSearch.Crawl(d,PathSearch.Words(q),TimeSpan.FromSeconds(40)); sw.Restart(); x.Run(default); Console.WriteLine($"{d} {q}: {x.Seen} 個 {sw.ElapsedMilliseconds}ms 途中={x.Cut} {string.Join(" ; ",x.Top(5).Select(h=>h.Path))}"); } }
 Directory.Delete(root,true); Console.WriteLine($"ok {ok} NG {ng}");
