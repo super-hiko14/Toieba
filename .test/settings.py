@@ -29,7 +29,7 @@ def at(h,x,y):
 setmode(1920,1080); time.sleep(1); smooth(); tidy()
 new,old=os.path.abspath('dist/Toieba.exe'),os.path.abspath('old/Toieba.exe')
 # ---- 速さとメモリ (前の版と比べる)
-for name,exe,t in (('old',old,'トイエバの設定'),('new',new,'トイエバappの設定')):
+for name,exe,t in (("new",new,"トイエバappの設定"),):
     for k in range(3 if name=='new' else 0):
         kill(); p,t0=start(exe,'--settings'); h=until(lambda:(lambda w: w if w and not u.GetWindowLongW(w,-20)&0x80000 else None)(find(t)),25); dt=time.perf_counter()-t0
         P(name,'settings visible',round(dt,2),'s' if h else 'NOT FOUND'); time.sleep(3)
@@ -37,7 +37,7 @@ for name,exe,t in (('old',old,'トイエバの設定'),('new',new,'トイエバa
 P('size',os.path.getsize(old),os.path.getsize(new)); kill()
 # ---- 絵
 SC=100
-for sc in (100,175):
+for sc in (150,):
     scale(sc); time.sleep(2); tidy()
     for dark in (0,1):
         theme(not dark); kill(); p,_=start(new,'--settings'); h=until(lambda:find('トイエバappの設定'),20)
