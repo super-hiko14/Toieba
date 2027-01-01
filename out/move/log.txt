@@ -1,0 +1,24 @@
+mode 0
+old setup トイエバ セットアップ
+mode 0
+
+== before
+トイエバ 1.4.0.0 / トイエバ 1.4.0 / run "C:\Users\runneradmin\AppData\Local\Programs\Toieba\Toieba.exe"
+menu ['トイエバ.lnk'] pins ['トイエバ.lnk']
+cfg {"url": "https://super-hiko14.com/monooki/toieba/", "hotkey": "Alt+Space", "checkUpdates": true, "searchApps": true, "searchSettings": true, "searchFolders": true, "searchFilesWhileTyping": false, "searchWeb": true, "searchCount": 8, "searchMinChars": 1, "filePrefix": "f", "searchHidden": [], "portablePath": null}
+settings windows []
+settings トイエバの設定
+rect (672, 75, 1248, 956)
+setup by itself False
+front window トイエバapp
+== after
+トイエバapp 1.0.0.0 / トイエバapp 1.0.0 / run "C:\Users\runneradmin\AppData\Local\Programs\Toieba\Toieba.exe"
+menu ['トイエバapp.lnk'] pins ['トイエバ.lnk']
+cfg {"url": "https://super-hiko14.com/monooki/toieba/", "hotkey": "Alt+Space", "checkUpdates": true, "searchApps": true, "searchSettings": true, "searchFolders": true, "searchFilesWhileTyping": false, "searchWeb": true, "searchCount": 8, "searchMinChars": 1, "filePrefix": "f", "searchHidden": [], "portablePath": null}
+cfg same {}
+トイエバ.lnk C:\Users\runneradmin\AppData\Local\Programs\Toieba\Toieba.exe
+shown again False
+== back to 1.4.0
+トイエバ 1.4.0.0 / トイエバapp 1.0.0 / run "C:\Users\runneradmin\AppData\Local\Programs\Toieba\Toieba.exe"
+menu ['トイエバapp.lnk'] pins ['トイエバ.lnk']
+cfg {"url": "https://super-hiko14.com/monooki/toieba/", "hotkey": "Alt+Space", "checkUpdates": true, "searchApps": true, "searchSettings": true, "searchFolders": true, "searchFilesWhileTyping": false, "searchWeb": true, "searchCount": 8, "searchMinChars": 1, "filePrefix": "f", "searchHidden": [], "portablePath": null}
