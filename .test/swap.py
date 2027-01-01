@@ -46,7 +46,7 @@ os.makedirs(os.path.dirname(cfgp),exist_ok=True); start(ins+'\\Toieba.exe'); tim
 c=cfg() if os.path.exists(cfgp) else {}; c['searchCount']=8; json.dump(c,open(cfgp,'w',encoding='utf8'))
 start(new); h=until(lambda:find('トイエバapp セットアップ') or find('Toieba app Setup'),25); time.sleep(1.5); P('new setup',title(h)); shot(h,'3new'); u.SetForegroundWindow(h); key('enter'); time.sleep(10)
 state(); ImageGrab.grab().save(out+'/4new.png'); P('count kept',cfg().get('searchCount'))
-key('alt','space'); time.sleep(1.5); burst('12*34'); time.sleep(1.5); ImageGrab.grab().save(out+'/5calc.png'); key('ctrl','a'); burst('notepad'); time.sleep(2); ImageGrab.grab().save(out+'/6app.png')
+key('alt','space'); time.sleep(1); key('alt','space'); time.sleep(1.5); burst('12*34'); time.sleep(1.5); ImageGrab.grab().save(out+'/5calc.png'); key('ctrl','a'); burst('notepad'); time.sleep(2); ImageGrab.grab().save(out+'/6app.png')
 key('ctrl','a'); burst('path=C:\\Windows\\'); time.sleep(2); ImageGrab.grab().save(out+'/7path.png')
 P(mem()); P(subprocess.run(['tasklist','/fi','imagename eq Toieba.exe'],capture_output=True,text=True).stdout)
 # もう一度開くと「入れ直す」

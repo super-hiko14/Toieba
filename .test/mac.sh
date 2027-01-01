@@ -11,9 +11,8 @@ defaults write -g AppleLanguages -array ja en; defaults write -g AppleLocale ja_
 nohup python3 .test/serve.py >/dev/null 2>&1 &
 sleep 2; curl -s -o /dev/null -w "page %{http_code}\n" http://127.0.0.1:8099/monooki/toieba/
 C="$HOME/Library/Application Support/Toieba"; mkdir -p "$C" $HOME/Documents/カメラ; echo a > $HOME/Documents/カメラ保証書.txt; echo '{"url":"http://127.0.0.1:8099/monooki/toieba/"}' > "$C/settings.json"
-( osascript -e 'tell application "Finder" to set desktop picture to POSIX file "/System/Library/Desktop Pictures/Solid Colors/Silver.png"' ) & sleep 3
 s(){ screencapture -x $O/$1.png; sips -Z 1500 $O/$1.png >/dev/null; }
-k(){ osascript -e "tell application \"System Events\" to $1"; }
+k(){ perl -e "alarm 8; exec @ARGV" osascript -e "tell application \"System Events\" to $1"; }
 open "$APP"; sleep 12; s 1open
 k 'keystroke "calc"'; sleep 1.5; s 2app; k 'keystroke "a" using command down'; k 'keystroke "path=~/Documents/"'; sleep 1.5; s 3path
 k 'keystroke "a" using command down'; k 'keystroke "gomibako"'; sleep 1.5; s 4trash; k 'keystroke "a" using command down'; k 'keystroke "xcode"'; sleep 1.5; s 5xcode
