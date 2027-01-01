@@ -18,3 +18,8 @@ date = next(l.split("—")[1].strip() for l in pathlib.Path(__file__).parents[1]
     "version": tag.lstrip("v"), "date": date, "notes": log,
     "files": {k: {"url": root + n, "sha256": sums[n]} for k, n in files.items()},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+# 「トイエバ for Windows」(1.4 まで) は、前のページの version.json を前の書き方で読む。番号は 1.4.0 より大きくないと知らせてくれない
+(dist / "version-toieba-windows.json").write_text(json.dumps({
+    "version": "1.4.1", "url": root + files["windows"], "date": date,
+    "notes": "名前が「トイエバapp」に変わりました。設定やデータはそのまま残ります。", "sha256": sums[files["windows"]],
+}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
