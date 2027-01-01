@@ -38,7 +38,11 @@ start(old); h=until(lambda:find('トイエバ セットアップ') or find('Toie
 def state():
     r=subprocess.run(['powershell','-c',"[Console]::OutputEncoding=[Text.Encoding]::UTF8; $i=(Get-Item '%s\\Toieba.exe').VersionInfo; $i.ProductName+' '+$i.ProductVersion; (Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Toieba').DisplayName; (Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run').Toieba"%ins],capture_output=True)
     P(r.stdout.decode('utf8','replace').strip().replace('\r\n',' / '),[f for f in os.listdir(menu) if 'トイエバ' in f or 'oieba' in f])
-state(); ImageGrab.grab().save(out+'/2old.png')
+state(); ImageGrab.grab().save(out+'/2old.png'); key('enter'); time.sleep(1); key('esc'); time.sleep(1); kill()
+# 文字の設定が日本語でない Windows では、1.4.0 はショートカットで止まる。日本語の Windows で入れたのと同じ形にする
+open(menu+'\\トイエバ.lnk','wb').write(b'x')
+for k,n,v in ((r'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Toieba','DisplayName','トイエバ'),(r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run','Toieba','"'+ins+'\\Toieba.exe"')): subprocess.run(['reg','add',k,'/v',n,'/d',v,'/f'],capture_output=True)
+os.makedirs(os.path.dirname(cfgp),exist_ok=True); start(ins+'\\Toieba.exe'); time.sleep(8); state()
 c=cfg() if os.path.exists(cfgp) else {}; c['searchCount']=8; json.dump(c,open(cfgp,'w',encoding='utf8'))
 start(new); h=until(lambda:find('トイエバapp セットアップ') or find('Toieba app Setup'),25); time.sleep(1.5); P('new setup',title(h)); shot(h,'3new'); u.SetForegroundWindow(h); key('enter'); time.sleep(10)
 state(); ImageGrab.grab().save(out+'/4new.png'); P('count kept',cfg().get('searchCount'))

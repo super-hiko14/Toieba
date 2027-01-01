@@ -8,9 +8,10 @@ echo "{\"version\":\"1.0.1\",\"notes\":\"試し\",\"files\":{\"mac-$K\":{\"url\"
 sw_vers; mkdir -p $HOME/Applications; hdiutil attach -nobrowse macout/toieba-app-mac-$K.dmg | tail -1; ls -la /Volumes/トイエバapp; cp -R "/Volumes/トイエバapp/Toieba app.app" $HOME/Applications/; hdiutil detach "/Volumes/トイエバapp" >/dev/null
 APP="$HOME/Applications/Toieba app.app"; BIN="$APP/Contents/MacOS/toieba-app"; "$BIN" --version
 defaults write -g AppleLanguages -array ja en; defaults write -g AppleLocale ja_JP; launchctl setenv TOIEBA_VERSION_URL http://127.0.0.1:8099/version.json
-(cd .test/page && python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 &)
+nohup python3 .test/serve.py >/dev/null 2>&1 &
+sleep 2; curl -s -o /dev/null -w "page %{http_code}\n" http://127.0.0.1:8099/monooki/toieba/
 C="$HOME/Library/Application Support/Toieba"; mkdir -p "$C" $HOME/Documents/カメラ; echo a > $HOME/Documents/カメラ保証書.txt; echo '{"url":"http://127.0.0.1:8099/monooki/toieba/"}' > "$C/settings.json"
-osascript -e 'tell application "Finder" to set desktop picture to POSIX file "/System/Library/Desktop Pictures/Solid Colors/Silver.png"'
+( osascript -e 'tell application "Finder" to set desktop picture to POSIX file "/System/Library/Desktop Pictures/Solid Colors/Silver.png"' ) & sleep 3
 s(){ screencapture -x $O/$1.png; sips -Z 1500 $O/$1.png >/dev/null; }
 k(){ osascript -e "tell application \"System Events\" to $1"; }
 open "$APP"; sleep 12; s 1open
@@ -30,7 +31,7 @@ for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] { CGEvent(mouseE
 S
 swiftc -o /tmp/c /tmp/c.swift
 W=$(osascript -e 'tell application "System Events" to tell process "toieba-app" to get position of window 1' | tr -d ,); set -- $W; echo "window $W"
-/tmp/c $(($1+501)) $(($2+562)); sleep .8; s a-auto; cat $HOME/Library/LaunchAgents/*toieba*; plutil -lint $HOME/Library/LaunchAgents/*toieba*
+/tmp/c $(($1+501)) $(($2+543)); sleep .8; s a-auto; cat $HOME/Library/LaunchAgents/*toieba*; plutil -lint $HOME/Library/LaunchAgents/*toieba*
 /tmp/c $(($1+484)) $(($2+626)); sleep 2; s b-found; /tmp/c $(($1+484)) $(($2+626)); sleep 8; s c-updated; "$BIN" --version; ls $HOME/Applications; codesign --verify --strict "$APP" && echo signed-ok
 cat "$C/settings.json"; pgrep -fl toieba-app; ls -t $HOME/Library/Logs/DiagnosticReports | head
 "$BIN" --quit; sleep 2; pgrep -fl toieba-app; git checkout -q desktop; true
