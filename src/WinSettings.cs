@@ -88,8 +88,8 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
 
     public System3 System => System3.Windows;
     public bool Japanese { get; } = global::System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
-    public string AppName => Installer.AppName;
-    public string Version => Installer.VersionText;
+    public string AppName => Product.Name;
+    public string Version => Product.VersionText;
     public bool? Dark => launcher.PageDark;
     public string Accent => launcher.PageAccent;
     public double Round => launcher.PageRound;
@@ -141,7 +141,7 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
         switch (place)
         {
             case Place.Look: launcher.ShowPageSettings(); break;
-            case Place.DownloadPage: Start(Installer.DownloadPage); break;
+            case Place.DownloadPage: Start(Product.DownloadPage); break;
             case Place.WebVersion: Start(cfg.Url); break;
             case Place.SettingsFile: cfg.Save(); Start("notepad.exe", "\"" + AppSettings.ConfigPath + "\""); break;
         }

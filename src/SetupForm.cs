@@ -16,7 +16,7 @@ sealed class SetupForm : Form
     public SetupForm()
     {
         var installed = Installer.InstalledVersion();
-        bool update = installed != null, again = update && installed! >= Installer.CurrentVersion;
+        bool update = installed != null, again = update && installed! >= Product.Version;
 
         Text = T("トイエバ セットアップ", "Toieba Setup");
         Font = new Font("Yu Gothic UI", 9.75f);
@@ -42,7 +42,7 @@ sealed class SetupForm : Form
         names.Controls.Add(new Label { Text = "トイエバ", AutoSize = true, Font = new Font("Yu Gothic UI Semibold", 16f), Margin = Padding.Empty });
         names.Controls.Add(new Label
         {
-            Text = T("打てば返る万能ボックス", "Type it, get it") + $"  ·  v{Installer.VersionText}",
+            Text = T("打てば返る万能ボックス", "Type it, get it") + $"  ·  v{Product.VersionText}",
             AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(2, 0, 0, 0),
         });
         head.Controls.Add(pic, 0, 0);
@@ -60,11 +60,11 @@ sealed class SetupForm : Form
             col.Controls.Add(new Label
             {
                 Text = again
-                    ? (installed > Installer.CurrentVersion
-                        ? T($"このパソコンにはもっと新しい v{installed.ToString(3)} が入っています。入れ直すと v{Installer.VersionText} に戻ります。", $"A newer version (v{installed.ToString(3)}) is installed. Reinstalling goes back to v{Installer.VersionText}.")
+                    ? (installed > Product.Version
+                        ? T($"このパソコンにはもっと新しい v{installed.ToString(3)} が入っています。入れ直すと v{Product.VersionText} に戻ります。", $"A newer version (v{installed.ToString(3)}) is installed. Reinstalling goes back to v{Product.VersionText}.")
                         : T($"このパソコンにはすでに v{installed.ToString(3)} が入っています。設定やデータを残したまま入れ直せます。", $"v{installed.ToString(3)} is already installed. You can reinstall it and keep your settings and data."))
-                    : T($"入っている v{installed.ToString(3)} を v{Installer.VersionText} に更新します。設定やデータはそのまま残ります。",
-                        $"v{installed.ToString(3)} will be updated to v{Installer.VersionText}. Your settings and data are kept."),
+                    : T($"入っている v{installed.ToString(3)} を v{Product.VersionText} に更新します。設定やデータはそのまま残ります。",
+                        $"v{installed.ToString(3)} will be updated to v{Product.VersionText}. Your settings and data are kept."),
                 AutoSize = true, MaximumSize = new Size(420, 0), ForeColor = Color.FromArgb(0x2B, 0x5D, 0x8C), Margin = new Padding(0, 0, 0, 10),
             });
 

@@ -11,13 +11,9 @@ namespace Toieba;
 static class Installer
 {
     public const string MutexName = "Toieba.SingleInstance", ShowEventName = "Toieba.Show", QuitEventName = "Toieba.Quit";
-    /// <summary>画面に出すアプリの名前。</summary>
-    public static string AppName => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja" ? "トイエバapp" : "Toieba app";
-    public const string Publisher = "Super Hiko14";
-    public const string DownloadPage = "https://super-hiko14.com/monooki/toieba-windows/";
 
-    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "Toieba";
-    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Toieba";
+    const string RunKey = @"Software\Microsoft\Windows\Product.Version\Run", RunName = "Toieba";
+    const string UninstallKey = @"Software\Microsoft\Windows\Product.Version\Uninstall\Toieba";
 
     public static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Toieba");
     public static string InstalledExe => Path.Combine(InstallDir, "Toieba.exe");
@@ -26,8 +22,6 @@ static class Installer
     public static string CurrentExe => Environment.ProcessPath ?? Application.ExecutablePath;
     public static bool IsRunningInstalled => SamePath(CurrentExe, InstalledExe);
     public static bool IsInstalled => File.Exists(InstalledExe);
-    public static Version CurrentVersion => typeof(Installer).Assembly.GetName().Version ?? new Version(1, 0);
-    public static string VersionText => CurrentVersion.ToString(3);
 
     static bool SamePath(string a, string b) =>
         string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
@@ -133,13 +127,13 @@ static class Installer
     {
         using var k = Registry.CurrentUser.CreateSubKey(UninstallKey);
         k.SetValue("DisplayName", "トイエバ");
-        k.SetValue("DisplayVersion", VersionText);
-        k.SetValue("Publisher", Publisher);
+        k.SetValue("DisplayVersion", Product.VersionText);
+        k.SetValue("Publisher", Product.Publisher);
         k.SetValue("DisplayIcon", InstalledExe + ",0");
         k.SetValue("InstallLocation", InstallDir);
         k.SetValue("UninstallString", "\"" + InstalledExe + "\" --uninstall");
-        k.SetValue("URLInfoAbout", DownloadPage);
-        k.SetValue("HelpLink", DownloadPage);
+        k.SetValue("URLInfoAbout", Product.DownloadPage);
+        k.SetValue("HelpLink", Product.DownloadPage);
         k.SetValue("NoModify", 1, RegistryValueKind.DWord);
         k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
         k.SetValue("EstimatedSize", (int)Math.Max(1, new FileInfo(InstalledExe).Length / 1024), RegistryValueKind.DWord);
