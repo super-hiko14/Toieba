@@ -1,7 +1,7 @@
 modes [(1280, 800), (1280, 1024), (1366, 768), (1440, 900), (1600, 900), (1600, 1200), (1680, 1050), (1920, 1080)]
 mode -2
 size (1920, 1080)
-old 197244
+old 328230
 rect (672, 37, 1248, 995)
 OK ウェブ off・8個・2文字
 OK Ctrl+Shift+K
@@ -26,7 +26,7 @@ ControlType.RadioButton | 何文字目から出すか 3 | False
 ControlType.Edit | ファイルだけを探す合図 | 
 ControlType.Button | パソコンの起動時に開始 | Off
 ControlType.Button | 新しいバージョンを知らせる | Off
-ControlType.Button | 更新する | 
+ControlType.Button | 更新を確認 | 
 ControlType.Button | 見た目と言語 | 
 ControlType.Button | 打ち方 | Off
 ControlType.Button | よく開くものの記録を消す | 
@@ -35,7 +35,7 @@ ControlType.Button | ダウンロードページ |
 ControlType.Button | ブラウザ版 | 
 ControlType.Button | 設定ファイル | 
 
-NG 見た目と言語で入力欄が出る トイエバappの設定
+OK 見た目と言語で入力欄が出る トイエバ
 OK Esc で閉じる
 OK Alt+Space で入力欄
 small (352, 4, 928, 668)
