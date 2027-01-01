@@ -91,7 +91,16 @@ def indexed():
         Z(5)
     P('索引',o); T('索引への聞き方が通る',o.count('END')==4); P('索引に入っていた','ROW' in o)
 anim(); workarea(); tidy(); indexed()
-for f in (main,lambda:mix('old-exe',OLD,'new'),lambda:mix('old-page',NEW,'old')):
+def trial():   # 本人に渡す形のまま開く
+    P('===== お試し'); d=os.path.abspath("お試し (1)"); shutil.copytree('.test/pc',d); shutil.copytree('www/new/monooki/toieba',d+'\\web'); shutil.copytree('.test/web',d+'\\web',dirs_exist_ok=True)
+    shutil.copy('site/monooki/toieba/index.html',d+'\\web\\index.html'); shutil.copy(NEW,d+'\\Toieba.exe')
+    a=subprocess.Popen(['cmd','/c',d+'\\ためす.bat'],env={**os.environ,'TOIEBA_TEST':'1'},stdout=open('out/log-trial.txt','wb'),stderr=subprocess.STDOUT)
+    pid=lambda:(x:=subprocess.run(['powershell','-c','(Get-Process Toieba -ErrorAction SilentlyContinue).Id'],capture_output=True,text=True).stdout.strip()) and int(x.split()[0])
+    p=until(pid,30); T('お試しが開いた',p and until(lambda:wins(p),20)); Z(6); clear(); burst('path=C:\\tt\\My Docs 7月'); Z(3); ImageGrab.grab(bbox=rect(wins(p)[0])).save('out/trial.png')
+    b=subprocess.run(['cmd','/c',d+'\\ためす.bat'],env={**os.environ,'TOIEBA_TEST':'1'},capture_output=True,timeout=30); T('二重に開かない',b.returncode==1,b.returncode)
+    n=w32.OpenEventW(2,False,'Toieba.Quit'); w32.SetEvent(n); T('終了すると全部終わる',until(lambda:a.poll() is not None,15),a.poll())
+w32.OpenEventW.restype=C.c_void_p; w32.SetEvent.argtypes=[C.c_void_p]
+for f in (main,lambda:mix('old-exe',OLD,'new'),lambda:mix('old-page',NEW,'old'),trial):
     try: f()
     except Exception: P(traceback.format_exc()); bad.append('例外'); subprocess.run(['taskkill','/t','/f','/im','Toieba.exe'],capture_output=True); Z(2)
 P('NG',len(bad),bad)

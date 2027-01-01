@@ -240,40 +240,70 @@ static class PathSearch
         readonly Lock gate = new();
         public bool Cut { get; private set; }
         public bool Denied { get; private set; }
-        public int Seen { get; private set; }
+        int seen;
+        public int Seen => seen;
 
         public List<Hit> Top(int n) { lock (gate) return [.. Sorted().Take(n)]; }
         IEnumerable<Hit> Sorted() => best.OrderByDescending(h => h.Score).ThenByDescending(h => h.Modified);
 
+        // 待ちの列 (main を全部見てから later)。busy は、いまフォルダを読んでいる人数 (busyMain はそのうち main の分)
+        readonly Queue<(string Dir, int Depth, bool Minor)> main = new(), later = new();
+        readonly object line = new();
+        int busy, busyMain;
+        volatile bool over;
+
+        /// <summary>ディスクの返事を待つ時間がほとんどなので、4 人で手分けして見て回る。</summary>
         public void Run(CancellationToken ct)
         {
-            var until = Environment.TickCount64 + (long)limit.TotalMilliseconds;
-            var main = new Queue<(string Dir, int Depth, bool Minor)>();
-            var later = new Queue<(string Dir, int Depth, bool Minor)>();
             main.Enqueue((root, 0, false));
-            while (main.TryDequeue(out var at) || later.TryDequeue(out at))
+            var until = Environment.TickCount64 + (long)limit.TotalMilliseconds;
+            using var wake = ct.Register(() => { over = true; lock (line) Monitor.PulseAll(line); });
+            var helpers = Enumerable.Range(0, 3).Select(_ => new Thread(() => Work(until)) { IsBackground = true, Name = "Toieba path" }).ToList();
+            helpers.ForEach(t => t.Start());
+            Work(until);
+            helpers.ForEach(t => t.Join());
+        }
+
+        void Work(long until)
+        {
+            while (true)
             {
-                try
+                (string Dir, int Depth, bool Minor) at;
+                lock (line)
                 {
-                    var all = new FileSystemEnumerable<(string Path, bool Dir, bool Link, DateTime Modified)>(at.Dir,
-                        static (ref FileSystemEntry e) => (e.ToFullPath(), e.IsDirectory, (e.Attributes & FileAttributes.ReparsePoint) != 0, e.LastWriteTimeUtc.LocalDateTime),
-                        at.Depth == 0 ? FlatStrict : Flat);
-                    foreach (var e in all)
-                    {
-                        if (ct.IsCancellationRequested) return;
-                        if ((++Seen & 127) == 0 && Environment.TickCount64 > until) { Cut = true; return; }
-                        var name = Path.GetFileName(e.Path);
-                        if (Matches(name, words)) Add(new Hit(e.Path, e.Dir, e.Modified, Rank(name, words, e.Modified, at.Depth, at.Minor, e.Dir), at.Depth));
-                        // ほかの場所へのリンクはたどらない (同じ所をぐるぐる回らないように)。OneDrive のフォルダも印は同じなので、リンク先があるかで見分ける
-                        if (!e.Dir || (e.Link && IsLink(e.Path))) continue;
-                        bool minor = at.Minor || IsMinorDir(e.Path, name);
-                        (minor ? later : main).Enqueue((e.Path, at.Depth + 1, minor));
-                    }
+                    // だれかが main の分を読んでいる間は、main が増えるかもしれないので later には進まない
+                    while (!over && main.Count == 0 && (busyMain > 0 || (later.Count == 0 && busy > 0))) Monitor.Wait(line);
+                    if (over || !(main.TryDequeue(out at) || later.TryDequeue(out at))) { Monitor.PulseAll(line); return; }
+                    busy++; if (!at.Minor) busyMain++;
                 }
+                var next = new List<(string Dir, int Depth, bool Minor)>();
+                try { Read(at, next, until); }
                 catch (UnauthorizedAccessException) { Denied |= at.Depth == 0; }
                 catch (Exception) { }   // 見ている間に消えたフォルダなど
-                if (ct.IsCancellationRequested) return;
-                if (Environment.TickCount64 > until && main.Count + later.Count > 0) { Cut = true; return; }
+                lock (line)
+                {
+                    foreach (var n in next) (n.Minor ? later : main).Enqueue(n);
+                    busy--; if (!at.Minor) busyMain--;
+                    if (!over && Environment.TickCount64 > until && main.Count + later.Count > 0) Cut = over = true;
+                    Monitor.PulseAll(line);
+                }
+            }
+        }
+
+        void Read((string Dir, int Depth, bool Minor) at, List<(string Dir, int Depth, bool Minor)> next, long until)
+        {
+            var all = new FileSystemEnumerable<(string Path, bool Dir, bool Link, DateTime Modified)>(at.Dir,
+                static (ref FileSystemEntry e) => (e.ToFullPath(), e.IsDirectory, (e.Attributes & FileAttributes.ReparsePoint) != 0, e.LastWriteTimeUtc.LocalDateTime),
+                at.Depth == 0 ? FlatStrict : Flat);
+            foreach (var e in all)
+            {
+                if (over) return;
+                if ((Interlocked.Increment(ref seen) & 127) == 0 && Environment.TickCount64 > until) { Cut = over = true; return; }
+                var name = Path.GetFileName(e.Path);
+                if (Matches(name, words)) Add(new Hit(e.Path, e.Dir, e.Modified, Rank(name, words, e.Modified, at.Depth, at.Minor, e.Dir), at.Depth));
+                // ほかの場所へのリンクはたどらない (同じ所をぐるぐる回らないように)。OneDrive のフォルダも印は同じなので、リンク先があるかで見分ける
+                if (!e.Dir || (e.Link && IsLink(e.Path))) continue;
+                next.Add((e.Path, at.Depth + 1, at.Minor || IsMinorDir(e.Path, name)));
             }
         }
 

@@ -33,7 +33,7 @@ var big=J("big"); for(int d=0;d<200;d++){Directory.CreateDirectory(Path.Combine(
 var sw=Stopwatch.StartNew(); var c2=new PathSearch.Crawl(big,PathSearch.Words("file199_7"),TimeSpan.FromSeconds(15)); c2.Run(default); Console.WriteLine($"{c2.Seen} 個 {sw.ElapsedMilliseconds}ms {c2.Top(99).Count} 件");
 T("big",c2.Top(99).Count,11);
 var c3=new PathSearch.Crawl(big,PathSearch.Words("file"),TimeSpan.Zero); c3.Run(default); T("cut by limit",c3.Cut,true);
-var cts=new CancellationTokenSource(); cts.Cancel(); var c4=new PathSearch.Crawl(big,PathSearch.Words("file"),TimeSpan.FromSeconds(9)); c4.Run(cts.Token); T("cancel",c4.Seen<=1,true);
+var cts=new CancellationTokenSource(); cts.Cancel(); var c4=new PathSearch.Crawl(big,PathSearch.Words("file"),TimeSpan.FromSeconds(9)); c4.Run(cts.Token); T("cancel",c4.Seen<=4,true);
 // ---- 全体 (Windows の形のパスが要る)
 if(win){
  async Task<List<PathReply>> Go(string q,CancellationToken k=default){var l=new List<PathReply>();await PathSearch.FindAsync(q,true,r=>{l.Add(r);return Task.CompletedTask;},k);return l;}
