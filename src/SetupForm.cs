@@ -61,8 +61,8 @@ sealed class SetupForm : Form
             col.Controls.Add(new Label
             {
                 Text = old
-                    ? T($"「トイエバ for Windows」(v{installed.ToString(3)}) は、名前が「トイエバapp」に変わりました。番号は 1.0.0 から数え直したので小さく見えますが、こちらが新しい版です。設定やデータはそのまま残ります。",
-                        $"Toieba for Windows (v{installed.ToString(3)}) is now called Toieba app. Version numbers start again from 1.0.0, so this is the newer one. Your settings and data are kept.")
+                    ? T($"「トイエバ for Windows」(v{installed.ToString(3)}) は、名前が「トイエバapp」に変わりました。\n番号は 1.0.0 から数え直しましたが、こちらが新しい版です。\n設定やデータはそのまま残ります。",
+                        $"Toieba for Windows (v{installed.ToString(3)}) is now called Toieba app.\nVersion numbers start again from 1.0.0, so this is the newer one.\nYour settings and data are kept.")
                     : again
                     ? (installed > Product.Version
                         ? T($"このパソコンにはもっと新しい v{installed.ToString(3)} が入っています。入れ直すと v{Product.VersionText} に戻ります。", $"A newer version (v{installed.ToString(3)}) is installed. Reinstalling goes back to v{Product.VersionText}.")
