@@ -3,6 +3,7 @@ name: App test
 on:
   push:
     branches: ['test-app']
+    paths: ['.test/**']
 permissions:
   contents: write
 env: { AVALONIA_TELEMETRY_OPTOUT: '1', DOTNET_CLI_TELEMETRY_OPTOUT: '1' }

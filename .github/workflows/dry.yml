@@ -1,0 +1,61 @@
+# v1.0.0 のようなタグを push すると、Windows・Mac・Linux 用を作って Releases に載せる
+name: Release dry run
+
+on:
+  push:
+    branches: ['test-app']
+    paths: ['.github/workflows/dry.yml']
+
+permissions:
+  contents: write
+
+env: { AVALONIA_TELEMETRY_OPTOUT: '1', DOTNET_CLI_TELEMETRY_OPTOUT: '1' }
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: dotnet publish src -c Release -o build
+      - shell: bash
+        run: mkdir dist && cp build/Toieba.exe dist/toieba-app-windows.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist }
+
+  mac:
+    runs-on: macos-15
+    strategy: { matrix: { kind: [arm64, x64] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: pack/mac.sh ${{ matrix.kind }} dist
+      - uses: actions/upload-artifact@v4
+        with: { name: 'mac-${{ matrix.kind }}', path: dist }
+
+  linux:
+    runs-on: ubuntu-24.04
+    strategy: { matrix: { kind: [arm64, x64] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq rpm imagemagick
+      - run: pack/linux.sh ${{ matrix.kind }} dist
+      - uses: actions/upload-artifact@v4
+        with: { name: 'linux-${{ matrix.kind }}', path: dist }
+
+  release:
+    needs: [windows, mac, linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      # version.json はダウンロードページに置くもの (アプリが更新を確認するときに読む)
+      - run: python3 pack/version.py v1.0.0 dist && ls -l dist && cat dist/version.json
+      - run: cat dist/version-toieba-windows.json dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: all, path: dist }
