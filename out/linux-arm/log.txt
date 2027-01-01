@@ -1,7 +1,5 @@
 Ubuntu 24.04.5 LTS aarch64
-1.0.0
-Openbox-Message: Couldn't set messages locale category from environment.
-Openbox-Message: Couldn't set locale from environment.
+1.0.0 Beta
 The XKEYBOARD keymap compiler (xkbcomp) reports:
 > Warning:          Could not resolve keysym XF86CameraAccessEnable
 > Warning:          Could not resolve keysym XF86CameraAccessDisable
@@ -21,12 +19,14 @@ The XKEYBOARD keymap compiler (xkbcomp) reports:
 > Warning:          Could not resolve keysym XF86SidevuSonar
 > Warning:          Could not resolve keysym XF86NavInfo
 Errors from xkbcomp are not fatal to the X server
+Openbox-Message: Couldn't set messages locale category from environment.
+Openbox-Message: Couldn't set locale from environment.
 Openbox-Message: Unable to find a valid menu file "/var/lib/openbox/debian-menu.xml"
 
-(process:4588): Gtk-WARNING **: 14:29:04.607: Locale not supported by C library.
+(process:4627): Gtk-WARNING **: 16:04:13.734: Locale not supported by C library.
 	Using the fallback 'C' locale.
 libEGL warning: DRI3 error: Could not get DRI3 device
 libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
 
-** (process:4696): WARNING **: 14:29:07.185: Locale not supported by C library.
+** (process:4733): WARNING **: 16:04:15.302: Locale not supported by C library.
 	Using the fallback 'C' locale.
