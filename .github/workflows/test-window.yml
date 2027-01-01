@@ -24,7 +24,10 @@ jobs:
           reg add "HKLM\SOFTWARE\Microsoft\Windows\Dwm" /v ForceEffectMode /t REG_DWORD /d 2 /f
           Get-Process dwm | Stop-Process -Force
           Set-Service WSearch -StartupType Manual -ErrorAction Continue; Start-Service WSearch -ErrorAction Continue; Get-Service WSearch
-      - run: mkdir out -Force; python .test/icon.py
+      - shell: bash
+        env: { PYTHONUTF8: '1' }
+        run: mkdir -p out && python .test/unit/gen.py && (cd .test/unit && dotnet run -c Release) > out/log-unit.txt 2>&1; cat out/log-unit.txt
+      - run: python .test/path.py
         env: { PYTHONUTF8: '1' }
       - if: always()
         shell: bash

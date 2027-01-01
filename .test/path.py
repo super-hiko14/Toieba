@@ -67,11 +67,13 @@ def main():
     t=time.perf_counter(); c,l=got('path=C:\\Users .md',lambda l:(l['names'] or l['note']) and '探して' not in l['note'],70); P('C:\\Users',round(time.perf_counter()-t,1),l)
     # 今ある動き
     for q in ('f レポート','notepad','C:\\tt\\','100+20'): put(q); Z(1.5); P('new',q,last('ln'))
+    for q in ('chrome','wifi','downloads'): got(q,lambda l:l['names']); Z(.5); shot(a,'size-'+q)
     # Enter で開く
     got('path=C:\\tt\\My Docs 7月',lambda l:len(l['names'])==1); key('enter'); T('Enter で開いてしまう',until(lambda:not wins(a.pid),4)); T('開いた',until(lambda:'notepad' in subprocess.run(['tasklist'],capture_output=True,text=True).stdout.lower(),8)); stop(a)
 def mix(name,exe,page):
     P('=====',name); a=start(exe,page); put('path=C:\\tt 100%'); Z(2); l=last('ln'); T(name+' いつもの答えのまま',l and l['ans'] and '100%_x.txt' not in l['names'],l); shot(a,name)
     for q in ('f レポート','notepad','C:\\tt\\','100+20'): put(q); Z(1.5); P(name,q,last('ln'))
+    got('chrome',lambda l:l['names']); Z(.5); shot(a,name+'-chrome')
     stop(a)
 
 # ---- 索引への聞き方 (本体の SQL と同じ形) が通るか
