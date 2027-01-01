@@ -92,6 +92,7 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
     public string Version => Installer.VersionText;
     public bool? Dark => launcher.PageDark;
     public string Accent => launcher.PageAccent;
+    public double Round => launcher.PageRound;
 
     // ---- 呼び出しキー
     public string Hotkey => cfg.Hotkey;

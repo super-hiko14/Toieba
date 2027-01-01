@@ -24,6 +24,8 @@ public interface ISettingsHost
     bool? Dark { get; }
     /// <summary>ページのテーマカラー (#rrggbb)。</summary>
     string Accent { get; }
+    /// <summary>ページの「角の形」(まるい = 1、ひかえめ = 0.45、四角 = 0.15)。</summary>
+    double Round { get; }
 
     /// <summary>設定してあるキー ("Alt+Space") と、実際に使えているキー (ほかのアプリに取られていたら違うキーか null)。</summary>
     string Hotkey { get; }

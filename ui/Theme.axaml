@@ -1,45 +1,33 @@
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="using:Toieba.Ui">
+  <!-- 形・色・大きさ・字は、web 版の設定 (monooki/toieba/style.css) とそろえてある -->
   <Styles.Resources>
     <ResourceDictionary>
-      <!-- 色はページ (style.css) と同じ -->
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="Ground" Color="#F1EFEA" />
-          <SolidColorBrush x:Key="Card" Color="#FDFCFA" />
+          <SolidColorBrush x:Key="Card" Color="#FBFAF7" />
+          <SolidColorBrush x:Key="Bg" Color="#F1EFEA" />
           <SolidColorBrush x:Key="Ink" Color="#2E2C28" />
           <SolidColorBrush x:Key="Sub" Color="#716C62" />
-          <SolidColorBrush x:Key="Line" Color="#E3DFD6" />
-          <SolidColorBrush x:Key="Hover" Color="#F6F4EF" />
-          <SolidColorBrush x:Key="Press" Color="#EFECE5" />
-          <SolidColorBrush x:Key="Off" Color="#A8A398" />
+          <SolidColorBrush x:Key="Line" Color="#E6E2D9" />
           <SolidColorBrush x:Key="Bad" Color="#B5544A" />
-          <SolidColorBrush x:Key="Knob" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="KeyFace" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="KeyEdge" Color="#D2CDC2" />
+          <SolidColorBrush x:Key="Off" Color="#AFACA5" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="Ground" Color="#171614" />
           <SolidColorBrush x:Key="Card" Color="#21201D" />
+          <SolidColorBrush x:Key="Bg" Color="#171614" />
           <SolidColorBrush x:Key="Ink" Color="#ECE9E2" />
           <SolidColorBrush x:Key="Sub" Color="#A39E93" />
           <SolidColorBrush x:Key="Line" Color="#35332E" />
-          <SolidColorBrush x:Key="Hover" Color="#282723" />
-          <SolidColorBrush x:Key="Press" Color="#2F2D29" />
-          <SolidColorBrush x:Key="Off" Color="#625E55" />
           <SolidColorBrush x:Key="Bad" Color="#E08A7F" />
-          <SolidColorBrush x:Key="Knob" Color="#171614" />
-          <SolidColorBrush x:Key="KeyFace" Color="#2E2C28" />
-          <SolidColorBrush x:Key="KeyEdge" Color="#45423B" />
+          <SolidColorBrush x:Key="Off" Color="#69655E" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
-      <!-- テーマカラーから作る色。SettingsBase が入れ替える -->
-      <SolidColorBrush x:Key="Accent" Color="#95AF9D" />
-      <SolidColorBrush x:Key="On" Color="#7E9686" />
-      <SolidColorBrush x:Key="AccentInk" Color="#68806F" />
-      <SolidColorBrush x:Key="Tile" Color="#DFE8E0" />
-      <SolidColorBrush x:Key="AccentSoft" Color="#E6EBE4" />
+      <!-- テーマカラーから作る色と、角の丸み。SettingsBase が入れ替える -->
+      <SolidColorBrush x:Key="Accent" Color="#95AF9D" /><SolidColorBrush x:Key="OnAccent" Color="#2E2C28" /><SolidColorBrush x:Key="AccentInk" Color="#68806F" /><SolidColorBrush x:Key="AccentSoft" Color="#E9EDE8" />
+      <CornerRadius x:Key="R5">5</CornerRadius><CornerRadius x:Key="R8">8</CornerRadius><CornerRadius x:Key="R11">11</CornerRadius><CornerRadius x:Key="R12">12</CornerRadius><CornerRadius x:Key="R16">16</CornerRadius><CornerRadius x:Key="R18">18</CornerRadius>
 
-      <FontFamily x:Key="Face">avares://Toieba.Ui/Assets#Zen Kaku Gothic Antique, Yu Gothic UI, Hiragino Sans, Noto Sans CJK JP, Noto Sans JP</FontFamily>
+      <!-- 英数字は web 版と同じ Josefin Sans。要る字だけにしたので、ライセンスどおり名前を変えてある (OFL.txt) -->
+      <FontFamily x:Key="Face">avares://Toieba.Ui/Assets#Toieba Latin, avares://Toieba.Ui/Assets#Zen Kaku Gothic Antique, Yu Gothic UI, Hiragino Sans, Noto Sans CJK JP, Noto Sans JP</FontFamily>
 
       <!-- 細いスクロールバー。矢印のボタンは出さない -->
       <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
@@ -52,235 +40,90 @@
                 <Track.DecreaseButton><RepeatButton x:Name="PART_PageUpButton" Opacity="0" Focusable="False" /></Track.DecreaseButton>
                 <Track.IncreaseButton><RepeatButton x:Name="PART_PageDownButton" Opacity="0" Focusable="False" /></Track.IncreaseButton>
                 <Thumb MinHeight="32">
-                  <Thumb.Template><ControlTemplate><Border Background="Transparent"><Border Width="6" CornerRadius="3" Margin="0,3" Background="{DynamicResource KeyEdge}" /></Border></ControlTemplate></Thumb.Template>
+                  <Thumb.Template><ControlTemplate><Border Background="Transparent"><Border Width="8" CornerRadius="4" Margin="0,3" Background="{DynamicResource Line}" /></Border></ControlTemplate></Thumb.Template>
                 </Thumb>
               </Track>
             </ControlTemplate>
           </Setter>
         </Style>
       </ControlTheme>
-
-      <ControlTheme x:Key="Row" TargetType="Button">
-        <Setter Property="FocusAdorner">
-          <FocusAdornerTemplate>
-            <Border BorderThickness="2" BorderBrush="{DynamicResource AccentInk}" CornerRadius="10" Margin="3" />
-          </FocusAdornerTemplate>
-        </Setter>
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="MinHeight" Value="44" />
-        <Setter Property="Padding" Value="16,0" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Template">
-          <ControlTemplate>
-            <Panel Background="Transparent">
-              <Border Background="{TemplateBinding Background}" CornerRadius="10" Margin="3" />
-              <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-            </Panel>
-          </ControlTemplate>
-        </Setter>
-        <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Hover}" /></Style>
-        <Style Selector="^:pressed"><Setter Property="Background" Value="{DynamicResource Press}" /></Style>
-        <Style Selector="^:disabled"><Setter Property="Opacity" Value=".55" /></Style>
+      <!-- スクロールバーは中身の上に重ねる。出ても中身の幅が変わらない -->
+      <ControlTheme x:Key="Scroll" TargetType="ScrollViewer">
+        <Setter Property="Template"><ControlTemplate>
+          <Panel>
+            <ScrollContentPresenter x:Name="PART_ContentPresenter" Background="{TemplateBinding Background}" Content="{TemplateBinding Content}" ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}" />
+            <ScrollBar x:Name="PART_VerticalScrollBar" Orientation="Vertical" HorizontalAlignment="Right" />
+          </Panel>
+        </ControlTemplate></Setter>
       </ControlTheme>
 
-      <!-- 行ぜんぶがスイッチ。右の丸は状態を見せるだけ -->
-      <ControlTheme x:Key="SwitchRow" TargetType="ToggleButton">
-        <Setter Property="FocusAdorner">
-          <FocusAdornerTemplate>
-            <Border BorderThickness="2" BorderBrush="{DynamicResource AccentInk}" CornerRadius="10" Margin="3" />
-          </FocusAdornerTemplate>
-        </Setter>
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="MinHeight" Value="44" />
-        <Setter Property="Padding" Value="16,0" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Template">
-          <ControlTemplate>
-            <Panel Background="Transparent">
-              <Border Background="{TemplateBinding Background}" CornerRadius="10" Margin="3" />
-              <Grid ColumnDefinitions="*,Auto" Margin="{TemplateBinding Padding}">
-                <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" VerticalAlignment="Center" />
-                <Border x:Name="Track" Grid.Column="1" Width="40" Height="23" CornerRadius="11.5" VerticalAlignment="Center" Background="Transparent" BorderThickness="1.5" BorderBrush="{DynamicResource Off}">
-                  <Ellipse x:Name="Knob" Width="14" Height="14" Fill="{DynamicResource Off}" HorizontalAlignment="Left" Margin="3,0,0,0" RenderTransform="translateX(0px)">
-                    <Ellipse.Transitions><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:.15" Easing="CubicEaseOut" /></Transitions></Ellipse.Transitions>
-                  </Ellipse>
-                </Border>
-              </Grid>
-            </Panel>
-          </ControlTemplate>
-        </Setter>
-        <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Hover}" /></Style>
-        <Style Selector="^:pressed"><Setter Property="Background" Value="{DynamicResource Press}" /></Style>
-        <Style Selector="^:checked">
-          <Style Selector="^ /template/ Border#Track"><Setter Property="Background" Value="{DynamicResource On}" /><Setter Property="BorderBrush" Value="{DynamicResource On}" /></Style>
-          <Style Selector="^ /template/ Ellipse#Knob"><Setter Property="RenderTransform" Value="translateX(17px)" /><Setter Property="Fill" Value="{DynamicResource Knob}" /></Style>
-        </Style>
+      <!-- 行ぜんぶがスイッチ -->
+      <ControlTheme x:Key="Switch" TargetType="ToggleButton">
+        <Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource Accent}" CornerRadius="{DynamicResource R12}" Margin="-8,0" /></FocusAdornerTemplate></Setter><Setter Property="Background" Value="Transparent" /><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="MinHeight" Value="36" /><Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template"><ControlTemplate><Grid Background="Transparent" ColumnDefinitions="*,Auto"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" VerticalAlignment="Center" /><Border x:Name="Track" Grid.Column="1" Width="38" Height="22" CornerRadius="{DynamicResource R11}" VerticalAlignment="Center" Background="{DynamicResource Off}">
+            <Border.Transitions><Transitions><BrushTransition Property="Background" Duration="0:0:.15" /></Transitions></Border.Transitions>
+            <Border x:Name="Knob" Width="16" Height="16" CornerRadius="{DynamicResource R8}" Background="{DynamicResource Card}" BoxShadow="0 1 2 0 #33000000" HorizontalAlignment="Left" Margin="3,0" RenderTransform="translateX(0px)">
+              <Border.Transitions><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:.15" /></Transitions></Border.Transitions>
+            </Border></Border></Grid></ControlTemplate></Setter>
+        <Style Selector="^:checked"><Style Selector="^ /template/ Border#Track"><Setter Property="Background" Value="{DynamicResource Accent}" /></Style><Style Selector="^ /template/ Border#Knob"><Setter Property="RenderTransform" Value="translateX(16px)" /></Style></Style>
+      </ControlTheme>
+      <ControlTheme x:Key="Go" TargetType="Button">
+        <Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource Accent}" CornerRadius="{DynamicResource R12}" Margin="-8,0" /></FocusAdornerTemplate></Setter><Setter Property="Background" Value="Transparent" /><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="MinHeight" Value="36" /><Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template"><ControlTemplate><Grid Background="Transparent" ColumnDefinitions="*,Auto"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" VerticalAlignment="Center" /><Path x:Name="Right" Classes="caret" Data="M 0,0 L 6,6 L 0,12" Grid.Column="1" /></Grid></ControlTemplate></Setter>
+      </ControlTheme>
+      <ControlTheme x:Key="Open" TargetType="ToggleButton">
+        <Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource Accent}" CornerRadius="{DynamicResource R12}" Margin="-8,0" /></FocusAdornerTemplate></Setter><Setter Property="Background" Value="Transparent" /><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="MinHeight" Value="36" /><Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template"><ControlTemplate><Grid Background="Transparent" ColumnDefinitions="*,Auto"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" VerticalAlignment="Center" /><Path x:Name="Down" Classes="caret" Data="M 0,0 L 6,6 L 12,0" Grid.Column="1" /></Grid></ControlTemplate></Setter>
+        <Style Selector="^:checked /template/ Path#Down"><Setter Property="RenderTransform" Value="rotate(180deg)" /></Style>
       </ControlTheme>
 
-      <ControlTheme x:Key="Pill" TargetType="Button">
-        <Setter Property="FocusAdorner">
-          <FocusAdornerTemplate>
-            <Border BorderThickness="2" BorderBrush="{DynamicResource AccentInk}" CornerRadius="10" Margin="-3" />
-          </FocusAdornerTemplate>
-        </Setter>
-        <Setter Property="Background" Value="{DynamicResource Card}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource KeyEdge}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="MinHeight" Value="30" />
-        <Setter Property="Padding" Value="14,0" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Template">
-          <ControlTemplate>
-            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
-              <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-            </Border>
-          </ControlTemplate>
-        </Setter>
-        <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Hover}" /></Style>
-        <Style Selector="^:pressed"><Setter Property="Background" Value="{DynamicResource Press}" /></Style>
-        <Style Selector="^:disabled"><Setter Property="Opacity" Value=".5" /></Style>
-        <Style Selector="^.main">
-          <Setter Property="Background" Value="{DynamicResource AccentInk}" />
-          <Setter Property="BorderBrush" Value="{DynamicResource AccentInk}" />
-          <Setter Property="Foreground" Value="{DynamicResource Card}" />
-          <Style Selector="^:pointerover"><Setter Property="Opacity" Value=".9" /></Style>
-        </Style>
-      </ControlTheme>
-
-      <ControlTheme x:Key="Tab" TargetType="ListBoxItem">
-        <Setter Property="FocusAdorner">
-          <FocusAdornerTemplate>
-            <Border BorderThickness="2" BorderBrush="{DynamicResource AccentInk}" CornerRadius="10" Margin="0" />
-          </FocusAdornerTemplate>
-        </Setter>
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource Sub}" />
-        <Setter Property="Height" Value="42" />
-        <Setter Property="Margin" Value="0,0,0,2" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Template">
-          <ControlTemplate>
-            <Border x:Name="Face" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent" CornerRadius="10" Padding="10,0">
-              <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalContentAlignment="Center" />
-            </Border>
-          </ControlTemplate>
-        </Setter>
-        <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style>
-        <Style Selector="^:selected">
-          <Setter Property="Foreground" Value="{DynamicResource Ink}" />
-          <Style Selector="^ /template/ Border#Face">
-            <Setter Property="Background" Value="{DynamicResource Card}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-          </Style>
-        </Style>
-      </ControlTheme>
-
+      <!-- 1 つだけ選ぶもの。中の 1 つずつ -->
       <ControlTheme x:Key="Seg" TargetType="RadioButton">
-        <Setter Property="FocusAdorner">
-          <FocusAdornerTemplate>
-            <Border BorderThickness="2" BorderBrush="{DynamicResource AccentInk}" CornerRadius="8" Margin="-1" />
-          </FocusAdornerTemplate>
-        </Setter>
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource Sub}" />
-        <Setter Property="Width" Value="40" />
-        <Setter Property="Height" Value="26" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Template">
-          <ControlTemplate>
-            <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
-              <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-            </Border>
-          </ControlTemplate>
-        </Setter>
-        <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style>
-        <Style Selector="^:checked">
-          <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
-          <Setter Property="Foreground" Value="{DynamicResource Ink}" />
-        </Style>
+        <Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource Accent}" CornerRadius="{DynamicResource R16}" Margin="0" /></FocusAdornerTemplate></Setter><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource Sub}" /><Setter Property="FontSize" Value="12.5" /><Setter Property="Padding" Value="13,6" /><Setter Property="MinHeight" Value="30" /><Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template"><ControlTemplate><Border x:Name="Face" CornerRadius="{DynamicResource R16}" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" /></Border></ControlTemplate></Setter>
+        <Style Selector="^:checked"><Setter Property="Background" Value="{DynamicResource Card}" /><Setter Property="Foreground" Value="{DynamicResource Ink}" /><Setter Property="FontWeight" Value="SemiBold" /><Style Selector="^ /template/ Border#Face"><Setter Property="BorderBrush" Value="{DynamicResource Line}" /></Style></Style>
+      </ControlTheme>
+      <ControlTheme x:Key="Ghost" TargetType="Button">
+        <Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource Accent}" CornerRadius="{DynamicResource R16}" Margin="-4" /></FocusAdornerTemplate></Setter><Setter Property="CornerRadius" Value="{DynamicResource R16}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="FontSize" Value="12.5" /><Setter Property="Cursor" Value="Hand" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{DynamicResource Line}" /><Setter Property="Foreground" Value="{DynamicResource Ink}" /><Setter Property="Padding" Value="14,6" />
+        <Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" /></Border></ControlTemplate></Setter>
+        <Style Selector="^:pointerover"><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /><Setter Property="Foreground" Value="{DynamicResource AccentInk}" /></Style>
+        <Style Selector="^.main"><Setter Property="Background" Value="{DynamicResource Accent}" /><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /><Setter Property="Foreground" Value="{DynamicResource OnAccent}" /><Setter Property="FontWeight" Value="SemiBold" /><Style Selector="^:pointerover"><Setter Property="Opacity" Value=".88" /></Style></Style>
+        <Style Selector="^:disabled"><Setter Property="Opacity" Value=".5" /></Style>
+      </ControlTheme>
+      <ControlTheme x:Key="Caps" TargetType="Button">
+        <Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource Accent}" CornerRadius="{DynamicResource R12}" Margin="-4" /></FocusAdornerTemplate></Setter><Setter Property="CornerRadius" Value="{DynamicResource R12}" /><Setter Property="FontSize" Value="12.5" /><Setter Property="Cursor" Value="Hand" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="0" />
+        <Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" /></Border></ControlTemplate></Setter>
+        <Style Selector="^:disabled"><Setter Property="Opacity" Value=".5" /></Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="Link" TargetType="Button">
+        <Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource Accent}" CornerRadius="{DynamicResource R5}" Margin="-3" /></FocusAdornerTemplate></Setter><Setter Property="Foreground" Value="{DynamicResource AccentInk}" /><Setter Property="FontSize" Value="12" /><Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template"><ControlTemplate><StackPanel Background="Transparent" Spacing="1"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" /><Border x:Name="Under" Height="1" Background="{TemplateBinding Foreground}" /></StackPanel></ControlTemplate></Setter>
+        <Style Selector="^:pointerover /template/ Border#Under"><Setter Property="Height" Value="2" /><Setter Property="Margin" Value="0,0,0,-1" /></Style>
       </ControlTheme>
     </ResourceDictionary>
   </Styles.Resources>
 
-  <Style Selector="Border.card">
-    <Setter Property="Background" Value="{DynamicResource Card}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="14" />
-    <Setter Property="ClipToBounds" Value="True" />
+  <Style Selector="Path.caret"><Setter Property="Stroke" Value="{DynamicResource Sub}" /><Setter Property="StrokeThickness" Value="1.6" /><Setter Property="StrokeLineCap" Value="Round" /><Setter Property="StrokeJoin" Value="Round" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Margin" Value="0,0,4,0" /></Style>
+  <Style Selector="Grid.row"><Setter Property="MinHeight" Value="36" /></Style>
+  <Style Selector="StackPanel.name"><Setter Property="Orientation" Value="Horizontal" /><Setter Property="Spacing" Value="12" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+  <Style Selector="StackPanel.name > TextBlock"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+  <Style Selector="Border.seg"><Setter Property="Background" Value="{DynamicResource Bg}" /><Setter Property="CornerRadius" Value="{DynamicResource R18}" /><Setter Property="Padding" Value="3" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+  <Style Selector="TextBlock.sec"><Setter Property="FontSize" Value="12" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="LetterSpacing" Value="1.44" /><Setter Property="Foreground" Value="{DynamicResource AccentInk}" /><Setter Property="Margin" Value="0,14,0,8" /></Style>
+  <Style Selector="Border.line"><Setter Property="Height" Value="1" /><Setter Property="Background" Value="{DynamicResource Line}" /></Style>
+  <Style Selector="TextBlock.sub"><Setter Property="Foreground" Value="{DynamicResource Sub}" /><Setter Property="FontSize" Value="12" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+  <Style Selector="TextBlock.bad"><Setter Property="Foreground" Value="{DynamicResource Bad}" /><Setter Property="FontSize" Value="12" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+  <!-- キー。web 版の kbd と同じ作り -->
+  <Style Selector="Border.kbd"><Setter Property="Background" Value="{DynamicResource Bg}" /><Setter Property="BorderBrush" Value="{DynamicResource Line}" /><Setter Property="BorderThickness" Value="1,1,1,2" /><Setter Property="CornerRadius" Value="{DynamicResource R5}" /><Setter Property="Padding" Value="6,2" /></Style>
+  <Style Selector="Border.kbd > TextBlock"><Setter Property="Foreground" Value="{DynamicResource Sub}" /><Setter Property="FontSize" Value="11" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="LetterSpacing" Value=".33" /><Setter Property="HorizontalAlignment" Value="Center" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+  <Style Selector="Border.kbd.big"><Setter Property="BorderThickness" Value="1,1,1,4" /><Setter Property="CornerRadius" Value="{DynamicResource R12}" /><Setter Property="Padding" Value="15,0" /><Setter Property="MinWidth" Value="52" /><Setter Property="Height" Value="50" /></Style>
+  <Style Selector="Border.kbd.big > TextBlock"><Setter Property="Foreground" Value="{DynamicResource Ink}" /><Setter Property="FontSize" Value="17" /></Style>
+  <Style Selector="Button:pointerover Border.kbd.big"><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /></Style>
+  <Style Selector="TextBox.field">
+    <Setter Property="Width" Value="76" /><Setter Property="Height" Value="33" /><Setter Property="Padding" Value="10,0" /><Setter Property="MaxLength" Value="12" /><Setter Property="FontSize" Value="13.5" /><Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" /><Setter Property="CaretBrush" Value="{DynamicResource Ink}" /><Setter Property="SelectionBrush" Value="{DynamicResource Accent}" /><Setter Property="TextAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource Bg}" /><Setter Property="BorderBrush" Value="{DynamicResource Line}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="{DynamicResource R18}" />
   </Style>
-  <Style Selector="Border.rule">
-    <Setter Property="Height" Value="1" />
-    <Setter Property="Margin" Value="16,0,0,0" />
-    <Setter Property="Background" Value="{DynamicResource Line}" />
-  </Style>
-  <Style Selector="Border.tile">
-    <Setter Property="Width" Value="40" />
-    <Setter Property="Height" Value="32" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="Background" Value="{DynamicResource Tile}" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Border.rule.icon"><Setter Property="Margin" Value="64,0,0,0" /></Style>
-  <Style Selector="TextBlock.head">
-    <Setter Property="Foreground" Value="{DynamicResource Sub}" />
-    <Setter Property="FontSize" Value="12.5" />
-    <Setter Property="Margin" Value="17,20,0,7" />
-  </Style>
-  <Style Selector="TextBlock.head.first"><Setter Property="Margin" Value="17,0,0,7" /></Style>
-  <Style Selector="TextBlock.name"><Setter Property="VerticalAlignment" Value="Center" /></Style>
-  <Style Selector="TextBlock.sub">
-    <Setter Property="Foreground" Value="{DynamicResource Sub}" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="TextWrapping" Value="Wrap" />
-  </Style>
-  <Style Selector="Border.kbd">
-    <Setter Property="Background" Value="{DynamicResource KeyFace}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdge}" />
-    <Setter Property="BorderThickness" Value="1,1,1,3" />
-    <Setter Property="CornerRadius" Value="7" />
-    <Setter Property="MinWidth" Value="34" />
-    <Setter Property="Height" Value="30" />
-    <Setter Property="Padding" Value="9,0" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Border.kbd > TextBlock">
-    <Setter Property="FontSize" Value="12.5" />
-    <Setter Property="HorizontalAlignment" Value="Center" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Border.kbd.big"><Setter Property="Height" Value="42" /><Setter Property="MinWidth" Value="52" /><Setter Property="Padding" Value="14,0" /><Setter Property="CornerRadius" Value="9" /></Style>
-  <Style Selector="Border.kbd.big > TextBlock"><Setter Property="FontSize" Value="15" /></Style>
-  <Style Selector="Path.go">
-    <Setter Property="Data" Value="M 0,0 L 4.5,4.5 L 0,9" />
-    <Setter Property="Stroke" Value="{DynamicResource Off}" />
-    <Setter Property="StrokeThickness" Value="1.6" />
-    <Setter Property="StrokeLineCap" Value="Round" />
-    <Setter Property="StrokeJoin" Value="Round" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="TextBox.short">
-    <Setter Property="Width" Value="72" />
-    <Setter Property="Height" Value="30" />
-    <Setter Property="Padding" Value="6,0" />
-    <Setter Property="MaxLength" Value="12" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdge}" />
-    <Setter Property="Background" Value="{DynamicResource KeyFace}" />
-    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
-    <Setter Property="CaretBrush" Value="{DynamicResource Ink}" />
-    <Setter Property="SelectionBrush" Value="{DynamicResource Accent}" />
-    <Setter Property="TextAlignment" Value="Center" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-  </Style>
+  <Style Selector="TextBox.field:pointerover /template/ Border#border"><Setter Property="BorderBrush" Value="{DynamicResource Line}" /></Style>
+  <Style Selector="TextBox.field:focus /template/ Border#border"><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /></Style>
 </Styles>

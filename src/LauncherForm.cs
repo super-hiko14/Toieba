@@ -39,6 +39,7 @@ sealed class LauncherForm : Form
     Ui.SettingsBase? settings;
     public bool? PageDark { get; private set; }   // ページがまだ知らせてこないうちは null
     public string PageAccent { get; private set; } = "#95af9d";
+    public double PageRound { get; private set; } = 1;
     Version? notifiedVersion;
     ToolStripMenuItem? openItem;
     bool exiting, pageOk, pageReady;
@@ -330,6 +331,7 @@ sealed class LauncherForm : Form
                     Native.SetFrame(Handle, border, dark);
                     PageDark = dark;
                     if (m.TryGetProperty("accent", out var ac) && ac.GetString() is { Length: 7 } hex && hex[0] == '#') PageAccent = hex;
+                    if (m.TryGetProperty("round", out var ro) && ro.TryGetDouble(out var rad)) PageRound = Math.Clamp(rad, 0, 1);
                     settings?.ApplyLook();
                     break;
                 case "timers":

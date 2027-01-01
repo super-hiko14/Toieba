@@ -29,6 +29,7 @@ sealed class Sample(string[] a) : ISettingsHost
     public string Version => "1.0.0";
     public bool? Dark => a.Contains("dark") ? true : a.Contains("light") ? false : null;
     public string Accent => Arg("accent") ?? "#95af9d";
+    public double Round => double.Parse(Arg("round") ?? "1", global::System.Globalization.CultureInfo.InvariantCulture);
     public string Hotkey { get; set; } = a.FirstOrDefault(x => x.StartsWith("key="))?[4..] ?? "Alt+Space";
     public string? ActiveHotkey => a.Contains("taken") ? "Alt+Shift+Space" : Hotkey;
     public string DefaultHotkey => "Alt+Space";

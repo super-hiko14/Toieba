@@ -66,7 +66,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string KeyReads => T.Hotkey + " " + (Capturing ? T.PressKeys : string.Join(" + ", Keys));
     public string KeyButton => Capturing ? T.Cancel : T.ChangeKey;
     public bool CanResetKey => !string.Equals(h.Hotkey, h.DefaultHotkey, StringComparison.OrdinalIgnoreCase);
-    public string ResetKeyText => L($"{Names(h.DefaultHotkey)} に戻す", $"Back to {Names(h.DefaultHotkey)}");
+    public string ResetKeyText => L("既定に戻す", "Reset");
     string Names(string hotkey) => string.Join(h.System == System3.Mac ? " " : "+", hotkey.Split('+').Select(k => KeyNames.Label(k, h.System)));
     public string KeyProblem
     {
