@@ -1,13 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="using:Toieba.Ui"
         x:Class="Toieba.Ui.SettingsWindow" x:DataType="ui:SettingsModel"
         Title="{Binding T.Title}" Icon="avares://Toieba.Ui/Assets/icon.png"
-        Width="720" MinHeight="300" MaxHeight="640" SizeToContent="Height" CanResize="False" CanMaximize="False" WindowStartupLocation="CenterScreen"
+        Width="720" MinHeight="300" MaxHeight="680" SizeToContent="Height" CanResize="False" CanMaximize="False" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Ground}" Foreground="{DynamicResource Ink}" FontFamily="{DynamicResource Face}" FontSize="14" FontWeight="Medium">
   <Window.Styles>
     <StyleInclude Source="avares://Toieba.Ui/Theme.axaml" />
   </Window.Styles>
 
-  <Grid ColumnDefinitions="196,*">
+  <Grid x:Name="Body" ColumnDefinitions="196,*">
     <ListBox x:Name="Tabs" Background="Transparent" BorderThickness="0" Padding="0" Margin="14,16,0,0" SelectedIndex="0"
              ItemContainerTheme="{StaticResource Tab}" AutomationProperties.Name="{Binding T.Title}">
       <ListBoxItem AutomationProperties.Name="{Binding T.General}"><StackPanel Orientation="Horizontal" Spacing="10"><ui:Art NameOfArt="gear" VerticalAlignment="Center" /><TextBlock Text="{Binding T.General}" VerticalAlignment="Center" /></StackPanel></ListBoxItem>
@@ -74,18 +74,18 @@
               <Grid ColumnDefinitions="*,Auto" Height="46" Margin="16,0,12,0">
                 <TextBlock Classes="name" Text="{Binding T.Count}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" AutomationProperties.Name="{Binding T.Count}">
-                  <RadioButton GroupName="count" Theme="{StaticResource Seg}" Content="3" IsChecked="{Binding Count3}" />
-                  <RadioButton GroupName="count" Theme="{StaticResource Seg}" Content="5" IsChecked="{Binding Count5}" />
-                  <RadioButton GroupName="count" Theme="{StaticResource Seg}" Content="8" IsChecked="{Binding Count8}" />
+                  <RadioButton GroupName="count" Theme="{StaticResource Seg}" Content="3" AutomationProperties.Name="{Binding T.Count, StringFormat='{}{0} 3'}" IsChecked="{Binding Count3}" />
+                  <RadioButton GroupName="count" Theme="{StaticResource Seg}" Content="5" AutomationProperties.Name="{Binding T.Count, StringFormat='{}{0} 5'}" IsChecked="{Binding Count5}" />
+                  <RadioButton GroupName="count" Theme="{StaticResource Seg}" Content="8" AutomationProperties.Name="{Binding T.Count, StringFormat='{}{0} 8'}" IsChecked="{Binding Count8}" />
                 </StackPanel>
               </Grid>
               <Border Classes="rule" />
               <Grid ColumnDefinitions="*,Auto" Height="46" Margin="16,0,12,0">
                 <TextBlock Classes="name" Text="{Binding T.MinChars}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" AutomationProperties.Name="{Binding T.MinChars}">
-                  <RadioButton GroupName="min" Theme="{StaticResource Seg}" Content="1" IsChecked="{Binding Min1}" />
-                  <RadioButton GroupName="min" Theme="{StaticResource Seg}" Content="2" IsChecked="{Binding Min2}" />
-                  <RadioButton GroupName="min" Theme="{StaticResource Seg}" Content="3" IsChecked="{Binding Min3}" />
+                  <RadioButton GroupName="min" Theme="{StaticResource Seg}" Content="1" AutomationProperties.Name="{Binding T.MinChars, StringFormat='{}{0} 1'}" IsChecked="{Binding Min1}" />
+                  <RadioButton GroupName="min" Theme="{StaticResource Seg}" Content="2" AutomationProperties.Name="{Binding T.MinChars, StringFormat='{}{0} 2'}" IsChecked="{Binding Min2}" />
+                  <RadioButton GroupName="min" Theme="{StaticResource Seg}" Content="3" AutomationProperties.Name="{Binding T.MinChars, StringFormat='{}{0} 3'}" IsChecked="{Binding Min3}" />
                 </StackPanel>
               </Grid>
               <Border Classes="rule" />

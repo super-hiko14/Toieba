@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Themes.Simple;
 using Avalonia.Win32.Input;
 using Toieba.Ui;
@@ -16,11 +17,44 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
     static bool started;
 
     /// <summary>画面の部品は、はじめて設定を開いたときに用意する (ふだんの起動とメモリに響かないように)。</summary>
-    public static void Start()
+    static void Start()
     {
         if (started) return;
         started = true;
         AppBuilder.Configure<App>().With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] }).UseWin32().UseSkia().UseHarfBuzz().SetupWithoutStarting();
+    }
+
+    public static SettingsWindow Create(LauncherForm launcher, AppSettings cfg)
+    {
+        Start();
+        var w = new SettingsWindow(new WinSettings(launcher, cfg));
+        w.Opened += (_, _) => { Caption(w); if (Handle(w) is var h && h != 0) Native.BringToFront(h); };
+        w.LookChanged += (_, _) => Caption(w);
+        // Alt+Space は、ふつう窓のメニューを出すキー。キーを聞いている間は、メニューを出さずに受け取る
+        Win32Properties.AddWndProcHookCallback(w, (nint _, uint msg, nint wp, nint _, ref bool handled) =>
+        {
+            const uint SysKeyDown = 0x104, SysChar = 0x106, SysCommand = 0x112;
+            if (msg == SysKeyDown && wp == (nint)Keys.Space && w.Capturing)
+            {
+                handled = swallow = true;
+                var m = global::System.Windows.Forms.Control.ModifierKeys;
+                w.Take(new KeyCombo(m.HasFlag(Keys.Control), true, m.HasFlag(Keys.Shift), false, Avalonia.Input.Key.Space, Avalonia.Input.PhysicalKey.Space));
+            }
+            else if (swallow && ((msg == SysChar && wp == ' ') || (msg == SysCommand && (wp & 0xFFF0) == 0xF100))) { handled = true; if (msg == SysChar) swallow = false; }
+            return 0;
+        });
+        return w;
+    }
+    static bool swallow;
+    static nint Handle(SettingsWindow w) => w.TryGetPlatformHandle()?.Handle ?? 0;
+
+    /// <summary>窓の帯を、中の地の色にそろえる (Windows 11)。</summary>
+    static void Caption(SettingsWindow w)
+    {
+        if (Handle(w) is not (not 0 and var h)) return;
+        bool dark = w.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        Native.SetFrame(h, dark ? Color.FromArgb(0x35, 0x33, 0x2E) : Color.FromArgb(0xD8, 0xD3, 0xC8), dark);
+        Native.SetCaption(h, dark ? Color.FromArgb(0x17, 0x16, 0x14) : Color.FromArgb(0xF1, 0xEF, 0xEA), dark ? Color.FromArgb(0xA3, 0x9E, 0x93) : Color.FromArgb(0x71, 0x6C, 0x62));
     }
 
     public System3 System => System3.Windows;
