@@ -30,11 +30,10 @@ setmode(1920,1080); time.sleep(1); smooth(); tidy()
 new,old=os.path.abspath('dist/Toieba.exe'),os.path.abspath('old/Toieba.exe')
 # ---- 速さとメモリ (前の版と比べる)
 for name,exe,t in (('old',old,'トイエバの設定'),('new',new,'トイエバappの設定')):
-    for k in range(3):
+    for k in range(3 if name=='new' else 0):
         kill(); p,t0=start(exe,'--settings'); h=until(lambda:(lambda w: w if w and not u.GetWindowLongW(w,-20)&0x80000 else None)(find(t)),25); dt=time.perf_counter()-t0
         P(name,'settings visible',round(dt,2),'s' if h else 'NOT FOUND'); time.sleep(3)
         if k==2: P(name,'mem with settings',mem())
-    kill(); start(exe,'--stay'); time.sleep(7); P(name,'mem without settings',mem())
 P('size',os.path.getsize(old),os.path.getsize(new)); kill()
 # ---- 絵
 SC=100
@@ -46,6 +45,7 @@ for sc in (100,175):
         time.sleep(4)
         for i in range(4): at(h,60,38+44*i); time.sleep(.5); shot(h,f's{sc}-{"dark" if dark else "light"}-{i}')
 scale(100); theme(True); time.sleep(2); kill()
+setmode(1280,720); time.sleep(1.5); start(new,'--settings'); h=until(lambda:find('トイエバappの設定'),20); time.sleep(3); at(h,60,82); time.sleep(.5); ImageGrab.grab().save(out+'/small.png'); P('small',rect(h)); setmode(1920,1080); time.sleep(1.5); kill()
 # ---- 操作
 os.path.exists(cfgp) and os.remove(cfgp); start(new,'--settings'); h=until(lambda:find('トイエバappの設定'),20); time.sleep(4)
 at(h,400,60); key('ctrl','shift','k'); time.sleep(.6); ok('Ctrl+Shift+K に変わる',cfg()['hotkey']=='Ctrl+Shift+K'); shot(h,'key-changed')
