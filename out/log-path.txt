@@ -1,0 +1,58 @@
+索引 言葉: ROW file:C:/Users/runneradmin/Documents/tt's フォルダ/索引レポート_100%.txt / END / 
+記号: ROW file:C:/Users/runneradmin/Documents/tt's フォルダ/索引レポート_100%.txt / END / 
+種類: ROW file:C:/Users/runneradmin/Documents/tt's フォルダ/sub/zz.pdf / END / 
+ない: END / 
+
+ok 索引への聞き方が通る 
+索引に入っていた True
+ok ページが読めた ['launch', 'path']
+ok 出た 
+起動後の最初の検索 (f) 0.91
+次の path= 0.55
+ok 言葉 (0.45, {'q': 'path=C:\\tt\\My Docs れぽ', 'on': True, 'names': ['レポート 7月.txt', 'レポート古い.txt'], 'sub': 'C:\\tt\\My Docs', 'note': '', 'ans': False})
+ok フォルダだけ (0.39, {'q': 'path=C:\\tt\\My Docs', 'on': True, 'names': ['My Docs', '請求書_2026.pdf', 'レポート 7月.txt', 'sub'], 'sub': 'C:\\tt\\My Docs', 'note': '続けて空白と言葉を打つと、この中を下の階層まで探します', 'ans': False})
+ok 途中まで (0.27, {'q': 'path=C:\\tt\\My', 'on': True, 'names': ['My Docs', 'Mya.txt'], 'sub': 'C:\\tt\\My Docs', 'note': '', 'ans': False})
+ok 種類 (0.37, {'q': 'path=C:\\tt *.txt', 'on': True, 'names': ['100%_x.txt', 'Mya.txt', 'レポート 7月.txt', 'レポート古い.txt'], 'sub': 'C:\\tt', 'note': '', 'ans': False})
+ok 引用符 (0.47, {'q': 'path="C:\\tt\\My Docs" 2026', 'on': True, 'names': ['請求書_2026.pdf'], 'sub': 'C:\\tt\\My Docs', 'note': '', 'ans': False})
+ok 言葉を\のあとに (0.37, {'q': 'path=C:\\tt\\古い', 'on': True, 'names': ['レポート古い.txt'], 'sub': 'C:\\tt\\My Docs\\sub\\deep', 'note': '', 'ans': False})
+ok ない場所 (0.29, {'q': 'path=C:\\nai\\x', 'on': True, 'names': [], 'sub': '', 'note': 'そのフォルダは見つかりませんでした', 'ans': False})
+ok つながらない (4.27, {'q': 'path=\\\\192.0.2.1\\x\\y z', 'on': True, 'names': [], 'sub': '', 'note': 'その場所につながりませんでした', 'ans': False})
+ok 場所なし (0.22, {'q': 'path=', 'on': True, 'names': ['Downloads', 'Desktop', 'Documents', 'Pictures', 'Videos', 'Music', 'Home', 'C:\\', 'D:\\'], 'sub': 'C:\\Users\\runneradmin\\Downloads', 'note': 'path= のあとにフォルダの場所を続けてください。例: path=C:\\Users 請求書', 'ans': False})
+ok 全角 (0.4, {'q': 'path＝Ｃ：￥tt\u3000100%', 'on': True, 'names': ['100%_x.txt'], 'sub': 'C:\\tt', 'note': '', 'ans': False})
+ok → {'q': 'path=C:\\tt\\My Docs\\', 'on': True, 'names': ['My Docs', '請求書_2026.pdf', 'レポート 7月.txt', 'sub'], 'sub': 'C:\\tt\\My Docs', 'note': '続けて空白と言葉を打つと、この中を下の階層まで探します', 'ans': False}
+ok 探している間も固まらない 6ms
+{'q': 'path=C:\\ zzqqxx', 'on': True, 'names': [], 'sub': '', 'note': '探しています…', 'ans': False}
+ok 打ち直すとすぐ次が出る 0.36
+ok 前の検索は止まっている 0.0
+ok 1文字ずつ打っても落ちない・固まらない ('path=C:\\ abcdefghijkl', '4ms')
+ok しまうと止まる 0.0
+ok 出すとまた探す {'q': 'path=C:\\ abcdefghijkl', 'on': True, 'names': [], 'sub': '', 'note': '探しています…', 'ans': False}
+C:\ 全体 60.4 {'q': 'path=C:\\ notepad.exe', 'on': True, 'names': [], 'sub': '', 'note': '数が多いので、途中まで探した結果です。フォルダをしぼると全部探せます', 'ans': False}
+C:\Users 0.4 {'q': 'path=C:\\Users .md', 'on': True, 'names': ['PACKAGE.md', 'PACKAGE.md', 'PACKAGE.md', 'PACKAGE.md', 'PACKAGE.md', 'PACKAGE.md', 'README.md', 'README.md', 'README.md', 'README.md', 'Mono.Cecil.Mdb.dll', 'Mono.Cecil.Mdb.dll'], 'sub': 'C:\\Users\\runneradmin\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\10.0.16', 'note': '', 'ans': False}
+new f レポート {'q': 'f レポート', 'on': True, 'names': ['索引レポート_100%.txt'], 'sub': "C:\\Users\\runneradmin\\Documents\\tt's フォルダ", 'note': '', 'ans': False}
+new notepad {'q': 'notepad', 'on': True, 'names': ['Notepad', 'Googleで「notepad」を検索'], 'sub': '', 'note': '', 'ans': True}
+new C:\tt\ {'q': 'C:\\tt\\', 'on': True, 'names': ['tt', 'many', 'My Docs', '100%_x.txt', 'Mya.txt'], 'sub': 'C:\\tt\\', 'note': '', 'ans': True}
+new 100+20 {'q': '100+20', 'on': False, 'names': [], 'sub': '', 'note': '', 'ans': True}
+ok Enter で開いてしまう 
+ok 開いた 
+===== old-exe
+ok ページが読めた ['launch']
+ok 出た 
+ok old-exe いつもの答えのまま {'q': 'path=C:\\tt 100%', 'on': True, 'names': ['Googleで「path=C:\\tt 100%」を検索'], 'sub': '', 'note': '', 'ans': True}
+old-exe f レポート {'q': 'f レポート', 'on': True, 'names': ['索引レポート_100%.txt'], 'sub': "C:\\Users\\runneradmin\\Documents\\tt's フォルダ", 'note': '', 'ans': False}
+old-exe notepad {'q': 'notepad', 'on': True, 'names': ['Notepad', 'Googleで「notepad」を検索'], 'sub': '', 'note': '', 'ans': True}
+old-exe C:\tt\ {'q': 'C:\\tt\\', 'on': True, 'names': ['tt', 'many', 'My Docs', '100%_x.txt', 'Mya.txt'], 'sub': 'C:\\tt\\', 'note': '', 'ans': True}
+old-exe 100+20 {'q': '100+20', 'on': False, 'names': [], 'sub': '', 'note': '', 'ans': True}
+===== old-page
+ok ページが読めた ['launch', 'path']
+ok 出た 
+ok old-page いつもの答えのまま {'q': 'path=C:\\tt 100%', 'on': True, 'names': ['Googleで「path=C:\\tt 100%」を検索'], 'sub': '', 'note': '', 'ans': True}
+old-page f レポート {'q': 'f レポート', 'on': True, 'names': ['索引レポート_100%.txt'], 'sub': "C:\\Users\\runneradmin\\Documents\\tt's フォルダ", 'note': '', 'ans': False}
+old-page notepad {'q': 'notepad', 'on': True, 'names': ['Notepad', 'Googleで「notepad」を検索'], 'sub': '', 'note': '', 'ans': True}
+old-page C:\tt\ {'q': 'C:\\tt\\', 'on': True, 'names': ['tt', 'many', 'My Docs', '100%_x.txt', 'Mya.txt'], 'sub': 'C:\\tt\\', 'note': '', 'ans': True}
+old-page 100+20 {'q': '100+20', 'on': False, 'names': [], 'sub': '', 'note': '', 'ans': True}
+===== お試し
+ok お試しが開いた 
+ok 二重に開かない 1
+ok 終了すると全部終わる 0
+NG 0 []
