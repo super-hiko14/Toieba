@@ -7,8 +7,8 @@ using System.Text.Json;
 
 namespace Toieba;
 
-/// <summary>検索で見つかったひとつ。Target は開くときに使う (ページには渡さない)。</summary>
-sealed record Found(string Kind, string Name, string Sub, string Target, string? Reveal, string? IconSource, string? IconKey, int Score);
+/// <summary>検索で見つかったひとつ。Target は開くときに使う (ページには渡さない)。Fill は「path=」のとき、→ で入力欄に入れる続きの場所。</summary>
+sealed record Found(string Kind, string Name, string Sub, string Target, string? Reveal, string? IconSource, string? IconKey, int Score, string? Fill = null);
 
 /// <summary>
 /// アプリ版だけの機能: アプリ・Windows の設定・フォルダ・ファイルを探して開く。
@@ -255,6 +255,13 @@ sealed class Search : IDisposable
         return outList;
     }
 
+    /// <summary>「path=C:\フォルダ 言葉」。大きいフォルダでは、見つかった分から何度かに分けて送る。</summary>
+    public Task FindInPathAsync(string text, Func<PathReply, Task> send, CancellationToken ct)
+    {
+        var hidden = cfg.SearchHidden.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return PathSearch.FindAsync(text, ja, r => send(r with { Items = [.. r.Items.Where(f => !hidden.Contains(f.Kind + ":" + f.Target))] }), ct);
+    }
+
     /// <summary>名前の一致の強さ。0 なら一致していない。</summary>
     static int Match(Entry e, string nq)
     {
@@ -484,17 +491,43 @@ static class FileSearch
             .ToList();
     }
 
+    /// <summary>そのフォルダの中だけを索引に聞く (「path=」用)。索引にない場所や、使えないときは空。</summary>
+    public static List<PathSearch.Hit> Within(string dir, string text, CancellationToken ct)
+    {
+        if (DateTime.UtcNow < indexRetryAt) return [];
+        var list = new List<PathSearch.Hit>();
+        // 索引には打ったとおりの言葉で聞く (かな・カナをそろえた言葉では、カナの名前に当たらない)
+        var words = PathSearch.Words(text);
+        var raw = text.Replace("\"", "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Take(8).ToArray();
+        foreach (var r in Query(raw, ct, dir.TrimEnd('\\')) ?? [])
+        {
+            ct.ThrowIfCancellationRequested();
+            // 索引は少し古いことがあるので、いまもあるか、隠しファイルでないかを確かめる
+            try { if ((File.GetAttributes(r.Path) & FileAttributes.Hidden) != 0) continue; } catch (Exception) { continue; }
+            var name = Path.GetFileName(r.Path.TrimEnd('\\'));
+            int depth = r.Path.Count(c => c == '\\') - dir.TrimEnd('\\').Count(c => c == '\\') - 1;
+            if (!PathSearch.Matches(name, words)) continue;
+            list.Add(new PathSearch.Hit(r.Path, r.Dir, r.Modified, PathSearch.Rank(name, words, r.Modified, depth, PathSearch.IsMinor(dir, r.Path), r.Dir), depth));
+        }
+        return list;
+    }
+
     /// <summary>LIKE の中で特別な意味を持つ文字を [ ] で囲んで、ただの文字にする。my_file や 100% も、そのまま探せる。</summary>
     static string LikeWord(string w) => string.Concat(w.Select(c => c is '%' or '_' or '[' ? $"[{c}]" : c == '\'' ? "''" : c.ToString()));
 
-    static List<(string Path, bool Dir, DateTime Modified)>? Query(string[] words, CancellationToken ct)
+    /// <summary>* と ? は「何でも」。それ以外は、どこかに入っていればよい。</summary>
+    static string LikePattern(string w) => w.AsSpan().ContainsAny('*', '?') ? LikeWord(w).Replace('*', '%').Replace('?', '_') : $"%{LikeWord(w)}%";
+
+    /// <summary>within: このフォルダの中だけ (null ならどこでも)。</summary>
+    static List<(string Path, bool Dir, DateTime Modified)>? Query(string[] words, CancellationToken ct, string? within = null)
     {
         try
         {
-            var where = string.Join(" AND ", words.Select(w => $"System.FileName LIKE '%{LikeWord(w)}%'"));
+            var where = string.Join(" AND ", words.Select(w => $"System.FileName LIKE '{(within == null ? $"%{LikeWord(w)}%" : LikePattern(w))}'"));
+            var scope = within == null ? "file:" : "file:" + within.Replace('\\', '/').Replace("'", "''");
             // ItemPathDisplay は「C:\ユーザー\…」のような表示用の名前になるので、本当のパスは ItemUrl (file:C:/Users/…) から取る
             var sql = "SELECT TOP 150 System.ItemUrl, System.ItemType, System.DateModified FROM SystemIndex " +
-                      $"WHERE SCOPE='file:' AND {where} AND System.ItemUrl NOT LIKE '%/AppData/%' ORDER BY System.DateModified DESC";
+                      $"WHERE SCOPE='{scope}' AND {where} {(within == null ? "AND System.ItemUrl NOT LIKE '%/AppData/%' " : "")}ORDER BY System.DateModified DESC";
             using var conn = new OleDbConnection(Conn);
             conn.Open();
             using var cmd = new OleDbCommand(sql, conn) { CommandTimeout = 4 };
@@ -514,7 +547,7 @@ static class FileSearch
         catch (OperationCanceledException) { throw; }
         catch (Exception)
         {
-            indexRetryAt = DateTime.UtcNow.AddMinutes(10);   // Windows Search が止まっている、または忙しくて間に合わなかった
+            if (within == null) indexRetryAt = DateTime.UtcNow.AddMinutes(10);   // Windows Search が止まっている、または忙しくて間に合わなかった
             return null;
         }
     }

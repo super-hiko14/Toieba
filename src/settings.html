@@ -152,8 +152,8 @@ function render() {
   $('keynote').textContent = S.keyNote;
   $('keynote').className = 'keynote ' + (S.keyTone || '');
   document.querySelectorAll('.chip').forEach(el => { el.classList.toggle('on', !!S[el.dataset.k]); el.setAttribute('aria-checked', !!S[el.dataset.k]); });
-  $('searchNote').textContent = L('ファイルは、ふだんは合図 (「' + S.prefix + ' 」) で始めたときだけ探します。オンにすると打っている途中にも出ます。候補の上で Ctrl+Delete を押すと、その候補を出さないようにできます。',
-    'Files are searched only when you start with "' + S.prefix + ' ", unless turned on. Press Ctrl+Delete on a result to stop showing it.');
+  $('searchNote').textContent = L('ファイルは、ふだんは合図 (「' + S.prefix + ' 」) で始めたときだけ探します。オンにすると打っている途中にも出ます。「path=C:\\フォルダ 言葉」と打つと、そのフォルダの中だけを探します。候補の上で Ctrl+Delete を押すと、その候補を出さないようにできます。',
+    'Files are searched only when you start with "' + S.prefix + ' ", unless turned on. Type "path=C:\\folder words" to search inside one folder. Press Ctrl+Delete on a result to stop showing it.');
   for (const id of ['count', 'minChars']) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === S[id]));
   if (document.activeElement !== $('prefix')) $('prefix').value = S.prefix;
   const h = $('hidden');
