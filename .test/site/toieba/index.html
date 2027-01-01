@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>トイエバとは</title>
+<meta name="description" content="計算、単位、日付、色、パスワード、ToDo、タイマー。ひとつの入力欄に打つと答えが返る道具です。ブラウザ版と、Windows・Mac・Linux のアプリ版があります。">
+<link rel="canonical" href="https://super-hiko14.com/toieba/">
+<meta name="theme-color" content="#F1EFEA">
+<link rel="icon" type="image/png" href="/monooki/toieba/icon-192.png">
+<link rel="apple-touch-icon" href="/monooki/toieba/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Super Hiko14">
+<meta property="og:title" content="トイエバとは">
+<meta property="og:description" content="計算、単位、日付、色、パスワード、ToDo、タイマー。ひとつの入力欄に打つと答えが返る道具です。">
+<meta property="og:url" content="https://super-hiko14.com/toieba/">
+<meta property="og:image" content="https://super-hiko14.com/monooki/toieba/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script>
+if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&family=Zen+Kaku+Gothic+Antique:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="#start">はじめかた</a>
+  <a href="#features">できること</a>
+  <a href="#app">アプリ版</a>
+  <a href="#look">見た目</a>
+  <a href="#data">データ</a>
+</nav>
+
+<!-- 最初の画面。机の上にトイエバと道具が置いてある -->
+<div class="first">
+  <header>
+    <img src="/monooki/toieba/icon-192.png" alt="" width="80" height="80">
+    <h1>トイエバ</h1>
+    <p>計算や日付、ToDo などを、<br class="sp">ひとつの入力欄に打って使う道具です。</p>
+  </header>
+  <div class="desk">
+    <div class="things"><button data-put="90日後" data-w="4"></button><button data-put="30℃" data-w="3"></button></div>
+    <div class="tool main" data-q="3割引 5000"></div>
+    <div class="things"><button data-put="コイン" data-w="3"></button><button data-put="5kmは何マイル" data-w="4"></button></div>
+  </div>
+  <div class="ground">
+    <div class="enter">
+      <a class="card" href="/monooki/toieba/"><b>ブラウザ版</b><span>PC でもスマホでも</span></a>
+      <a class="card" href="/monooki/toieba-app/"><b>アプリ版</b><span>Windows・Mac・Linux</span></a>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<section id="start">
+  <h2>はじめかた</h2>
+  <div class="start">
+    <ol class="steps">
+      <li><button type="button"><b>出す</b><span>どの画面でも <kbd>Alt</kbd> + <kbd>Space</kbd></span></button></li>
+      <li><button type="button"><b>打つ</b><span>「=」も単位の選択もいりません</span></button></li>
+      <li><button type="button"><b>貼る</b><span><kbd>Enter</kbd> でコピーして閉じたら、貼るだけ</span></button></li>
+    </ol>
+    <div class="stage" aria-hidden="true">
+      <div class="memo"><i></i><p>歓迎会</p><p>コース 3,980円の2割引</p><p>ひとり <b class="paste"></b><u class="caret"></u></p></div>
+      <div class="pop"><div class="line"><span class="typed"></span><u class="caret"></u></div><div class="answer"></div></div>
+      <div class="keys"><kbd data-k="alt">Alt</kbd><kbd data-k="space">Space</kbd><kbd data-k="enter">Enter</kbd></div>
+    </div>
+  </div>
+  <p class="note">ブラウザ版は、開けばすぐ打てます。スマホではホーム画面に追加すると、アプリのように開きます。</p>
+</section>
+
+<!-- できること。li の文字を変えると、例もそのまま変わる -->
+<section id="features">
+  <h2>できること</h2>
+
+  <div class="block calc">
+    <div class="text">
+      <h3>計算</h3>
+      <p>割引も税込も時間の足し算も、言葉のまま打てます。「12/6」のように2通りに読めるときは、両方出ます。</p>
+      <ul>
+        <li>2980 税込</li>
+        <li>1500は6000の何%</li>
+        <li>3万5千 × 12</li>
+        <li>1時間30分 × 3</li>
+        <li>12/6</li>
+      </ul>
+    </div>
+    <div class="tool" data-q="2980 税込"></div>
+  </div>
+
+  <div class="pair">
+    <div class="block date">
+      <h3>日付と時間</h3>
+      <div class="panel" data-q="12/25まで"></div>
+      <ul>
+        <li>12/25まで</li>
+        <li>来週の金曜</li>
+        <li>9:00から17:30</li>
+        <li>ニューヨークの時間</li>
+        <li>令和8年</li>
+      </ul>
+    </div>
+    <div class="block unit">
+      <h3>単位</h3>
+      <ol class="card pairs">
+        <li>20坪</li>
+        <li>大さじ2</li>
+        <li>30℃</li>
+        <li>10 pounds to kg</li>
+        <li>500MBをGBに</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="luck">
+    <div>
+      <h3>運まかせ</h3>
+      <p>押すと振り直します。</p>
+    </div>
+    <button type="button" data-roll="2d6"></button>
+    <button type="button" data-roll="コイン"></button>
+    <button type="button" data-roll="どれ ラーメン カレー 寿司"></button>
+  </div>
+
+  <div class="pair flip">
+    <div class="block color">
+      <h3>色</h3>
+      <div class="paint" data-q="#5b8fd9"></div>
+      <input class="hue" type="range" min="0" max="359" value="215" aria-label="色あい">
+    </div>
+    <div class="block pass">
+      <h3>パスワード</h3>
+      <div class="tool" data-q="pass 16"></div>
+      <label class="len">長さ <input type="range" min="4" max="40" value="16"><output>16</output></label>
+      <p>Windows のアプリ版では、コピーしても <kbd>Win</kbd> + <kbd>V</kbd> の履歴に残りません。</p>
+    </div>
+  </div>
+
+  <div class="block todo">
+    <div class="text">
+      <h3>ToDo とタイマー</h3>
+      <p>打って <kbd>Enter</kbd> で足せます。まちがえて消しても、元に戻せます。</p>
+      <div class="tool" data-q="todo 牛乳を買う"></div>
+      <ul>
+        <li>todo 牛乳を買う</li>
+        <li>5分タイマー</li>
+        <li>25分タイマー 集中</li>
+      </ul>
+    </div>
+    <div class="lists">
+      <h4>ToDo</h4>
+      <ul class="todos"></ul>
+      <h4>タイマー</h4>
+      <ul class="timers"></ul>
+      <p class="note">ここは見本なので、ページを閉じると消えます。</p>
+    </div>
+  </div>
+</section>
+
+<section id="app">
+  <h2>アプリ版</h2>
+  <div class="windows">
+    <div class="w1">
+      <h3>アプリ、設定、ファイルを開く</h3>
+      <p>名前を打って <kbd>Enter</kbd>。どれでもなければ、そのままウェブ検索へ。</p>
+      <div class="pop" data-launch="setting"></div>
+    </div>
+    <div class="w2">
+      <h3>フォルダの中を探す</h3>
+      <p>場所と言葉を打つと、下の階層も探します。</p>
+      <div class="pop" data-launch="path"></div>
+    </div>
+  </div>
+  <p class="note">フォルダとファイルの名前は見本です。</p>
+  <dl class="card">
+    <div><dt>タイマー</dt><dd>閉じていても、通知と音で知らせる</dd></div>
+    <div><dt>呼び出しキー</dt><dd>Alt + Space (Mac は ⌥ + space) のほかにも変えられる</dd></div>
+    <div><dt>対応</dt><dd>Windows 10 / 11、macOS 14 以降 (Beta)、Linux (Beta)</dd></div>
+  </dl>
+  <a class="card go" href="/monooki/toieba-app/"><b>アプリ版をダウンロード</b><span class="ver">v1.0.0</span></a>
+</section>
+
+<section id="look">
+  <h2>見た目</h2>
+  <div class="look">
+    <div class="scene"></div>
+    <div class="set">
+      <div><span>テーマカラー</span><div class="colors" role="group" aria-label="テーマカラー"></div></div>
+      <div><span>テーマ</span><div class="seg" data-set="theme" role="group" aria-label="テーマ">
+        <button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div></div>
+      <div><span>角の形</span><div class="seg" data-set="round" role="group" aria-label="角の形">
+        <button type="button" data-v="round">まるい</button><button type="button" data-v="soft">ひかえめ</button><button type="button" data-v="square">四角</button></div></div>
+      <div><span>フォント</span><div class="seg" data-set="face" role="group" aria-label="フォント">
+        <button type="button" data-v="std">いつもの</button><button type="button" data-v="round">丸ゴシック</button><button type="button" data-v="serif">明朝</button><button type="button" data-v="dot">ドット</button></div></div>
+      <p>トイエバの設定と同じものです。</p>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <h2>データ</h2>
+  <dl class="card">
+    <div><dt>保存する場所</dt><dd>ToDo、ブックマーク、設定は、使っている端末の中だけ</dd></div>
+    <div><dt>ネットにつなぐとき</dt><dd>画面とフォントの読み込み、更新の確認、自分で開いたウェブ検索やリンク</dd></div>
+    <div><dt>オフライン</dt><dd>一度開けば、ネットがなくても使える</dd></div>
+    <div><dt>引っ越し</dt><dd>ブラウザ版とアプリ版のあいだで、書き出して読み込める</dd></div>
+    <div><dt>料金</dt><dd>無料。登録も広告もなし</dd></div>
+  </dl>
+</section>
+
+<section id="news">
+  <h2>更新履歴</h2>
+  <a class="card news" href="/monooki/toieba-app/">
+    <b class="ver">v1.0.0</b><time>2027-01-02</time>
+    <span class="notes">名前を「トイエバapp」に変えて、Mac 版と Linux 版 (Beta) を作りました。設定画面も新しくなりました。</span>
+  </a>
+</section>
+
+</main>
+
+<footer>
+  <a href="/">Super Hiko14</a>
+  <a href="https://github.com/super-hiko14/toieba">GitHub</a>
+  <a href="/contact/">お問い合わせ</a>
+  <a href="/terms/">利用規約</a>
+  <a href="/privacypolicy/">プライバシーポリシー</a>
+</footer>
+<p class="toast" role="status"></p>
+
+<script src="/monooki/toieba/engine.js"></script>
+<script src="/monooki/toieba/art.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

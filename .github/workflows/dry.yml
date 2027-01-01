@@ -1,4 +1,5 @@
-# v1.0.0 のようなタグを push すると、Windows・Mac・Linux 用を作って Releases に載せる
+# v1.0.0 のようなタグを push すると、Windows・Mac・Linux 用を作って、Releases に「下書き」で載せる。
+# 下書きは自分にだけ見える。中身を見て、GitHub の画面で「Publish release」を押すと公開になる
 name: Release dry run
 
 on:
@@ -12,7 +13,15 @@ permissions:
 env: { AVALONIA_TELEMETRY_OPTOUT: '1', DOTNET_CLI_TELEMETRY_OPTOUT: '1' }
 
 jobs:
+  # 番号・更新履歴・説明の書き忘れは、作り始める前に止める
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pack/version.py v1.0.0
+
   windows:
+    needs: check
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +34,7 @@ jobs:
         with: { name: windows, path: dist }
 
   mac:
+    needs: check
     runs-on: macos-15
     strategy: { matrix: { kind: [arm64, x64] } }
     steps:
@@ -36,6 +46,7 @@ jobs:
         with: { name: 'mac-${{ matrix.kind }}', path: dist }
 
   linux:
+    needs: check
     runs-on: ubuntu-24.04
     strategy: { matrix: { kind: [arm64, x64] } }
     steps:
@@ -56,4 +67,40 @@ jobs:
         with: { path: dist, merge-multiple: true }
       # version.json はダウンロードページに置くもの (アプリが更新を確認するときに読む)
       - run: python3 pack/version.py v1.0.0 dist && ls -l dist && cat dist/version.json
-      - run: cat dist/version-toieba-windows.json dist/SHA256SUMS.txt # final
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: トイエバapp v1.0.0
+          draft: true
+          tag_name: dry-run
+          files: dist/*
+          fail_on_unmatched_files: true
+          body_path: pack/notes.md
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '.[]|select(.draft and .tag_name=="dry-run")|.id')
+          for id in $ids; do
+            gh api repos/$GITHUB_REPOSITORY/releases/$id --jq '"title: "+.name, "draft: "+(.draft|tostring), (.assets[]|.name+"  "+(.size|tostring)), "----", .body'
+            gh api -X DELETE repos/$GITHUB_REPOSITORY/releases/$id && echo "removed the practice draft"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: versions, path: 'dist/version*.json' }
+  site:
+    needs: release
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: versions, path: web/v1.0.0 }
+      - shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File pack\site.ps1 -Site .test\site; "exit $LASTEXITCODE"
+          powershell -ExecutionPolicy Bypass -File pack\site.ps1; "exit $LASTEXITCODE"
+          $t = [IO.File]::ReadAllText("$PWD\pack\site.ps1").Replace('https://github.com/super-hiko14/toieba/releases/download', 'http://127.0.0.1:8123')
+          [IO.File]::WriteAllText("$PWD\pack\site.ps1", $t, (New-Object Text.UTF8Encoding $true))
+          foreach ($p in '.test\site\monooki\toieba-app\index.html', '.test\site\toieba\index.html') { $f = "$PWD\$p"; [IO.File]::WriteAllText($f, [IO.File]::ReadAllText($f).Replace('v1.0.0', 'v0.9.9')) }
+          git add -A .test/site
+          $s = Start-Process python -ArgumentList '-m http.server 8123 --bind 127.0.0.1 -d web' -PassThru; Start-Sleep 3
+          powershell -ExecutionPolicy Bypass -File pack\site.ps1 -Site .test\site; "exit $LASTEXITCODE"
+          Stop-Process $s
+          git diff --stat; git status --short .test; git diff -U0 .test/site | Select-String '^[+-]'; exit 0

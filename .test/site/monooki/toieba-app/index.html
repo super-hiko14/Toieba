@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>トイエバapp — Super Hiko14</title>
+<meta name="description" content="どの画面からでも呼び出せる、トイエバのアプリ版 (Windows・Mac・Linux)。計算・単位変換・日付・色・パスワード・ToDo・タイマーをひとつの入力欄で。">
+<link rel="canonical" href="https://super-hiko14.com/monooki/toieba-app/">
+<meta name="theme-color" content="#dcede1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Super Hiko14">
+<meta property="og:title" content="トイエバapp — Super Hiko14">
+<meta property="og:description" content="どの画面からでも呼び出せる、トイエバのアプリ版。Windows・Mac・Linux で使えます。">
+<meta property="og:url" content="https://super-hiko14.com/monooki/toieba-app/">
+<meta property="og:image" content="https://super-hiko14.com/monooki/toieba-app/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/sozai/site.css">
+<style>
+.head img.app{width:80px;height:80px}
+@media(max-width:600px){.head img.app{width:64px;height:64px}}
+.dl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}
+.dl .chip{font-size:20px;padding:calc(.45rem + var(--p)) calc(1.3rem + var(--p))}
+.dl small{color:var(--line);font-size:13px;line-height:1.6}
+.steps{margin:.2em 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding-left:2.2em}
+.steps li + li{margin-top:.7em}
+.steps li::before{
+  counter-increment:s;content:counter(s);
+  position:absolute;left:0;top:.15em;width:1.55em;height:1.55em;
+  display:grid;place-items:center;background:var(--line);color:var(--paper);font-size:13px;line-height:1;
+}
+.steps small{display:block;color:var(--line);font-size:13px;line-height:1.7}
+kbd{font-family:inherit;font-size:.9em;padding:0 .35em;background:var(--hover);box-shadow:inset 0 -2px 0 var(--soft)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:.35em 1em;margin:.3em 0 0}
+.keys dt{white-space:nowrap}
+.keys dd{margin:0;color:var(--line)}
+.hash{font-size:11px;color:var(--line);overflow-wrap:anywhere}
+.log dt{font-size:16px}
+.log dd{margin:.1em 0 .6em;color:var(--line)}
+.card > .note{margin-top:1em}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:1.1em 0 0;padding:0;border:0}
+.pick legend{float:left;width:100%;padding:0;margin:0 0 .5em}
+.pick .chip[aria-pressed=true]{background:var(--ink)}
+.pick .chip[aria-pressed=true]::before{background:var(--hover)}
+.js [data-os]:not(.on){display:none}
+.cmd{margin:.35em 0;padding:.5em .8em;background:var(--hover);overflow-x:auto;font-size:13px;line-height:1.7;white-space:pre}
+.sub{margin:1.1em 0 0;font-size:16px}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="page">
+  <div class="top"><a class="chip back" href="/#works">‹ Works</a></div>
+
+  <header class="head">
+    <img class="app" src="icon.png" alt="" width="80" height="80">
+    <div>
+      <p class="eyebrow">super-hiko14.com/monooki/toieba-app</p>
+      <h1>トイエバapp</h1>
+    </div>
+  </header>
+
+  <section class="card">
+    <p class="lead">どの画面からでもキーひとつで呼び出せる、<a href="/monooki/toieba/">トイエバ</a> のアプリ版です。計算・単位変換・日付・色・パスワード・ToDo・タイマーも、アプリやファイルを開くのも、ひとつの入力欄で。</p>
+    <fieldset class="pick" id="pick">
+      <legend class="eyebrow">使うパソコン</legend>
+      <button class="chip" type="button" data-pick="windows">Windows</button>
+      <button class="chip" type="button" data-pick="mac">Mac</button>
+      <button class="chip" type="button" data-pick="linux">Linux</button>
+    </fieldset>
+
+    <div data-os="windows">
+      <h2 class="sub">Windows 版</h2>
+      <div class="dl">
+        <a class="chip" href="https://github.com/super-hiko14/toieba/releases/download/v1.0.0/toieba-app-windows.exe">ダウンロード ›</a>
+        <small>v1.0.0 · 27 MB · Windows 10 / 11 (64 ビット)</small>
+      </div>
+    </div>
+    <div data-os="mac">
+      <h2 class="sub">Mac 版 (Beta)</h2>
+      <div class="dl">
+        <a class="chip" href="https://github.com/super-hiko14/toieba/releases/download/v1.0.0/toieba-app-mac-arm64.dmg">M1 以降の Mac ›</a>
+        <a class="chip" href="https://github.com/super-hiko14/toieba/releases/download/v1.0.0/toieba-app-mac-x64.dmg">Intel の Mac ›</a>
+        <small>v1.0.0 · 22 MB · macOS 14 以降<br>どちらかは、左上のリンゴマーク →「このMacについて」の「チップ」か「プロセッサ」でわかります。</small>
+      </div>
+      <p class="note">日本語入力とタイマーの通知は、まだ確かめていません。</p>
+    </div>
+    <div data-os="linux">
+      <h2 class="sub">Linux 版 (Beta)</h2>
+      <div class="dl">
+        <a class="chip" href="https://github.com/super-hiko14/toieba/releases/download/v1.0.0/toieba-app-linux-x64.deb">Ubuntu・Debian (.deb) ›</a>
+        <a class="chip" href="https://github.com/super-hiko14/toieba/releases/download/v1.0.0/toieba-app-linux-x64.rpm">Fedora など (.rpm) ›</a>
+        <a class="chip" href="https://github.com/super-hiko14/toieba/releases/download/v1.0.0/toieba-app-linux-x64.tar.gz">そのほか (.tar.gz) ›</a>
+        <small>v1.0.0 · 12〜16 MB · 64 ビット (x64)<br>ARM 用: <a href="https://github.com/super-hiko14/toieba/releases/download/v1.0.0/toieba-app-linux-arm64.deb">.deb</a> · <a href="https://github.com/super-hiko14/toieba/releases/download/v1.0.0/toieba-app-linux-arm64.rpm">.rpm</a> · <a href="https://github.com/super-hiko14/toieba/releases/download/v1.0.0/toieba-app-linux-arm64.tar.gz">.tar.gz</a></small>
+      </div>
+      <p class="note">試験用の Ubuntu と Fedora では動きました。ふだん使いのデスクトップでは、まだ確かめていません。</p>
+    </div>
+  </section>
+
+  <h2 class="section-title">インストール</h2>
+  <section class="card" data-os="windows">
+    <h3 class="sub">Windows</h3>
+    <ol class="steps">
+      <li>ダウンロードした <code>toieba-app-windows.exe</code> を開く
+        <small>「Windows によって PC が保護されました」と出たら、「詳細情報」→「実行」を押してください (コード署名をしていないため表示されます)。</small></li>
+      <li>「インストール」を押す
+        <small>管理者権限はいりません。「トイエバ for Windows」(1.4.0 まで) が入っていれば「更新する」になります。番号は小さくなりますが、こちらが新しい版です。設定やデータはそのまま残ります。</small></li>
+      <li><kbd>Alt</kbd>+<kbd>Space</kbd> で呼び出す
+        <small>ほかのアプリがこのキーを使っているときは、自動で別のキーに切り替えて知らせます。キーは設定でいつでも変えられます。</small></li>
+    </ol>
+    <p class="note">「.NET Desktop Runtime が必要です」と出たら、案内に従ってインストールしてください (<a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noopener">.NET 10 のダウンロード</a> → 「.NET デスクトップ ランタイム」の x64)。表示には Windows に標準で入っている WebView2 を使います。</p>
+  </section>
+  <section class="card" data-os="mac">
+    <h3 class="sub">Mac</h3>
+    <ol class="steps">
+      <li>ダウンロードした <code>.dmg</code> を開いて、アイコンを「Applications」へドラッグする</li>
+      <li>「アプリケーション」から、トイエバapp を開く
+        <small>最初は「開いていません」と出て止まります (Apple の開発者登録をしていないため)。「完了」を押してから、「システム設定」→「プライバシーとセキュリティ」を開いて、下のほうの「このまま開く」を押してください。1 回だけで大丈夫です。</small></li>
+      <li><kbd>⌥ option</kbd>+<kbd>space</kbd> で呼び出す
+        <small>設定や終了は、メニューバーのアイコンから。キーは設定でいつでも変えられます。</small></li>
+    </ol>
+    <p class="note">「ゴミ箱に入れる」は押さないでください。どうしても開けないときは、<a href="/monooki/toieba/">ブラウザ版</a> が同じように使えます。</p>
+  </section>
+  <section class="card" data-os="linux">
+    <h3 class="sub">Linux</h3>
+    <ol class="steps">
+      <li>入れる
+        <small>Ubuntu・Debian・Linux Mint</small>
+        <pre class="cmd">sudo apt install ./toieba-app-linux-x64.deb</pre>
+        <small>Fedora</small>
+        <pre class="cmd">sudo dnf install ./toieba-app-linux-x64.rpm</pre>
+        <small>そのほか (管理者権限はいりません。WebKitGTK 4.1 が必要です)</small>
+        <pre class="cmd">tar xf toieba-app-linux-x64.tar.gz
+sh toieba-app/install.sh</pre></li>
+      <li>アプリの一覧から、トイエバapp を開く</li>
+      <li><kbd>Alt</kbd>+<kbd>Space</kbd> で呼び出す
+        <small>デスクトップがこのキーを使っていることが多いので、そのときは <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> になります。キーは設定でいつでも変えられます。</small></li>
+    </ol>
+    <p class="note">Wayland でキーが効かないデスクトップでは、デスクトップの設定のキーボードショートカットに <code>toieba-app --toggle</code> を登録してください。.deb と .rpm の更新は、このページからもう一度入れてください。</p>
+  </section>
+
+  <h2 class="section-title">使い方</h2>
+  <section class="card">
+    <dl class="keys" data-os="windows linux">
+      <dt><kbd>Alt</kbd>+<kbd>Space</kbd></dt><dd>出す / しまう</dd>
+      <dt><kbd>Enter</kbd></dt><dd>結果をコピーして閉じる (アプリやファイルなら開く)</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>選んだファイルのあるフォルダを開く</dd>
+      <dt><kbd>Shift</kbd>+<kbd>Enter</kbd></dt><dd>パスワードなどを作り直す</dd>
+      <dt><kbd>Tab</kbd></dt><dd>別の解釈に切り替える</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>結果をブックマークに保存 / 外す</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>B</kbd></dt><dd>ブックマーク一覧を開く</dd>
+      <dt><kbd>Esc</kbd></dt><dd>入力を消す → もう一度で閉じる</dd>
+    </dl>
+    <dl class="keys" data-os="mac">
+      <dt><kbd>⌥</kbd>+<kbd>space</kbd></dt><dd>出す / しまう</dd>
+      <dt><kbd>return</kbd></dt><dd>結果をコピーして閉じる (アプリやファイルなら開く)</dd>
+      <dt><kbd>⌘</kbd>+<kbd>return</kbd></dt><dd>選んだファイルを Finder で見る</dd>
+      <dt><kbd>⇧</kbd>+<kbd>return</kbd></dt><dd>パスワードなどを作り直す</dd>
+      <dt><kbd>tab</kbd></dt><dd>別の解釈に切り替える</dd>
+      <dt><kbd>⌘</kbd>+<kbd>S</kbd></dt><dd>結果をブックマークに保存 / 外す</dd>
+      <dt><kbd>⌘</kbd>+<kbd>B</kbd></dt><dd>ブックマーク一覧を開く</dd>
+      <dt><kbd>esc</kbd></dt><dd>入力を消す → もう一度で閉じる</dd>
+    </dl>
+    <p class="note">タイマーが終わると、閉じていても知らせます。見た目や言語は、入力欄の歯車 (または「設定」と入力) から。中身はブラウザ版と同じページなので、ブラウザ版を更新するとアプリも自動で新しくなります。</p>
+  </section>
+
+  <h2 class="section-title">アンインストール</h2>
+  <section class="card">
+    <p data-os="windows">Windows の「設定」→「アプリ」→「インストールされているアプリ」から「トイエバapp」を選んで、アンインストールしてください。設定や ToDo などのデータも消すか選べます。</p>
+    <p data-os="mac">設定の「起動時に開始」をオフにして、メニューバーのアイコンから終了したあと、「アプリケーション」の中のトイエバapp をゴミ箱に入れてください。</p>
+    <div data-os="linux"><p>入れたときと同じ方法で消せます。</p>
+      <pre class="cmd">sudo apt remove toieba-app
+sudo dnf remove toieba-app
+sh ~/.local/opt/toieba-app/install.sh --remove   # .tar.gz で入れたとき</pre></div>
+  </section>
+
+  <h2 class="section-title">ソースコード</h2>
+  <section class="card">
+    <p>トイエバapp のソースコードは GitHub で公開しています (MIT ライセンス)。</p>
+    <div class="dl">
+      <a class="chip" href="https://github.com/super-hiko14/toieba" target="_blank" rel="noopener">GitHub で見る ›</a>
+      <a class="chip" href="https://github.com/super-hiko14/toieba/releases" target="_blank" rel="noopener">Releases ›</a>
+    </div>
+  </section>
+
+  <h2 class="section-title">データについて</h2>
+  <section class="card">
+    <ul class="summary">
+      <li>アプリの中では <code>super-hiko14.com</code> のトイエバのページを表示しています。</li>
+      <li>画面の文字は Google Fonts から読み込んでいます。そのとき、IP アドレスなど通信に必要な情報が Google に送られます。入力した内容は送りません。</li>
+      <li>入力した内容・ToDo・ブックマークは、このパソコンの中だけに保存されます (ブラウザ版とは別)。設定の「データ」→「書き出す / 読み込む」で、ブラウザ版とのあいだで移せます。</li>
+      <li>新しいバージョンがあるかどうか、1 日に 1 回このページの情報を確認します (設定でオフにできます)。アプリ本体は GitHub からダウンロードします。</li>
+    </ul>
+    <p class="note">くわしくは <a href="/privacypolicy/">プライバシーポリシー</a>・<a href="/terms/">利用規約</a> をご覧ください。無料・無保証で配布しています。</p>
+  </section>
+
+  <h2 class="section-title">更新履歴</h2>
+  <section class="card">
+    <dl class="log">
+      <dt>v1.0.0 <small class="muted">2027-01-02</small></dt>
+      <dd>「トイエバ for Windows」から名前を変えて、Mac 版と Linux 版 (Beta) を作りました。設定画面も作り直しました。</dd>
+    </dl>
+  </section>
+</div>
+
+<footer class="foot">
+  <span>&copy; 2026 Super Hiko14</span>
+  <a href="/terms/">利用規約</a>
+  <a href="/privacypolicy/">プライバシーポリシー</a>
+</footer>
+
+<script>
+// いま見ているパソコンに合うものを最初に出す。#mac のように書いても選べる
+(() => {
+  const kinds = ['windows', 'mac', 'linux'], ua = navigator.userAgent, buttons = document.querySelectorAll('[data-pick]');
+  const show = kind => {
+    for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.pick === kind);
+    for (const el of document.querySelectorAll('[data-os]')) el.classList.toggle('on', el.dataset.os.split(' ').includes(kind));
+  };
+  for (const b of buttons) b.addEventListener('click', () => { show(b.dataset.pick); history.replaceState(null, '', '#' + b.dataset.pick); });
+  const asked = location.hash.slice(1);
+  show(kinds.includes(asked) ? asked : /Mac/.test(ua) && !/Mobile/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'windows');
+})();
+</script>
+</body>
+</html>
