@@ -52,7 +52,7 @@
           <ToggleButton Grid.Column="0" Grid.Row="2" Theme="{StaticResource Lamp}" IsChecked="{Binding Web}" AutomationProperties.Name="{Binding T.Web}"><StackPanel Spacing="4" VerticalAlignment="Center"><ui:Art NameOfArt="globe" Zoomed="1.5" Faded="{Binding !Web}" HorizontalAlignment="Center" /><TextBlock Text="{Binding T.Web}" HorizontalAlignment="Center" /></StackPanel></ToggleButton>
           <StackPanel Grid.Column="1" Grid.Row="2" Spacing="7" VerticalAlignment="Center">
             <TextBox Classes="cell" Text="{Binding Prefix, Mode=OneWay}" LostFocus="OnPrefixDone" KeyDown="OnPrefixKey" GotFocus="OnPrefixFocus" AutomationProperties.Name="{Binding T.Prefix}" />
-            <TextBlock Text="{Binding T.PrefixShort}" FontSize="13" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding T.PrefixShort}" FontSize="12" HorizontalAlignment="Center" />
           </StackPanel>
         </Grid>
 
