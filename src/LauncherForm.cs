@@ -36,7 +36,9 @@ sealed class LauncherForm : Form
     bool hotkeySuspended;               // 設定画面でキーを入力している間は外しておく
     public string? ActiveHotkey => activeHotkey;
     Action? balloonAction;              // 通知をクリックしたときにすること (なければ入力欄を出す)
-    SettingsForm? settingsForm;
+    Ui.SettingsWindow? settings;
+    public bool? PageDark { get; private set; }   // ページがまだ知らせてこないうちは null
+    public string PageAccent { get; private set; } = "#95af9d";
     Version? notifiedVersion;
     ToolStripMenuItem? openItem;
     bool exiting, pageOk, pageReady;
@@ -49,16 +51,14 @@ sealed class LauncherForm : Form
 
     string T(string japanese, string english) => ja ? japanese : english;
 
-    readonly bool headless;
     readonly Search search;
     // ページに渡した検索結果の番号 → 実体。ページには番号しか渡さないので、ページが勝手なものを開かせることはできない
     readonly Dictionary<string, Found> found = new();
     int foundSeq;
     CancellationTokenSource? searchCts;
 
-    public LauncherForm(AppSettings settings, bool headless = false)
+    public LauncherForm(AppSettings settings)
     {
-        this.headless = headless;
         fade = new Fade(this);
         cfg = settings;
         search = new Search(ja, cfg);
@@ -80,10 +80,9 @@ sealed class LauncherForm : Form
         tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left && Environment.TickCount64 - hiddenAtTick > 250) ShowLauncher(); };
         tray.BalloonTipClicked += (_, _) => { var a = balloonAction ?? ShowLauncher; balloonAction = null; a(); };
         tray.BalloonTipClosed += (_, _) => balloonAction = null;
-        tray.Visible = !headless;
+        tray.Visible = true;
 
         timerTick.Tick += (_, _) => CheckTimers();
-        if (headless) return;
         timerTick.Start();
         retryTick.Tick += (_, _) => { retryTick.Stop(); Navigate(); };
         // 読み込めたのにページから「準備できた」の連絡が来ない = キャッシュに残った古い版を開いている。
@@ -119,7 +118,7 @@ sealed class LauncherForm : Form
         base.OnHandleCreated(e);
         Native.RoundCorners(Handle);
         Native.SetFrame(Handle, Color.FromArgb(0x35, 0x33, 0x2E), true);
-        if (!headless) RegisterPreferred();
+        RegisterPreferred();
     }
 
     // ===================== 呼び出しキー =====================
@@ -153,6 +152,7 @@ sealed class LauncherForm : Form
     /// <summary>設定画面で検索の設定を変えたら、ページにも伝える。</summary>
     public void SearchSettingsChanged() { cfg.Save(); if (pageReady) PostHello(); }
 
+    public bool HasSearchUsage => search.HasUsage;
     public void ResetSearchUsage() => search.ResetUsage();
 
     /// <summary>Ctrl+Delete で「出さない」にした候補の数と、それを全部戻す (設定画面から)。</summary>
@@ -161,14 +161,14 @@ sealed class LauncherForm : Form
 
     public void SuspendHotkey()
     {
-        if (hotkeySuspended || headless) return;
+        if (hotkeySuspended) return;
         Native.UnregisterHotKey(Handle, HotkeyId);
         hotkeySuspended = true;
     }
 
     public void ResumeHotkey()
     {
-        if (!hotkeySuspended || headless) return;
+        if (!hotkeySuspended) return;
         hotkeySuspended = false;
         RegisterPreferred();
     }
@@ -328,6 +328,9 @@ sealed class LauncherForm : Form
                     dark = m.GetProperty("dark").GetBoolean();
                     pageMotion = !m.TryGetProperty("motion", out var mo) || mo.ValueKind != JsonValueKind.False;   // 古いページは送ってこない
                     Native.SetFrame(Handle, border, dark);
+                    PageDark = dark;
+                    if (m.TryGetProperty("accent", out var ac) && ac.GetString() is { Length: 7 } hex && hex[0] == '#') PageAccent = hex;
+                    settings?.ApplyLook();
                     break;
                 case "timers":
                     timers.Clear();
@@ -547,15 +550,26 @@ sealed class LauncherForm : Form
         return menu;
     }
 
-    public void OpenSettings()
+    public void OpenSettings() => OpenSettings(null);
+    void OpenSettings(Updater.Info? found)
     {
-        if (settingsForm is { IsDisposed: false }) { settingsForm.Activate(); return; }
-        settingsForm = new SettingsForm(this, cfg);
-        settingsForm.FormClosed += (_, _) => settingsForm = null;
-        settingsForm.Show();
-        Native.BringToFront(settingsForm.Handle);
-        settingsForm.Activate();
+        if (settings == null)
+        {
+            WinSettings.Start();
+            settings = new Ui.SettingsWindow(new WinSettings(this, cfg));
+            settings.Closed += (_, _) => settings = null;
+            settings.Opened += (s, _) =>
+            {
+                if ((s as Ui.SettingsWindow)?.TryGetPlatformHandle()?.Handle is { } h) Native.BringToFront(h);
+            };
+            settings.Show();
+        }
+        if (found != null) settings.SetFound(WinSettings.ToUi(found));
+        settings.Activate();
     }
+
+    /// <summary>入力欄を出して、ページの設定 (見た目・言語など) を開く。</summary>
+    public void ShowPageSettings() { ShowLauncher(); Post(new { type = "openSettings" }); }
 
     void Balloon(string text, ToolTipIcon icon, Action? onClick = null, int ms = 8000)
     {
@@ -571,7 +585,7 @@ sealed class LauncherForm : Form
         if (info == null || info.Version == notifiedVersion) return;
         notifiedVersion = info.Version;
         Balloon(T($"新しいバージョン v{info.Version.ToString(3)} があります。クリックで更新できます。", $"Version {info.Version.ToString(3)} is available. Click to update."),
-                ToolTipIcon.Info, () => { OpenSettings(); settingsForm?.SetFound(info); }, 12000);
+                ToolTipIcon.Info, () => OpenSettings(info), 12000);
     }
 
     public async void ExitApp()
@@ -595,16 +609,14 @@ sealed class LauncherForm : Form
         var env = web.CoreWebView2?.Environment;
         var exited = new TaskCompletionSource();
         if (env != null) env.BrowserProcessExited += (_, _) => exited.TrySetResult();
-        // 設定画面も同じ保存先 (同じブラウザのプロセス) を使うので、先に閉じる
-        var sf = settingsForm;
-        try { sf?.Close(); sf?.Dispose(); } catch (Exception) { }
+        try { settings?.Close(); } catch (Exception) { }
         try { web.Dispose(); } catch (Exception) { }
         if (env != null) await Task.WhenAny(exited.Task, Task.Delay(5000));
     }
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { settingsForm?.Dispose(); updateTick.Dispose(); tray.Dispose(); timerTick.Dispose(); retryTick.Dispose(); readyWatch.Dispose(); reloadTick.Dispose(); search.Dispose(); web.Dispose(); }
+        if (disposing) { updateTick.Dispose(); tray.Dispose(); timerTick.Dispose(); retryTick.Dispose(); readyWatch.Dispose(); reloadTick.Dispose(); search.Dispose(); web.Dispose(); }
         base.Dispose(disposing);
     }
 }

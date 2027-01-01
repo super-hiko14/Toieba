@@ -11,6 +11,8 @@ namespace Toieba;
 static class Installer
 {
     public const string MutexName = "Toieba.SingleInstance", ShowEventName = "Toieba.Show", QuitEventName = "Toieba.Quit";
+    /// <summary>画面に出すアプリの名前。</summary>
+    public static string AppName => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja" ? "トイエバapp" : "Toieba app";
     public const string Publisher = "Super Hiko14";
     public const string DownloadPage = "https://super-hiko14.com/monooki/toieba-windows/";
 

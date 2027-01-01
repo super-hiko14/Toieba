@@ -25,6 +25,8 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>none</DebugType>
     <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <!-- 部品に付いてくる調べもの用のファイル (.pdb) は入れない -->
+    <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
     <!-- WebView2 パッケージに同梱の WPF 用 DLL (未使用) が出す参照の警告 -->
     <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
   </PropertyGroup>
@@ -32,13 +34,23 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
     <PackageReference Include="System.Data.OleDb" Version="11.0.1" />
+    <!-- 設定画面 (3 つの OS で同じもの) -->
+    <ProjectReference Include="../ui/Toieba.Ui.csproj" />
+    <PackageReference Include="Avalonia.Win32" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.2.2" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 設定画面の見た目 (SettingsForm が読み込む) -->
-    <EmbeddedResource Include="settings.html" LogicalName="Toieba.settings.html" />
     <!-- 窓・トレイ・インストール画面のアイコン (大きさごとの絵を AppIcon が取り出す) -->
     <EmbeddedResource Include="toieba.ico" LogicalName="Toieba.toieba.ico" />
   </ItemGroup>
+
+  <!-- 設定画面は GPU を使わずに描くので、そのための部品 (5 MB) は入れない -->
+  <Target Name="NoAngle" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'av_libglesv2.dll' Or '%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
 
 </Project>

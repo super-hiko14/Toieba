@@ -411,6 +411,8 @@ sealed class Search : IDisposable
         try { File.WriteAllText(UsagePath, JsonSerializer.Serialize(usage)); } catch (Exception) { }
     }
 
+    public bool HasUsage => usage.Count > 0;
+
     /// <summary>「よく開くものを上に」の記録を消す (設定画面から)。</summary>
     public void ResetUsage()
     {
