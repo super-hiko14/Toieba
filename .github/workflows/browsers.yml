@@ -1,0 +1,25 @@
+# 公開前の確かめ用。ページを Firefox と Safari の中身で見くらべる
+name: Browsers
+on:
+  push:
+    branches: ['test-app']
+    paths: ['.web/**', '.github/workflows/browsers.yml']
+permissions:
+  contents: write
+jobs:
+  look:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, browser: firefox }
+          - { os: macos-15, browser: webkit }
+          - { os: macos-15, browser: firefox }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright && npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} ${{ matrix.browser }}
+      - run: node .web/run.mjs ${{ matrix.browser }}
+      - if: always()
+        run: bash .test/push.sh browsers

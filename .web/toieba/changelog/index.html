@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>トイエバの更新履歴</title>
+<meta name="description" content="トイエバのアプリ版とブラウザ版で、いつ何が変わったか。">
+<link rel="canonical" href="https://super-hiko14.com/toieba/changelog/">
+<meta name="theme-color" content="#F1EFEA">
+<link rel="icon" type="image/png" href="/monooki/toieba/icon-192.png">
+<link rel="apple-touch-icon" href="/monooki/toieba/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Super Hiko14">
+<meta property="og:title" content="トイエバの更新履歴">
+<meta property="og:description" content="アプリ版とブラウザ版で、いつ何が変わったか。">
+<meta property="og:url" content="https://super-hiko14.com/toieba/changelog/">
+<meta property="og:image" content="https://super-hiko14.com/monooki/toieba/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script>
+if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&family=Zen+Kaku+Gothic+Antique:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body class="log">
+
+<main>
+<a class="home" href="../"><img src="/monooki/toieba/icon-192.png" alt="" width="48" height="48"><span>トイエバ</span></a>
+<h1>更新履歴</h1>
+<div class="seg" role="group" aria-label="出すもの">
+  <button type="button" data-show="" aria-pressed="true">すべて</button><button type="button" data-show="app" aria-pressed="false">アプリ版</button><button type="button" data-show="web" aria-pressed="false">ブラウザ版</button>
+</div>
+<p class="note">ブラウザ版の変更は、アプリ版にもそのまま届きます。入れ直しはいりません。</p>
+
+<div class="list">
+<!-- 新しい版はここに入る -->
+<p class="was">v1.4.0 までは「トイエバ for Windows」という名前でした。</p>
+<article id="web-2027-01-01" data-kind="web">
+  <header><h2>ブラウザ版</h2><time>2027-01-01</time></header>
+  <div><p>大きな数や、言葉まじりの計算を読めるようになりました。</p><ul><li>「1億2千万」「三百」「10を3で割る」「ex1」のような書き方を、正しく読むようにした</li><li>京から無量大数までの単位と、<code>2の1024乗</code> のような大きな数に対応した</li><li>アプリやファイルの候補のカードを低くして、窓を小さくおさめた</li></ul></div>
+</article>
+<article id="v1.4.0" data-kind="app">
+  <header><h2>v1.4.0</h2><time>2027-01-01</time></header>
+  <div><p>場所を決めてファイルを探せるようになりました。アプリのアイコンも大きくなりました。</p><ul><li><code>path=C:\フォルダ 言葉</code> で、場所を決めて、その中 (下の階層も) のファイルとフォルダを探せるようにした<ul><li>空白や日本語の入った場所もそのまま打てる。<code>%APPDATA%</code> や <code>"…"</code> も使える。<code>*.pdf</code> のような書き方もできる</li><li>途中まで打つと続きの候補が出て、<code>→</code> でフォルダの中へ進む。言葉を書かないと、中身を新しい順に出す</li><li>大きいフォルダは見つかった分から出す。打ち直すか窓をしまうと、前の検索はすぐ止まる</li></ul></li><li>アプリのアイコンを大きく、くっきり出すようにした。32px の絵を引きのばしていたので、ぼやけていた</li><li>しまうとき、一瞬だけ中身が消えて枠線だけ残るちらつきを直した</li></ul></div>
+</article>
+<article id="web-2026-12-29" data-kind="web">
+  <header><h2>ブラウザ版</h2><time>2026-12-29</time></header>
+  <div><p>割引の計算のまちがいを直しました。</p><ul><li><code>3割引</code> や <code>15% off</code> のように率だけ打ったとき、何倍になるかを出すようにした。<code>-0% 増し</code> と出ていた</li><li><code>5000円3割引</code> のように続けて打つと、金額と率の数字がくっついて違う答えになっていたのを直した</li><li><code>0 × -5</code> などで <code>-0</code> と出ないようにした</li></ul></div>
+</article>
+<article id="web-2026-12-25" data-kind="web">
+  <header><h2>ブラウザ版</h2><time>2026-12-25</time></header>
+  <div><p>答えの左のドット絵が、テーマカラーに合わせて変わるようになりました。</p></div>
+</article>
+<article id="v1.3.1" data-kind="app">
+  <header><h2>v1.3.1</h2><time>2026-12-24</time></header>
+  <div><p>窓がふわっと出て、すっと消えるようになりました。</p><ul><li>呼び出すと窓がふわっと出て、しまうと薄くなって消えるようにした。出てくる途中でもすぐ打てて、しまうとフォーカスはすぐ元のアプリへ戻る</li><li>動きは、ページの設定「アニメーション」か Windows の「アニメーション効果」がオフのとき、リモートデスクトップのときは出さない</li></ul></div>
+</article>
+<article id="v1.3.0" data-kind="app">
+  <header><h2>v1.3.0</h2><time>2026-12-24</time></header>
+  <div><p>消したものを元に戻せるようになりました。検索に出てこなかったアプリも見つかります。</p><ul><li>アプリ検索で見つからなかったものを直した: タスク マネージャー、イベント ビューアー、サービス、Git Bash など。<code>vscode</code> や <code>vs code</code> のような略し方・空白の違いでも見つかる</li><li>ファイル検索で <code>100%</code> や <code>my_file</code> の記号を、そのままの文字として探すようにした</li><li>つながらないネットワークの場所 (<code>\\server\...</code>) を打つと、画面がしばらく固まることがあったのを直した</li><li>Windows Search に一度つながらないと、次に起動するまでファイルを探せなかったのを直した (10 分後にもう一度試す)</li><li>パスワードをコピーしたとき、クリップボードの履歴 (Win+V) とほかの PC への同期に残さないようにした</li><li>コピーできなかったときに、そう表示するようにした</li><li>設定画面: 低い画面では中をスクロールできる。いくつでも選べる項目をチェックボックスの形にした。薄かった文字を濃く、小さかった文字を大きくした</li><li>セットアップ画面: 入っている版に合わせて「更新する」「入れ直す」を出し分ける</li><li>更新の確認: ダウンロードしたファイルが本物か、照らし合わせてから開くようにした</li></ul></div>
+</article>
+<article id="web-2026-12-24" data-kind="web">
+  <header><h2>ブラウザ版</h2><time>2026-12-24</time></header>
+  <div><p>答えの左にドット絵が付いて、消したものを元に戻せるようになりました。</p><ul><li>答えの左に、種類を表すドット絵を付けた</li><li>ToDo・タイマー・ブックマークの一覧を作り直した。消したあと「元に戻す」が出る。「完了した n 件を消す」を追加</li><li>フォントと、ウェブ検索の行き先を選べるようにした</li><li>入力をまとめて消す × ボタンを付けた</li><li>結果の大きさが変わるとき、窓の高さがなめらかに伸び縮みするようにした。打つたびに答えがちらついていたのをやめた。設定に「アニメーション」を追加</li><li>Esc はどこにいても、引き出しを閉じる → 入力を消す → アプリを隠す、の順にひとつずつ戻る</li><li>薄くて読みにくかった文字を濃くし、いちばん小さい文字を大きくした。タッチの画面ではボタンを大きくした</li><li>大きな数の計算が最後の桁まで合うようにした (<code>1234567*1234567</code>)。電話番号を引き算しない</li><li><code>sin 30</code> は度とラジアンの両方を出す。0 で割るなど答えのない式は「答えがありません」と出す。<code>3980 +</code> のような途中の式でも、そこまでの答えを出す</li><li>時間の計算 (<code>1時間30分 × 3</code>, <code>9:30 - 1時間30分</code>)、時刻まで (<code>17:30</code>)、並べた数の合計と平均、<code>3割引 5000</code>、<code>税込 8% 1000</code> に対応</li><li><code>password manager</code> や <code>task manager</code> と打つと、パスワードや ToDo になっていたのを直した</li><li>「元に戻す」のお知らせが、狭い画面で 3 行に折れていたのを直した</li><li>ホーム画面に追加できるようにした。オフライン用の保存に、打った内容を残さない</li></ul></div>
+</article>
+<article id="v1.2.0" data-kind="app">
+  <header><h2>v1.2.0</h2><time>2026-12-21</time></header>
+  <div><p>アプリ名・Windows の設定・フォルダ・ファイルを打って開けるようになりました。設定画面とアイコンも新しくなりました。</p><ul><li>アプリ・ファイル検索を追加 (アプリ版だけ)<ul><li>アプリ名を打つと、スタートメニューのアプリ (ストアのアプリも) が出て、Enter で起動 (例: <code>メモ帳</code>, <code>calc</code>, <code>chrome</code>)</li><li>Windows の設定ページ (<code>wifi</code>, <code>bluetooth</code>, <code>ディスプレイ</code> など)、よく使うフォルダ (<code>ダウンロード</code>, <code>ごみ箱</code> など)、<code>ロック</code> も開ける</li><li>どれにも当てはまらない言葉では、ファイルも探す (Windows Search のインデックスを使用)。<code>f 請求書</code> のように頭に <code>f </code> を付けるとファイルだけを探す</li><li><code>C:\Users\</code> や <code>%APPDATA%</code> のようなパスはその場所を開く。途中まで打つと続きの候補が出る</li><li><code>example.com</code> はブラウザで開く。最後の候補は「ウェブで検索」</li><li>↑↓ で候補を選ぶ、Ctrl+Enter でファイルのある場所をエクスプローラーで表示</li><li>よく開くものほど上に出る</li></ul></li><li>設定画面に「検索の候補」を追加: アプリ / Windows の設定 / フォルダ / ファイル / ウェブで検索 をそれぞれオンオフできる。よく開くものの記録も消せる<ul><li>ファイルはふだん出さず、「f 」で始めたときだけ探す (設定でオンにすると打っている途中にも出る)</li><li>候補の数 (3 / 5 / 8)、何文字目から出すか (1〜3)、ファイルだけを探す合図 (はじめは <code>f</code>) も変えられる</li><li>候補の上で Ctrl+Delete を押すと、その候補を次から出さない。設定画面で戻せる</li></ul></li><li>終了や更新のすぐ前に変えた保存内容 (消したブックマークなど) が、次に開いたとき元に戻ることがあったのを直した。終了するときは保存を書き切るまで待つ</li><li>設定画面のデザインを新しくした: 明るい色で、呼び出しキーを大きなキーの絵で表示。キーの絵か「キーを変える」を押してから新しい組み合わせを押すと変わる</li><li>アイコンを新しくした (アプリ本体・タスクトレイ・インストール画面・スタートメニューなど)</li></ul></div>
+</article>
+<article id="web-2026-12-15" data-kind="web">
+  <header><h2>ブラウザ版</h2><time>2026-12-15</time></header>
+  <div><p>いちばん合う候補を、答えと同じ大きなカードで出すようになりました。</p><ul><li>アプリ・ファイルの候補の見せ方を変えた。いちばん合う候補を大きなカードで出し、ほかは下に小さなボタンで並べる (Tab で順に選ぶ)</li><li>アプリ・ファイルの候補が主役のときも、いつもの答え (文字数など) を候補のひとつとして並べる</li><li>別のタブで消したブックマークや ToDo が、もう一方のタブで保存したときに戻ってきてしまうのを直した</li><li>候補・答えのカード・引き出しが出てくるときに、控えめな動きをつけた</li><li>入力欄で文字を選んだときの色を、Windows の青からテーマカラーに合わせた</li><li>文字数カウントのとき Shift+Enter で改行できるようにした。Enter でコピーされるのは、書式や見えない文字を落としたプレーンテキスト</li><li><code>1,000,000</code> が色 (#010000) として出ていたのを直した。<code>255,128,0</code> を 2,551,280 と計算していたのを直した</li></ul></div>
+</article>
+<article id="web-2026-12-10" data-kind="web">
+  <header><h2>ブラウザ版</h2><time>2026-12-10</time></header>
+  <div><p>読み方が 2 つあるとき、両方の答えを並べて出すようになりました。</p><ul><li>解釈が分かれたとき (12/5 → 日付と割り算) は、結果を左右に分けて表示</li><li>アプリでブックマーク一覧を開けるようにした (入力欄右の栞ボタン / Ctrl+B)</li><li>文字の大きさ・角の形などの設定、データの書き出し / 読み込みを追加</li></ul></div>
+</article>
+<article id="v1.1.0" data-kind="app">
+  <header><h2>v1.1.0</h2><time>2026-11-19</time></header>
+  <div><p>公開しました。</p><ul><li>セットアップ画面・設定画面・更新の確認を追加</li></ul></div>
+</article>
+</div>
+</main>
+
+<footer>
+  <a href="/">Super Hiko14</a>
+  <a href="../">トイエバとは</a>
+  <a href="/monooki/toieba-app/">ダウンロード</a>
+  <a href="https://github.com/super-hiko14/toieba">GitHub</a>
+</footer>
+
+<script>
+// 「アプリ版」「ブラウザ版」だけを出す。#app や #web でも選べる
+(() => {
+  const list = document.querySelector('.list'), buttons = document.querySelectorAll('[data-show]');
+  const show = v => { list.dataset.only = v; for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.show === v); };
+  for (const b of buttons) b.onclick = () => { show(b.dataset.show); history.replaceState(null, '', b.dataset.show ? '#' + b.dataset.show : location.pathname); };
+  const asked = location.hash.slice(1);
+  if (asked === 'app' || asked === 'web') show(asked);
+})();
+</script>
+</body>
+</html>
