@@ -32,7 +32,7 @@
       <Button Theme="{StaticResource Link}" HorizontalAlignment="Left" Click="OnResetKey" IsVisible="{Binding CanResetKey}" Content="{Binding ResetKeyText}" />
     </StackPanel>
 
-    <ScrollViewer Background="{DynamicResource Card}"><StackPanel Margin="0,0,0,18">
+    <ScrollViewer Theme="{StaticResource Scroll}" Background="{DynamicResource Card}"><StackPanel Margin="0,0,0,18">
       <TextBlock Classes="head" Text="{Binding T.Search}" />
       <ToggleButton Theme="{StaticResource Switch}" IsChecked="{Binding Apps}" AutomationProperties.Name="{Binding T.Apps}"><StackPanel Classes="name"><ui:Art NameOfArt="app" VerticalAlignment="Center" /><TextBlock Text="{Binding T.Apps}" /></StackPanel></ToggleButton>
       <ToggleButton Theme="{StaticResource Switch}" IsChecked="{Binding Settings}" AutomationProperties.Name="{Binding T.SysSettings}"><StackPanel Classes="name"><ui:Art NameOfArt="gear" VerticalAlignment="Center" /><TextBlock Text="{Binding T.SysSettings}" /></StackPanel></ToggleButton>

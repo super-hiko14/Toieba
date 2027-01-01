@@ -50,6 +50,15 @@
       <ControlTheme x:Key="Link" TargetType="Button"><Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource Ink}" Margin="-3" /></FocusAdornerTemplate></Setter><Setter Property="Foreground" Value="{DynamicResource Ink}" /><Setter Property="FontSize" Value="12.5" /><Setter Property="Padding" Value="0,3" /><Setter Property="Cursor" Value="Hand" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Template"><ControlTemplate><Panel Background="Transparent"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" /><Border x:Name="Under" Height="2" VerticalAlignment="Bottom" /></Panel></ControlTemplate></Setter>
         <Style Selector="^:pointerover /template/ Border#Under"><Setter Property="Background" Value="{DynamicResource Ink}" /></Style><Style Selector="^:disabled"><Setter Property="Opacity" Value=".5" /></Style></ControlTheme>
       <ControlTheme x:Key="Bare" TargetType="Button"><Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource Ink}" Margin="-3" /></FocusAdornerTemplate></Setter><Setter Property="Background" Value="Transparent" /><Setter Property="Cursor" Value="Hand" /><Setter Property="Template"><ControlTemplate><Panel Background="Transparent"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" /></Panel></ControlTemplate></Setter></ControlTheme>
+      <!-- スクロールバーは中身の上に重ねる。出ても中身の幅が変わらない -->
+      <ControlTheme x:Key="Scroll" TargetType="ScrollViewer">
+        <Setter Property="Template"><ControlTemplate>
+          <Panel>
+            <ScrollContentPresenter x:Name="PART_ContentPresenter" Background="{TemplateBinding Background}" Content="{TemplateBinding Content}" ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}" />
+            <ScrollBar x:Name="PART_VerticalScrollBar" Orientation="Vertical" HorizontalAlignment="Right" />
+          </Panel>
+        </ControlTemplate></Setter>
+      </ControlTheme>
   </ResourceDictionary></Styles.Resources>
   <Style Selector="Grid.row"><Setter Property="Height" Value="40" /><Setter Property="Margin" Value="28,0" /></Style>
   <Style Selector="StackPanel.name"><Setter Property="Orientation" Value="Horizontal" /><Setter Property="Spacing" Value="14" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
