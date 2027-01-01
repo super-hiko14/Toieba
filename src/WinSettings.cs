@@ -33,6 +33,7 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
         // Alt+Space は、ふつう窓のメニューを出すキー。キーを聞いている間は、メニューを出さずに受け取る
         Win32Properties.AddWndProcHookCallback(w, (nint _, uint msg, nint wp, nint _, ref bool handled) =>
         {
+            if (msg is >= 0x100 and <= 0x109 or 0x112 or 7 or 8 or 6 or 0x1c or 0x211 or 0x212) File.AppendAllText(Path.Combine(Path.GetTempPath(), "trace.txt"), $"{Environment.TickCount64} {msg:x} {wp:x} cap={w.Capturing}\n"); //TRACE
             const uint SysKeyDown = 0x104, SysChar = 0x106, SysCommand = 0x112;
             if (msg == SysKeyDown && wp == (nint)Keys.Space && w.Capturing)
             {
