@@ -9,7 +9,7 @@
   </Window.Styles>
 
   <ScrollViewer x:Name="Body">
-    <StackPanel Margin="44,28,44,20">
+    <StackPanel Margin="44,20,44,14">
       <!-- 呼び出す -->
       <WrapPanel Classes="line">
         <TextBlock Text="{Binding T.S1a}" IsVisible="{Binding T.S1a, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -30,8 +30,8 @@
       <WrapPanel Classes="line">
         <TextBlock Text="{Binding T.S2a}" />
         <Border Classes="choice"><StackPanel Orientation="Horizontal">
-            <RadioButton GroupName="auto" Theme="{StaticResource Word}" Content="{Binding T.Start}" IsChecked="{Binding AutoStart}" AutomationProperties.HelpText="{Binding T.AutoStart}" />
-            <RadioButton GroupName="auto" Theme="{StaticResource Word}" Content="{Binding T.NoStart}" IsChecked="{Binding NoAutoStart}" AutomationProperties.HelpText="{Binding T.AutoStart}" />
+            <RadioButton GroupName="auto" Theme="{StaticResource Word}" Content="{Binding T.Start}" IsChecked="{Binding AutoStart}" AutomationProperties.Name="{Binding T.StartName}" />
+            <RadioButton GroupName="auto" Theme="{StaticResource Word}" Content="{Binding T.NoStart}" IsChecked="{Binding NoAutoStart}" AutomationProperties.Name="{Binding T.NoStartName}" />
           </StackPanel></Border>
         <TextBlock Classes="end" Text="{Binding T.End}" />
       </WrapPanel>
@@ -63,18 +63,18 @@
       <WrapPanel Classes="line">
         <TextBlock Text="{Binding T.S6a}" />
         <Border Classes="choice"><StackPanel Orientation="Horizontal">
-            <RadioButton GroupName="notify" Theme="{StaticResource Word}" Content="{Binding T.Tell}" IsChecked="{Binding CheckUpdates}" AutomationProperties.HelpText="{Binding T.Notify}" />
-            <RadioButton GroupName="notify" Theme="{StaticResource Word}" Content="{Binding T.NoTell}" IsChecked="{Binding NoCheckUpdates}" AutomationProperties.HelpText="{Binding T.Notify}" />
+            <RadioButton GroupName="notify" Theme="{StaticResource Word}" Content="{Binding T.Tell}" IsChecked="{Binding CheckUpdates}" AutomationProperties.Name="{Binding T.TellName}" />
+            <RadioButton GroupName="notify" Theme="{StaticResource Word}" Content="{Binding T.NoTell}" IsChecked="{Binding NoCheckUpdates}" AutomationProperties.Name="{Binding T.NoTellName}" />
           </StackPanel></Border>
         <TextBlock Classes="end" Text="{Binding T.End}" />
       </WrapPanel>
 
-      <Border Classes="thin" Margin="0,12,0,16" />
+      <Border Classes="thin" Margin="0,8,0,16" />
 
       <ItemsControl ItemsSource="{Binding MoreWays}" FontSize="13.5">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate><DataTemplate x:DataType="ui:Way">
-          <StackPanel Margin="0,0,16,14" Spacing="5">
+          <StackPanel Margin="0,0,16,11" Spacing="5">
             <Panel Height="26">
               <TextBlock Text="{Binding Typed}" VerticalAlignment="Center" FontWeight="Bold" />
               <ItemsControl ItemsSource="{Binding Keys}" HorizontalAlignment="Left">
@@ -96,12 +96,11 @@
         <Button Theme="{StaticResource Link}" Click="OnOpen" Tag="DownloadPage" Content="{Binding T.DownloadPage}" />
         <Button Theme="{StaticResource Link}" Click="OnOpen" Tag="WebVersion" Content="{Binding T.WebVersion}" />
         <Button Theme="{StaticResource Link}" Click="OnOpen" Tag="SettingsFile" Content="{Binding T.SettingsFile}" />
-      </WrapPanel>
-      <TextBlock Classes="news" Text="{Binding News}" IsVisible="{Binding HasUpdate}" />
-      <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,12,0,0">
         <TextBlock Foreground="{DynamicResource Sub}" FontSize="13" VerticalAlignment="Center" Text="{Binding VersionText}" AutomationProperties.LiveSetting="Polite" />
         <Button Theme="{StaticResource Link}" Click="OnUpdate" IsEnabled="{Binding !Busy}" Content="{Binding UpdateButton}" />
-      </StackPanel>
+      </WrapPanel>
+      <TextBlock Classes="news" Text="{Binding News}" IsVisible="{Binding HasUpdate}" />
+
     </StackPanel>
   </ScrollViewer>
 </ui:SettingsBase>

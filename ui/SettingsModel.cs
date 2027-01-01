@@ -49,6 +49,10 @@ public sealed class Words(ISettingsHost h)
     public string S6a => L("新しいバージョンが出たら", "When there is a new version,");
     public string Tell => L("知らせる", "tell me");
     public string NoTell => L("知らせない", "don’t tell me");
+    public string StartName => S2a + " " + Start;
+    public string NoStartName => S2a + " " + NoStart;
+    public string TellName => S6a + " " + Tell;
+    public string NoTellName => S6a + " " + NoTell;
     public string End => L("。", ".");
 
     // 小さなパソコンの設定で使う言葉

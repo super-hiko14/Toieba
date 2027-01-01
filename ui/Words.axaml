@@ -32,7 +32,7 @@
     </ResourceDictionary>
   </Styles.Resources>
 
-  <Style Selector="WrapPanel.line"><Setter Property="ItemSpacing" Value="9" /><Setter Property="LineSpacing" Value="10" /><Setter Property="Margin" Value="0,0,0,15" /></Style>
+  <Style Selector="WrapPanel.line"><Setter Property="ItemSpacing" Value="9" /><Setter Property="LineSpacing" Value="10" /><Setter Property="Margin" Value="0,0,0,12" /></Style>
   <Style Selector="WrapPanel.line > TextBlock"><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Margin" Value="0,5" /></Style>
   <Style Selector="WrapPanel.line > TextBlock.end"><Setter Property="Margin" Value="-7,0,0,0" /></Style>
   <Style Selector="WrapPanel.links"><Setter Property="ItemSpacing" Value="22" /><Setter Property="LineSpacing" Value="4" /></Style>
