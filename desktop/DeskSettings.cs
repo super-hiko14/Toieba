@@ -12,7 +12,7 @@ sealed class DeskSettings(Launcher launcher) : ISettingsHost
     public System3 System => Launcher.Kind;
     public bool Japanese => Product.Japanese;
     public string AppName => Product.Name;
-    public string Version => Product.VersionText;
+    public string Version => Product.VersionLabel;
     public bool? Dark => launcher.PageDark;
     public string Accent => launcher.PageAccent;
     public double Round => launcher.PageRound;

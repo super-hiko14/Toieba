@@ -17,7 +17,7 @@ static class Program
     static int Main(string[] args)
     {
         Args = args;
-        if (args.Contains("--version")) { Console.WriteLine(Product.VersionText); return 0; }
+        if (args.Contains("--version")) { Console.WriteLine(Product.VersionLabel); return 0; }
         // 二重起動したら、すでに動いているほうに頼んで終わる (--toggle は、パソコンの側でキーを割り当てるとき用)
         var ask = args.FirstOrDefault(a => a is "--quit" or "--toggle" or "--settings" or "--show" or "--background") ?? "--show";
         if (Single.Ask(ask)) return 0;
