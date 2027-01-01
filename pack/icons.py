@@ -10,7 +10,7 @@
     icon_mono.png   あれば Mac のメニューバーに使う 1 色の絵。なければ、絵の濃いところから作る
 """
 import argparse, io, math, pathlib, struct
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 
 root = pathlib.Path(__file__).resolve().parents[1]
 NEAR, SOFT = Image.Resampling.NEAREST, Image.Resampling.LANCZOS
@@ -88,7 +88,11 @@ def mac(art, back):
         im = art.at(art.dot.width * round(900 / art.dot.width) if art.dot else 860, own=False)
         layer = Image.new("RGBA", out.size); layer.alpha_composite(im, ((1024 - im.width) // 2,) * 2)
         out.paste(layer, (0, 0), ImageChops.multiply(mask, layer.getchannel("A"))); return out
-    out.paste(Image.new("RGBA", out.size, back), (0, 0), mask)
+    # 白い窓の上でも台の形がわかるように、Mac のほかのアイコンと同じうすい影と、ふちの線を付ける
+    shade = Image.new("L", out.size, 0); shade.paste(mask, (0, 12)); shade = shade.filter(ImageFilter.GaussianBlur(14)).point([v * 30 // 100 for v in range(256)])
+    out.putalpha(shade)
+    out.paste(Image.new("RGBA", out.size, tuple(v * 90 // 100 for v in ImageColor.getrgb(back)) + (255,)), (0, 0), mask)
+    inner = squircle(1024, 105); out.paste(Image.new("RGBA", out.size, back), (0, 0), inner)
     im = art.at(art.dot.width * max(1, int(672 / art.dot.width)) if art.dot else 620, own=False)
     box = im.getbbox(); im = im.crop(box)
     out.alpha_composite(im, ((1024 - im.width) // 2, (1024 - im.height) // 2)); return out
