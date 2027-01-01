@@ -52,7 +52,9 @@ sealed unsafe class GtkBox : IBox
         var data = Path.Combine(AppSettings.DataDir, "WebKit");
         view = NewView(content, data);
         webkit_settings_set_enable_developer_extras(webkit_web_view_get_settings(view), Program.Settings.DevTools);
-        SetBack("#21201D");
+        // ページが読み込まれて色を知らせてくるまで。デスクトップの明るさに合わせておく
+        bool dark = Avalonia.Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        SetLook(dark ? "#21201D" : "#FBFAF7", dark ? "#3A3832" : "#E4DED4", dark);
         g_signal_connect_data(view, "decide-policy", (nint)(delegate* unmanaged<nint, nint, int, nint, int>)&OnPolicy, 0, 0, 0);
         g_signal_connect_data(view, "load-changed", (nint)(delegate* unmanaged<nint, int, nint, void>)&OnLoad, 0, 0, 0);
         g_signal_connect_data(view, "load-failed", (nint)(delegate* unmanaged<nint, int, nint, nint, nint, int>)&OnFail, 0, 0, 0);
