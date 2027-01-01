@@ -1,5 +1,5 @@
 #!/bin/bash
-# Linux 版の配る形を作る: pack/linux.sh x64|arm64 出力先   (.NET 10 SDK と ImageMagick、dpkg-deb、rpmbuild を使う)
+# Linux 版の配る形を作る: pack/linux.sh x64|arm64 出力先   (.NET 10 SDK と dpkg-deb、rpmbuild を使う)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 kind=$1; out=$(realpath -m "$2")
@@ -8,8 +8,7 @@ work=$(mktemp -d); app=$work/toieba-app
 mkdir -p "$out"
 dotnet publish desktop -c Release -r "linux-$kind" -o "$app"
 chmod 755 "$app"/toieba-app; chmod 644 "$app"/*.so
-mkdir "$app/icons"
-for n in 48 64 128 256; do convert ui/Assets/icon.png -filter box -resize ${n}x$n -strip "$app/icons/$n.png"; done
+cp -R pack/linux/icons "$app/icons"   # pack/icons.py で作ったもの
 cp LICENSE "$app/LICENSE"; cp ui/Assets/OFL.txt "$app/OFL.txt"; cp pack/linux/toieba-app.desktop "$app/"
 
 # そのまま展開して使う形
