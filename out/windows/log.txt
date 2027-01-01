@@ -1,0 +1,41 @@
+old settings visible 13.37 s
+old settings visible 1.76 s
+old settings visible 0.9 s
+old mem with settings 20 MB app, 141 MB webview x7
+old mem without settings 20 MB app, 103 MB webview x6
+new settings visible 1.79 s
+new settings visible 1.34 s
+new settings visible 1.31 s
+new mem with settings 39 MB app, 104 MB webview x6
+new mem without settings 20 MB app, 105 MB webview x6
+size 3678947 26508354
+OK Ctrl+Shift+K に変わる
+OK Esc でやめても窓は残る
+NG Alt+Space も受け取れる
+OK アプリ off / ファイル on
+OK 候補の数 8 / 3文字目から
+NG 合図
+NG 更新を知らせない
+UIA
+ControlType.ListItem | 一般 | 
+ControlType.ListItem | 検索 | 
+ControlType.ListItem | 打ち方 | 
+ControlType.ListItem | このアプリ | 
+ControlType.Button | アプリ | Off
+ControlType.Button | Windows の設定 | On
+ControlType.Button | フォルダ | On
+ControlType.Button | ファイル | On
+ControlType.Button | ウェブで検索 | On
+ControlType.RadioButton | 3 | Off
+ControlType.RadioButton | 5 | Off
+ControlType.RadioButton | 8 | On
+ControlType.RadioButton | 1 | Off
+ControlType.RadioButton | 2 | Off
+ControlType.RadioButton | 3 | On
+ControlType.Edit | ファイルだけを探す合図 | 
+ControlType.Button | よく開くものの記録を消す | 
+ControlType.Button | 出さないようにした候補を戻す | 
+
+NG Esc で閉じる
+OK 閉じたあと Alt+Space で入力欄
+OK 終わる 0.6s
