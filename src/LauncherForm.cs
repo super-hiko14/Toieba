@@ -274,7 +274,7 @@ sealed class LauncherForm : Form
         {
             Caption = Product.Name,
             Heading = T("トイエバapp になりました", "Toieba is now Toieba app"),
-            Text = T($"名前とアイコンが変わりました。使い方は同じで、{key} で呼び出せます。\n設定・ToDo・ブックマークは、そのまま残っています。\n番号は 1.0.0 から数え直しました。",
+            Text = T($"名前とアイコンが変わりました。\n使い方は同じで、{key} で呼び出せます。\n設定・ToDo・ブックマークは、そのまま残っています。\n番号は 1.0.0 から数え直しました。",
                      $"It has a new name and a new icon. It works the same way: open it with {key}.\nYour settings, to-dos and bookmarks are all here.\nVersion numbers start again from 1.0.0."),
             Icon = icon,
             Buttons = { new TaskDialogButton(T("使ってみる", "Start")) },

@@ -125,7 +125,7 @@ static class Installer
             foreach (var other in OtherShortcuts) File.Delete(other);   // なければ何もしない
             SetAutoStart(autoStart, InstalledExe);
             WriteUninstallEntry();
-            SHChangeNotify(0x08000000, 0, 0, 0);   // 絵が変わったことを Windows に伝える (タスクバーなどに前のアイコンが残らないように)
+            RefreshPins();
 
             // 「このまま使う」で覚えていた場所は、もういらない
             var s = AppSettings.LoadFile();
@@ -135,7 +135,31 @@ static class Installer
         catch (Exception e) { return e.Message; }
     }
 
-    [System.Runtime.InteropServices.DllImport("shell32.dll")] static extern void SHChangeNotify(int what, uint flags, nint a, nint b);
+    [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern void SHChangeNotify(int what, uint flags, string? a, nint b);
+
+    /// <summary>
+    /// Windows は「exe の場所 + 何番目の絵か」でアイコンを覚えているので、同じ場所に新しい exe を置いても、前の絵が残る。
+    /// 番目ではなく絵の番号 (-32512 = exe のアイコン) で指すと、新しく読んでくれる。
+    /// </summary>
+    static string IconOf(string exe) => exe + ",-32512";
+
+    /// <summary>タスクバーにピン留めしてあるトイエバの絵を、新しくする。</summary>
+    static void RefreshPins()
+    {
+        const int UpdateItem = 0x2000, AssocChanged = 0x08000000; const uint PathW = 5;
+        try
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar");
+            foreach (var lnk in OtherShortcuts.Append(ShortcutPath).Select(p => Path.Combine(dir, Path.GetFileName(p))).Where(File.Exists))
+            {
+                EditShortcut(lnk, sc => sc.IconLocation = IconOf(InstalledExe));
+                SHChangeNotify(UpdateItem, PathW, lnk, 0);
+            }
+        }
+        catch (Exception) { }   // 絵が古いままでも、動きは変わらない
+        SHChangeNotify(AssocChanged, 0, null, 0);
+    }
 
     static void WriteUninstallEntry()
     {
@@ -154,7 +178,15 @@ static class Installer
         k.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
     }
 
-    static void CreateShortcut(string lnk, string target)
+    static void CreateShortcut(string lnk, string target) => EditShortcut(lnk, sc =>
+    {
+        sc.TargetPath = target;
+        sc.WorkingDirectory = Path.GetDirectoryName(target);
+        sc.IconLocation = IconOf(target);
+        try { sc.Description = Product.Japanese ? "打てば返る万能ボックス" : "Type it, get it"; } catch (Exception) { }
+    });
+
+    static void EditShortcut(string lnk, Action<dynamic> edit)
     {
         // WScript.Shell は Windows に最初から入っている COM。ショートカット作りに使う
         var type = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell");
@@ -163,11 +195,9 @@ static class Installer
         {
             // この仕組みは、Windows の文字の設定が日本語でないと、日本語の名前では保存できない。英字の名前で作ってから付けかえる
             var temp = Path.Combine(Path.GetDirectoryName(lnk)!, "toieba-" + Environment.ProcessId + ".lnk");
+            if (File.Exists(lnk)) File.Copy(lnk, temp, true);
             dynamic sc = shell.CreateShortcut(temp);
-            sc.TargetPath = target;
-            sc.WorkingDirectory = Path.GetDirectoryName(target);
-            sc.IconLocation = target + ",0";
-            try { sc.Description = Product.Japanese ? "打てば返る万能ボックス" : "Type it, get it"; } catch (Exception) { }
+            edit(sc);
             sc.Save();
             File.Move(temp, lnk, true);
         }
