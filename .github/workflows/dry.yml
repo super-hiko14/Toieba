@@ -13,12 +13,84 @@ permissions:
 env: { AVALONIA_TELEMETRY_OPTOUT: '1', DOTNET_CLI_TELEMETRY_OPTOUT: '1' }
 
 jobs:
-  site:
+  # 番号・更新履歴・説明の書き忘れは、作り始める前に止める
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pack/version.py v1.0.0
+
+  windows:
+    needs: check
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: dotnet publish src -c Release -o build
       - shell: bash
-        run: mkdir -p web; d=web/v1.0.0; mkdir $d; for f in windows.exe mac-arm64.zip mac-x64.zip linux-x64.tar.gz linux-arm64.tar.gz; do echo x > $d/toieba-app-$f; done; PYTHONUTF8=1 python pack/version.py v1.0.0 $d
+        run: mkdir dist && cp build/Toieba.exe dist/toieba-app-windows.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist }
+
+  mac:
+    needs: check
+    runs-on: macos-15
+    strategy: { matrix: { kind: [arm64, x64] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: pack/mac.sh ${{ matrix.kind }} dist
+      - uses: actions/upload-artifact@v4
+        with: { name: 'mac-${{ matrix.kind }}', path: dist }
+
+  linux:
+    needs: check
+    runs-on: ubuntu-24.04
+    strategy: { matrix: { kind: [arm64, x64] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq rpm
+      - run: pack/linux.sh ${{ matrix.kind }} dist
+      - uses: actions/upload-artifact@v4
+        with: { name: 'linux-${{ matrix.kind }}', path: dist }
+
+  release:
+    needs: [windows, mac, linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - run: python3 pack/version.py v1.0.0 dist && ls -l dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: トイエバapp v1.0.0
+          draft: true
+          tag_name: dry-run
+          files: dist/*
+          fail_on_unmatched_files: true
+          body_path: release.md
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '.[]|select(.draft and .tag_name=="dry-run")|.id')
+          for id in $ids; do
+            gh api repos/$GITHUB_REPOSITORY/releases/$id --jq '"title: "+.name, "draft: "+(.draft|tostring), (.assets[]|.name+"  "+(.size|tostring)), "----", .body'
+            gh api -X DELETE repos/$GITHUB_REPOSITORY/releases/$id && echo "removed the practice draft"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: versions, path: 'dist/homepage.zip' }
+  site:
+    needs: release
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: versions, path: web/v1.0.0 }
       - shell: powershell
         run: |
           powershell -ExecutionPolicy Bypass -File pack\site.ps1 -Site .test\site; "exit $LASTEXITCODE"
@@ -27,7 +99,8 @@ jobs:
           [IO.File]::WriteAllText("$PWD\pack\site.ps1", $t, (New-Object Text.UTF8Encoding $true))
           foreach ($p in '.test\site\monooki\toieba-app\index.html', '.test\site\toieba\index.html') { $f = "$PWD\$p"; [IO.File]::WriteAllText($f, [IO.File]::ReadAllText($f).Replace('v1.0.0', 'v0.9.9')) }
           git add -A .test/site
-          $s = Start-Process python -ArgumentList '-m http.server 8123 --bind 127.0.0.1 -d web' -PassThru; for ($i = 0; $i -lt 30; $i++) { try { Invoke-WebRequest http://127.0.0.1:8123/v1.0.0/version.json -UseBasicParsing | Out-Null; break } catch { Start-Sleep 1 } }
+          $s = Start-Process python -ArgumentList '-m http.server 8123 --bind 127.0.0.1 -d web' -PassThru; for ($i = 0; $i -lt 30; $i++) { try { Invoke-WebRequest http://127.0.0.1:8123/v1.0.0/homepage.zip -UseBasicParsing | Out-Null; break } catch { Start-Sleep 1 } }
           powershell -ExecutionPolicy Bypass -File pack\site.ps1 -Site .test\site; "exit $LASTEXITCODE"
+          powershell -ExecutionPolicy Bypass -File pack\site.ps1 -Site .test\site | Select-Object -First 3; "exit $LASTEXITCODE"
           Stop-Process $s
           git diff --stat; git status --short .test; git diff -U0 .test/site | Select-String '^[+-]'; exit 0

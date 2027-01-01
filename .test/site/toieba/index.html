@@ -22,7 +22,7 @@ if (!document.documentElement.dataset.theme) document.documentElement.dataset.th
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&family=Zen+Kaku+Gothic+Antique:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -31,7 +31,7 @@ if (!document.documentElement.dataset.theme) document.documentElement.dataset.th
   <a href="#features">できること</a>
   <a href="#app">アプリ版</a>
   <a href="#look">見た目</a>
-  <a href="#data">データ</a>
+  <a href="#data">料金とデータ</a>
 </nav>
 
 <!-- 最初の画面。机の上にトイエバと道具が置いてある -->
@@ -129,14 +129,15 @@ if (!document.documentElement.dataset.theme) document.documentElement.dataset.th
   <div class="pair flip">
     <div class="block color">
       <h3>色</h3>
+      <p>カラーコードを打つと、rgb と hsl も出ます。</p>
       <div class="paint" data-q="#5b8fd9"></div>
       <input class="hue" type="range" min="0" max="359" value="215" aria-label="色あい">
     </div>
     <div class="block pass">
       <h3>パスワード</h3>
+      <p>Windows のアプリ版では、コピーしても <kbd>Win</kbd> + <kbd>V</kbd> の履歴に残りません。</p>
       <div class="tool" data-q="pass 16"></div>
       <label class="len">長さ <input type="range" min="4" max="40" value="16"><output>16</output></label>
-      <p>Windows のアプリ版では、コピーしても <kbd>Win</kbd> + <kbd>V</kbd> の履歴に残りません。</p>
     </div>
   </div>
 
@@ -181,7 +182,10 @@ if (!document.documentElement.dataset.theme) document.documentElement.dataset.th
     <div><dt>呼び出しキー</dt><dd>Alt + Space (Mac は ⌥ + space) のほかにも変えられる</dd></div>
     <div><dt>対応</dt><dd>Windows 10 / 11、macOS 14 以降 (Beta)、Linux (Beta)</dd></div>
   </dl>
-  <a class="card go" href="/monooki/toieba-app/"><b>アプリ版をダウンロード</b><span class="ver">v1.0.0</span></a>
+  <div class="get">
+    <a class="card go" href="/monooki/toieba-app/"><b>アプリ版をダウンロード</b><span class="ver">v1.0.0</span></a>
+    <a class="more" href="changelog/">これまでに変わったこと</a>
+  </div>
 </section>
 
 <section id="look">
@@ -202,28 +206,28 @@ if (!document.documentElement.dataset.theme) document.documentElement.dataset.th
 </section>
 
 <section id="data">
-  <h2>データ</h2>
-  <dl class="card">
-    <div><dt>保存する場所</dt><dd>ToDo、ブックマーク、設定は、使っている端末の中だけ</dd></div>
-    <div><dt>ネットにつなぐとき</dt><dd>画面とフォントの読み込み、更新の確認、自分で開いたウェブ検索やリンク</dd></div>
-    <div><dt>オフライン</dt><dd>一度開けば、ネットがなくても使える</dd></div>
-    <div><dt>引っ越し</dt><dd>ブラウザ版とアプリ版のあいだで、書き出して読み込める</dd></div>
-    <div><dt>料金</dt><dd>無料。登録も広告もなし</dd></div>
-  </dl>
-</section>
-
-<section id="news">
-  <h2>更新履歴</h2>
-  <a class="card news" href="/monooki/toieba-app/">
-    <b class="ver">v1.0.0</b><time>2027-01-02</time>
-    <span class="notes">名前を「トイエバapp」に変えて、Mac 版と Linux 版 (Beta) を作りました。設定画面も新しくなりました。</span>
-  </a>
+  <h2>無料で、データは手元だけ</h2>
+  <div class="keep">
+    <div class="price">
+      <div data-art="coin"></div>
+      <p class="label">料金</p>
+      <p class="big">0円</p>
+      <div class="rows"><p><span>登録</span><b>いりません</b></p><p><span>広告</span><b>ありません</b></p></div>
+    </div>
+    <ul class="card facts">
+      <li data-art="books"><b>書いたものは、端末の中だけ</b><p>ToDo もブックマークも設定も、よそには保存しません。</p></li>
+      <li data-art="calc"><b>ネットがなくても使える</b><p>一度開けば、計算も変換もそのまま打てます。</p></li>
+      <li data-art="car"><b>パソコンを替えても続きから</b><p>書き出して読み込むだけ。ブラウザ版からアプリ版にも移せます。</p></li>
+      <li data-art="globe"><b>ネットにつなぐのは、これだけ</b><p>画面とフォントの読み込み、更新の確認、自分で開いた検索やリンク。</p></li>
+    </ul>
+  </div>
 </section>
 
 </main>
 
 <footer>
   <a href="/">Super Hiko14</a>
+  <a href="changelog/">更新履歴</a>
   <a href="https://github.com/super-hiko14/toieba">GitHub</a>
   <a href="/contact/">お問い合わせ</a>
   <a href="/terms/">利用規約</a>
@@ -233,6 +237,6 @@ if (!document.documentElement.dataset.theme) document.documentElement.dataset.th
 
 <script src="/monooki/toieba/engine.js"></script>
 <script src="/monooki/toieba/art.js"></script>
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>

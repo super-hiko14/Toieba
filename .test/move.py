@@ -59,6 +59,10 @@ ps('Stop-Process -Name explorer -Force'); time.sleep(12); tray=u.FindWindowW('Sh
 # --- ふだんどおり使っている 1.4.0: ブックマークを 1 つ付けて、設定を変えておく
 subprocess.Popen([exe]); time.sleep(9); key('alt','space'); time.sleep(2); burst('1280*1.1'); time.sleep(1.5); key('ctrl','s'); time.sleep(1); full('0before'); key('esc'); key('esc'); time.sleep(1); u.keybd_event(0x5B,0,0,0); u.keybd_event(0x5B,0,2,0); time.sleep(3); full('0start'); key('esc'); time.sleep(1)
 c=cfg(); c['searchCount']=8; kill(); json.dump(c,open(cfgp,'w',encoding='utf8')); state('before'); before=cfg()
+# 「おやすみモード」を切る (試験用の Windows は、はじめから入っている)
+u.keybd_event(0x5B,0,0,0); key('n'); u.keybd_event(0x5B,0,2,0); time.sleep(3); full('0nc')
+P('dnd',ps("Add-Type -A UIAutomationClient,UIAutomationTypes; $r=[Windows.Automation.AutomationElement]::RootElement; $all=$r.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition); foreach($e in $all){ $n=$e.Current.Name; if($n -match 'disturb|Notification'){ $n+' | '+$e.Current.ControlType.ProgrammaticName; $p=$null; if($n -match 'disturb' -and $e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$p)){ 'was '+$p.Current.ToggleState; $p.Toggle(); 'now '+$p.Current.ToggleState } elseif($n -match 'disturb' -and $e.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$p)){ $p.Invoke(); 'invoked' } } }"))
+time.sleep(1); full('0nc2'); key('esc'); time.sleep(1)
 # --- お知らせ
 subprocess.Popen([exe]); got=False
 for i in range(14): time.sleep(2); full('1notice-%02d'%i)
@@ -80,7 +84,7 @@ if not s: start(new); s=until(lambda:find('トイエバapp セットアップ'),
 time.sleep(1.5); front(s); shot(s,'5setup'); full('5setup-full'); key('enter'); time.sleep(4); full('6a'); time.sleep(5); full('6moved')
 fg=u.GetForegroundWindow(); P('front window',title(fg)); shot(fg,'6moved-only'); full('6bar'); key('enter'); time.sleep(2); full('7box'); state('after')
 c=cfg(); P('cfg same',{k:(before.get(k),c.get(k)) for k in set(before)|set(c) if before.get(k)!=c.get(k)})
-key('esc'); time.sleep(1); key('alt','space'); time.sleep(1.5); key('ctrl','b'); time.sleep(1.5); full('8bookmarks'); key('esc'); key('esc'); time.sleep(1)
+key('esc'); time.sleep(1); key('alt','space'); time.sleep(1.5); key('ctrl','b'); time.sleep(1.5); full('8bookmarks'); key('esc'); key('ctrl','a'); burst('3割引 5000'); time.sleep(2); full('r1'); key('ctrl','a'); burst('notepad'); time.sleep(3); full('r2'); key('ctrl','a'); key('esc'); key('esc'); time.sleep(1)
 u.keybd_event(0x5B,0,0,0); u.keybd_event(0x5B,0,2,0); time.sleep(3); full('9start'); key('esc'); time.sleep(1)
 for f in os.listdir(pins) if os.path.isdir(pins) else []: P(f,ps("(New-Object -ComObject Shell.Application).NameSpace('%s').ParseName('%s').GetLink.Path"%(pins,f)))
 # もう一度起動しても、お知らせは出ない
