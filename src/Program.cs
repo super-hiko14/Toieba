@@ -16,9 +16,10 @@ static class Program
         // 画面を出さずにインストール (スクリプト用): Toieba.exe --install [--autostart] [--launch]
         if (args.Contains("--install"))
         {
+            bool moving = Installer.IsOldProduct();
             var error = Installer.Install(args.Contains("--autostart"), true, force: false);
             if (error != null) { Console.Error.WriteLine(error); Environment.ExitCode = 1; return; }
-            if (args.Contains("--launch")) Installer.Launch(Installer.InstalledExe, "--welcome");
+            if (args.Contains("--launch")) Installer.Launch(Installer.InstalledExe, moving ? "--moved" : "--welcome");
             return;
         }
 

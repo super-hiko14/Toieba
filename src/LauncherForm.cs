@@ -261,7 +261,26 @@ sealed class LauncherForm : Form
                 ToolTipIcon.Info);
 
         Navigate();
+        if (cfg.Moved) ShowMoved();
         if (cfg.ShowOnStart) ShowLauncher();
+    }
+
+    /// <summary>「トイエバ for Windows」から入れ替わったときに 1 回だけ出す、名前が変わったお知らせ。</summary>
+    void ShowMoved()
+    {
+        var key = activeHotkey ?? T("トレイのアイコン", "the tray icon");
+        using var icon = new TaskDialogIcon(AppIcon.Sized(SystemInformation.IconSize));
+        var page = new TaskDialogPage
+        {
+            Caption = Product.Name,
+            Heading = T("トイエバapp になりました", "Toieba is now Toieba app"),
+            Text = T($"名前とアイコンが変わりました。使い方は同じで、{key} で呼び出せます。\n設定・ToDo・ブックマークは、そのまま残っています。\n番号は 1.0.0 から数え直しました。",
+                     $"It has a new name and a new icon. It works the same way: open it with {key}.\nYour settings, to-dos and bookmarks are all here.\nVersion numbers start again from 1.0.0."),
+            Icon = icon,
+            Buttons = { new TaskDialogButton(T("使ってみる", "Start")) },
+            AllowCancel = true,
+        };
+        TaskDialog.ShowDialog(page, TaskDialogStartupLocation.CenterScreen);
     }
 
     // ページに「アプリの中だよ」と伝える印をつける

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 kind=$1; mkdir -p "$2"; out=$(cd "$2" && pwd)
-version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' desktop/Toieba.Desktop.csproj)
+version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
 work=$(mktemp -d); app="$work/disk/Toieba app.app"
 mkdir -p "$app/Contents/Resources"
 dotnet publish desktop -c Release -r "osx-$kind" -o "$app/Contents/MacOS"
