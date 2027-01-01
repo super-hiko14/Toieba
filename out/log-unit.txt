@@ -1,0 +1,10 @@
+MSBuild server unavailable: could not connect to the server within the timeout window; the server may have failed to start. Falling back to an in-process build.
+D:\a\Toieba\Toieba\.test\unit\gen.cs(28,83): warning CS0649: Field 'FileSearch.Fake' is never assigned to, and will always have its default value null [D:\a\Toieba\Toieba\.test\unit\unit.csproj]
+30200 個 39ms 11 件
+home: ダウンロード=C:\Users\runneradmin\Downloads\ ; デスクトップ=C:\Users\runneradmin\Desktop\ ; ドキュメント=C:\Users\runneradmin\Documents\ ; ピクチャ=C:\Users\runneradmin\Pictures\ ; ビデオ=C:\Users\runneradmin\Videos\ ; ミュージック=C:\Users\runneradmin\Music\ ; ホーム=C:\Users\runneradmin\ ; C:\=C:\ ; D:\=D:\
+offline offline| 4024ms
+cancel worst 19ms threads 13->14
+C:\ 全体: 3 回, 最初 busy, 最後 more, 8138ms
+C:\ notepad.exe: 162655 個 40509ms 途中=True 
+C:\Users *.md: 1929 個 3025ms 途中=False C:\Users\runneradmin\.nuget\packages\microsoft.netcore.app.runtime.win-x64\10.0.16\PACKAGE.md ; C:\Users\runneradmin\.nuget\packages\system.security.cryptography.protecteddata\11.0.1\PACKAGE.md ; C:\Users\runneradmin\.nuget\packages\system.diagnostics.eventlog\11.0.1\PACKAGE.md ; C:\Users\runneradmin\.nuget\packages\system.diagnostics.performancecounter\11.0.1\PACKAGE.md ; C:\Users\runneradmin\.nuget\packages\system.data.oledb\11.0.1\PACKAGE.md
+ok 81 NG 0
