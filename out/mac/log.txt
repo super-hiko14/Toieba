@@ -1,7 +1,7 @@
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
-  1104 /usr/bin/time -l /Users/runner/work/Toieba/Toieba/out/mac/../../macpub/Preview light
-158224 /Users/runner/work/Toieba/Toieba/out/mac/../../macpub/Preview light
-AXGroup, AXGroup, AXButton, AXButton, AXButton, AXStaticText, group, group, close button, zoom button, minimize button, text, WindowChrome, missing value, missing value, missing value, missing value, トイエバappの設定
+  1120 /usr/bin/time -l /Users/runner/work/Toieba/Toieba/out/mac/../../macpub/Preview light
+159264 /Users/runner/work/Toieba/Toieba/out/mac/../../macpub/Preview light
+88:107: execution error: System Events got an error: Can’t make role of entire contents of window 1 of process 1 whose name = "Preview" into type specifier. (-1700)
 113M	../../macpub
