@@ -63,7 +63,18 @@ sealed unsafe class GtkBox : IBox
         gtk_container_add(win, view);
         gtk_widget_set_size_request(view, 1, 1);   // ページの大きさに窓が引っぱられないように
         gtk_widget_realize(win);
+
+        // ページの「自動」が、デスクトップの明るさに合うように (GNOME などの暗い設定は、GTK 3 にはそのままでは届かない)
+        if (Avalonia.Application.Current?.PlatformSettings is { } desktop)
+        {
+            void Follow(Avalonia.Platform.PlatformThemeVariant v) => g_object_set(gtk_settings_get_default(), "gtk-application-prefer-dark-theme", v == Avalonia.Platform.PlatformThemeVariant.Dark ? 1 : 0, 0);
+            if (desktop.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark) Follow(Avalonia.Platform.PlatformThemeVariant.Dark);
+            desktop.ColorValuesChanged += (_, c) => Follow(c.ThemeVariant);
+        }
     }
+
+    [DllImport("libgtk-3.so.0")] static extern nint gtk_settings_get_default();
+    [DllImport("libgobject-2.0.so.0")] static extern void g_object_set(nint o, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, int value, nint end);
 
     [DllImport("libgobject-2.0.so.0")] static extern nint g_object_new(nuint type, [MarshalAs(UnmanagedType.LPUTF8Str)] string p1, nint v1, [MarshalAs(UnmanagedType.LPUTF8Str)] string p2, nint v2, nint end);
     [DllImport("libwebkit2gtk-4.1.so.0")] static extern nuint webkit_web_view_get_type();

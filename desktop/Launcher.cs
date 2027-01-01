@@ -244,7 +244,10 @@ sealed class Launcher
             openItem, Item(T("設定…", "Settings…"), OpenSettings), Item(T("再読み込み (最新版を取り直す)", "Reload (fetch the latest)"), async () => { staleRetries = 0; await FreshAsync(); }),
             Item(T("ブラウザ版を開く", "Open the web version"), () => desk.Open(page.ToString())), new NativeMenuItemSeparator(), Item(T("終了", "Quit"), Exit),
         };
-        tray = new TrayIcon { Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Toieba.Ui/Assets/icon.png"))), Menu = menu, ToolTipText = Product.Name, IsVisible = true };
+        // Mac のメニューバーは、明るさに合わせて色が変わる 1 色の絵にするきまり
+        bool mac = OperatingSystem.IsMacOS();
+        tray = new TrayIcon { Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Toieba.Ui/Assets/" + (mac ? "menubar.png" : "icon.png")))), Menu = menu, ToolTipText = Product.Name, IsVisible = true };
+        if (mac) MacOSProperties.SetIsTemplateIcon(tray, true);
         tray.Clicked += (_, _) => Toggle();
         TrayIcon.SetIcons(Avalonia.Application.Current!, [tray]);
     }
