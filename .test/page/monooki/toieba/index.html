@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>トイエバ — 打てば返る万能ボックス</title>
+<meta name="description" content="計算・単位変換・日付・色・パスワード生成・ToDo・タイマーを、ひとつの入力欄で。打てば返る万能ボックス。">
+<link rel="canonical" href="https://super-hiko14.com/monooki/toieba/">
+<meta name="theme-color" content="#F1EFEA">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Super Hiko14">
+<meta property="og:title" content="トイエバ — 打てば返る万能ボックス">
+<meta property="og:description" content="計算・単位変換・日付・色・パスワード生成・ToDo・タイマーを、ひとつの入力欄で。">
+<meta property="og:url" content="https://super-hiko14.com/monooki/toieba/">
+<meta property="og:image" content="https://super-hiko14.com/monooki/toieba/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script>
+// 描画前にテーマを決める (白い画面が一瞬出るのを防ぐ)。詳しい適用は app.js
+(function () {
+  var r = document.documentElement, s = {};
+  try { s = JSON.parse(localStorage.getItem('toieba:settings')) || {}; } catch (e) {}
+  var dark = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  r.dataset.theme = dark ? 'dark' : 'light';
+  if (/^#[0-9a-f]{6}$/i.test(s.accent || '')) r.style.setProperty('--accent', s.accent);
+  if (/^[sl]$/.test(s.size || '')) r.dataset.size = s.size;
+  if (/^(soft|square)$/.test(s.round || '')) r.dataset.round = s.round;
+  if (s.font === 'sans') r.dataset.font = 'sans';
+  // アニメーション。設定で選んでいなければ、端末の「視差効果を減らす」に合わせる。boot は開いたときの1回だけの動き
+  if (s.motion === 'on' || (s.motion !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches)) r.classList.add('motion', 'boot');
+  // フォント。選ばれたものだけを読み込む (設定を開いたときは、見本のために app.js がほかも読む)
+  var css = { round: 'Zen+Maru+Gothic:wght@400;500;700', serif: 'Shippori+Mincho:wght@400;500;600;700', dot: 'DotGothic16' };
+  window.loadFace = function (k) {
+    if (!css.hasOwnProperty(k)) return;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + css[k] + '&display=swap';
+    delete css[k];
+    document.head.appendChild(l);
+  };
+  if (/^(round|serif|dot|sys)$/.test(s.face || '')) { r.dataset.face = s.face; window.loadFace(s.face); }
+  // Windows 版 (WebView2) か、確認用の ?app
+  if ((window.chrome && window.chrome.webview) || /[?&]app\b/.test(location.search)) r.classList.add('app');
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&family=Zen+Kaku+Gothic+Antique:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header>
+    <div class="mark" data-i18n="mark">トイエバ</div>
+    <div class="hdr-btns" id="tools">
+      <button id="bmOpen" class="icon-btn" type="button" data-i18n-title="tShowBookmarks">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M10 2.5v7l2.5-2 2.5 2v-7"/></svg>
+        <span class="badge" id="bmCount" hidden></span>
+      </button>
+      <button id="info" class="icon-btn" type="button" data-i18n-title="tHelp">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5"/><path d="M12 18h.01"/></svg>
+      </button>
+      <button id="gear" class="icon-btn" type="button" data-i18n-title="tSettings">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="box inputbox" id="inputbox">
+    <!-- ふだんは 1 行。文章を数えるときは Shift+Enter で改行できる (高さは中身に合わせて伸びる) -->
+    <textarea id="q" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus
+      data-i18n-ph="placeholder" data-i18n-label="qLabel" enterkeyhint="done" placeholder="例: 3980 + 10%"></textarea>
+    <button id="qClear" class="act-btn" type="button" data-i18n-title="tClear" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <!-- 入力欄が空のときに出す「試してみる」 -->
+  <div id="quick" hidden></div>
+
+  <div id="result" class="box" hidden>
+    <div class="res-inner">
+      <!-- 答えの左に、種類を表すドット絵 (art.js) -->
+      <div class="res-top" id="rtop">
+        <div class="art" id="rart" aria-hidden="true"></div>
+        <div class="res-main">
+          <div class="res-label" id="rlabel"></div>
+          <div class="res-big" id="rbig" tabindex="0" role="button" data-i18n-title="tCopy"></div>
+        </div>
+      </div>
+      <div class="res-acts">
+        <button id="regen" class="act-btn" type="button" data-i18n-title="tRegen" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
+        <button id="bookmark" class="act-btn" type="button" data-i18n-title="tBookmark" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+      </div>
+      <!-- 解釈が割れたときは、ここにすべての答えを同じ大きさで並べる -->
+      <div class="res-cols" id="rcols" hidden></div>
+      <div class="res-sub" id="rsub">
+      <div class="res-rows" id="rrows"></div>
+
+      <div class="panel" id="cpanel" hidden>
+        <div class="cp-square" id="cpSquare" tabindex="0" role="slider" data-i18n-label="tTone">
+          <div class="cp-cursor" id="cpCursor"></div>
+        </div>
+        <div class="cp-controls">
+          <div class="cp-sliders">
+            <input type="range" id="cpHue" min="0" max="360" value="150" class="cp-slider cp-hue" data-i18n-title="tHue">
+            <input type="range" id="cpAlpha" min="0" max="100" value="100" class="cp-slider cp-alpha" data-i18n-title="tAlpha">
+          </div>
+          <button type="button" id="cpDrop" class="icon-btn cp-drop" data-i18n-title="tDrop" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8l-9 9v3h3l9-9"/><path d="M10.5 5.5l8 8"/><path d="M13.5 8.5l3.2-4.2a2.2 2.2 0 0 1 3.1 3.1l-4.3 3.2"/></svg></button>
+        </div>
+        <div class="cp-code">
+          <button type="button" id="cpFmt" class="cp-fmt" data-i18n-title="tFmt"><span id="cpFmtName">HEX</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg></button>
+          <input type="text" id="cpHex" class="cp-hex" spellcheck="false" autocomplete="off" autocapitalize="off" data-i18n-label="tCode">
+          <span class="cp-alpha-val" id="cpAlphaVal"></span>
+          <button type="button" id="cpCopy" class="act-btn cp-copy" data-i18n-title="tCopyCode"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="c1" d="M9 9h11v11H9zM5 15H4V4h11v1"/><path class="c2" d="M5 12.5l5 5L19 7.5"/></svg></button>
+        </div>
+        <div class="cp-shades" id="cpShades" role="group" data-i18n-label="tShades"></div>
+        <div class="cp-presets" id="cpPresets"></div>
+      </div>
+
+      <div class="panel" id="ppanel" hidden>
+        <div class="pp-len">
+          <span data-i18n="passLen">長さ</span>
+          <input type="range" id="ppLen" class="pp-range" min="4" max="64" value="16" data-i18n-title="passLen">
+          <output id="ppLenVal">16</output>
+        </div>
+        <div class="toggles" id="ppToggles">
+          <button type="button" class="tgl" data-k="upper"><span>A-Z</span></button>
+          <button type="button" class="tgl" data-k="lower"><span>a-z</span></button>
+          <button type="button" class="tgl" data-k="digit"><span>0-9</span></button>
+          <button type="button" class="tgl" data-k="sym"><span>!#$</span></button>
+          <button type="button" class="tgl" data-k="ambig" data-i18n="passAmbig">紛らわしい文字も使う</button>
+        </div>
+      </div>
+
+      <!-- ToDo とタイマーの一覧。見出し・追加の行・1件ずつの行は、下のブックマークと同じ部品。
+           文字を打つのはいつもの入力欄だけで、追加の行は「いま何が足されるか」を見せる -->
+      <div class="panel" id="tpanel" hidden>
+        <div class="dr-head ls-head">
+          <span class="art s" id="tpArt" aria-hidden="true"></span>
+          <div class="ls-ttl"><b>ToDo</b><span class="ls-sum" id="tpSum"></span></div>
+          <button type="button" class="ls-act" id="tpClear" hidden></button>
+        </div>
+        <button type="button" class="it it-add" id="tpAdd"></button>
+        <ul class="ls-list" id="tpList"></ul>
+      </div>
+
+      <div class="panel" id="tmpanel" hidden>
+        <div class="dr-head ls-head">
+          <span class="art s" id="tmArt" aria-hidden="true"></span>
+          <div class="ls-ttl"><b data-i18n="timers">タイマー</b><span class="ls-sum" id="tmSum"></span></div>
+        </div>
+        <button type="button" class="it it-add" id="tmAdd"></button>
+        <ul class="ls-list" id="tmList"></ul>
+      </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Windows 版だけ: 見つかったアプリ・設定・フォルダ・ファイル (探すのは本体、ここは表示だけ) -->
+  <div id="launch" class="box" hidden>
+    <div class="ln-head" id="lnHead"></div>
+    <ul id="lnList" role="listbox"></ul>
+    <div class="res-foot" id="lnFoot"></div>
+  </div>
+
+  <div id="settings" class="box drawer" hidden>
+    <div class="dr-head"><span class="art s" data-art="gear" aria-hidden="true"></span><b data-i18n="secSettings">設定</b></div>
+    <div class="set-sec" data-i18n="secLook">見た目</div>
+    <div class="set-row">
+      <span class="set-k" data-i18n="setTheme">テーマ</span>
+      <div class="seg" data-set="theme">
+        <button type="button" data-v="auto" data-i18n="auto">自動</button>
+        <button type="button" data-v="light" data-i18n="light">ライト</button>
+        <button type="button" data-v="dark" data-i18n="dark">ダーク</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <span class="set-k" data-i18n="setAccent">テーマカラー</span>
+      <div class="acc-list" id="accList"></div>
+    </div>
+    <div class="set-row">
+      <span class="set-k" data-i18n="setSize">文字の大きさ</span>
+      <div class="seg" data-set="size">
+        <button type="button" data-v="s" data-i18n="sizeS">小</button>
+        <button type="button" data-v="m" data-i18n="sizeM">中</button>
+        <button type="button" data-v="l" data-i18n="sizeL">大</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <span class="set-k" data-i18n="setRound">角の形</span>
+      <div class="seg" data-set="round">
+        <button type="button" data-v="round" data-i18n="roundR">まるい</button>
+        <button type="button" data-v="soft" data-i18n="roundS">ひかえめ</button>
+        <button type="button" data-v="square" data-i18n="roundQ">四角</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <span class="set-k" data-i18n="setFace">フォント</span>
+      <div class="seg" data-set="face">
+        <button type="button" data-v="std" data-i18n="faceStd">いつもの</button>
+        <button type="button" data-v="round" data-i18n="faceRound">丸ゴシック</button>
+        <button type="button" data-v="serif" data-i18n="faceSerif">明朝</button>
+        <button type="button" data-v="dot" data-i18n="faceDot">ドット</button>
+        <button type="button" data-v="sys" data-i18n="faceSys">システム</button>
+      </div>
+    </div>
+    <!-- 数字だけの書体は「いつもの」のときだけ。ほかのフォントは数字もそのフォントで出す -->
+    <div class="set-row num-row">
+      <span class="set-k" data-i18n="setFont">数字の書体</span>
+      <div class="seg" data-set="font">
+        <button type="button" data-v="mono" data-i18n="fontMono">等幅</button>
+        <button type="button" data-v="sans" data-i18n="fontSans">ふつう</button>
+      </div>
+    </div>
+    <div class="set-row"><span class="set-k" data-i18n="setMotion">アニメーション</span><button type="button" class="sw" role="switch" data-set="motion"></button></div>
+
+    <div class="set-sec" data-i18n="secBehavior">動作</div>
+    <div class="set-row">
+      <span class="set-k" data-i18n="setLang">言語</span>
+      <div class="seg" data-set="lang">
+        <button type="button" data-v="auto" data-i18n="auto">自動</button>
+        <button type="button" data-v="ja">日本語</button>
+        <button type="button" data-v="en">English</button>
+      </div>
+    </div>
+    <div class="set-row web-row">
+      <span class="set-k" data-i18n="setWeb">ウェブ検索</span>
+      <div class="seg" data-set="web" id="webSeg"></div>
+    </div>
+    <div class="set-row"><span class="set-k" data-i18n="setQuick">空欄のとき入力例を出す</span><button type="button" class="sw" role="switch" data-set="quick"></button></div>
+    <div class="set-row"><span class="set-k" data-i18n="setRows">くわしい内訳を出す</span><button type="button" class="sw" role="switch" data-set="rows"></button></div>
+    <div class="set-row"><span class="set-k" data-i18n="setAlts">別の解釈を並べて出す</span><button type="button" class="sw" role="switch" data-set="alts"></button></div>
+    <div class="set-row web-only"><span class="set-k" data-i18n="setSound">タイマー終了の音</span><button type="button" class="sw" role="switch" data-set="sound"></button></div>
+    <div class="set-row app-only"><span class="set-k" data-i18n="setClose">Enter でコピーしたら閉じる</span><button type="button" class="sw" role="switch" data-set="closeOnCopy"></button></div>
+    <div class="set-row"><span class="set-k" data-i18n="setHistory">入力履歴を残す (↑↓ で呼び出し)</span><button type="button" class="sw" role="switch" data-set="history"></button></div>
+
+    <div class="set-sec" data-i18n="secData">データ</div>
+    <div class="set-row">
+      <span class="set-k" data-i18n="setBackup">ブックマーク・ToDo・設定</span>
+      <div class="set-btns">
+        <button type="button" class="ghost-btn" id="exportBtn" data-i18n="exportBtn">書き出す</button>
+        <button type="button" class="ghost-btn" id="importBtn" data-i18n="importBtn">読み込む</button>
+      </div>
+    </div>
+    <div class="import-box" id="importBox" hidden>
+      <textarea id="importText" class="field area" rows="3" spellcheck="false" data-i18n-ph="importPh"></textarea>
+      <button type="button" class="btn" id="importGo" data-i18n="importGo">読み込む</button>
+    </div>
+    <div class="set-note" id="setNote"></div>
+  </div>
+
+  <div id="hints" class="drawer" hidden></div>
+
+  <div id="histwrap" class="box drawer" hidden>
+    <div class="dr-head ls-head">
+      <span class="art s" data-art="books" aria-hidden="true"></span>
+      <div class="ls-ttl"><b data-i18n="bookmarks">ブックマーク</b><span class="ls-sum" id="bmSum"></span></div>
+      <button id="clear" class="ls-act" type="button" data-i18n="clearAll">全部消去</button>
+    </div>
+    <ul class="ls-list" id="hist"></ul>
+  </div>
+
+  <footer>© 2026 Super Hiko14 · <a href="/toieba/" data-i18n="about">トイエバについて</a> · <a href="https://github.com/super-hiko14/toieba" target="_blank" rel="noopener">GitHub</a></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="app.js?v=11"></script>
+</body>
+</html>
