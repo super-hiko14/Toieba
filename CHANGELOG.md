@@ -7,7 +7,8 @@
 
 「トイエバ for Windows」を「トイエバapp」に変えて、番号を数え直しました。
 
-- Mac 版 (macOS 14 以降、M1 以降と Intel) と Linux 版 (x64 と ARM) を作った
+- Mac 版 (macOS 14 以降、M1 以降と Intel) と Linux 版 (x64 と ARM) を、Beta として作った
+  - まだ確かめていないところ: Mac の日本語入力とタイマーの通知、Linux のふだん使いのデスクトップでの動き
   - 呼び出しキーは、Mac は `⌥ space`、Linux は `Alt+Space`。ほかが使っていれば `Alt+Shift+Space`
   - そのパソコンのアプリ・設定・フォルダ・ファイルを探して開ける。`path=` も使える。Mac のファイル検索は Spotlight に聞く
   - タイマーの通知、起動時に開始、更新の確認も Windows 版と同じ

@@ -1,19 +1,24 @@
 「トイエバ for Windows」から「トイエバapp」に名前を変えて、Mac と Linux でも使えるようになりました。
 
 ### 新しくなったところ
-- **Mac 版と Linux 版**ができました。計算や単位変換はもちろん、そのパソコンのアプリ・設定・フォルダ・ファイルも打って開けます
+- **Mac 版と Linux 版 (Beta)** ができました。計算や単位変換はもちろん、そのパソコンのアプリ・設定・フォルダ・ファイルも打って開けます
 - **設定画面**を作り直しました。ブラウザ版の設定と同じ見た目で、テーマカラーや明るさもそろいます
 - 番号は 1.0.0 から数え直しています。中身は「トイエバ for Windows」1.4.0 の続きです
+
+### Mac 版と Linux 版は Beta です
+動くところまで確かめましたが、次のところはまだです。おかしいところがあれば教えてください。
+- **Mac**: 日本語入力、タイマーの通知
+- **Linux**: ふだん使いのデスクトップでの動き (試験用の Ubuntu と Fedora では動きました)
 
 ### ダウンロード
 | パソコン | ファイル |
 |---|---|
 | Windows 10 / 11 (64 ビット) | `toieba-app-windows.exe` |
-| Mac (M1 以降) | `toieba-app-mac-arm64.dmg` |
-| Mac (Intel) | `toieba-app-mac-x64.dmg` |
-| Ubuntu・Debian など | `toieba-app-linux-x64.deb` |
-| Fedora など | `toieba-app-linux-x64.rpm` |
-| そのほかの Linux | `toieba-app-linux-x64.tar.gz` |
+| Mac (M1 以降、Beta) | `toieba-app-mac-arm64.dmg` |
+| Mac (Intel、Beta) | `toieba-app-mac-x64.dmg` |
+| Ubuntu・Debian など (Beta) | `toieba-app-linux-x64.deb` |
+| Fedora など (Beta) | `toieba-app-linux-x64.rpm` |
+| そのほかの Linux (Beta) | `toieba-app-linux-x64.tar.gz` |
 
 `.zip` は、Mac 版がアプリの中から更新するときに使うものです。ARM の Linux には `linux-arm64` のほうを使ってください。
 
