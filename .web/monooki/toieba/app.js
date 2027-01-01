@@ -66,7 +66,7 @@ const STR = {
       busy: '探しています…', more: '数が多いので、途中まで探した結果です。フォルダをしぼると全部探せます', missing: 'そのフォルダは見つかりませんでした',
       offline: 'その場所につながりませんでした', denied: 'このフォルダは、開く権限がないので中を見られません',
     },
-    keysHead: 'キー操作', keys: [['Enter', 'コピー / 確定'], ['Shift+Enter', '作り直す / 改行 (文字数のとき)'], ['Tab', '別の解釈'], ['↑ ↓', '内訳を選ぶ / 入力履歴 (空欄のとき)'], ['Ctrl+S', 'ブックマークに保存'], ['Ctrl+B', 'ブックマーク一覧'], ['Esc', '消す / 閉じる']],
+    keysHead: 'キー操作', keys: [['Enter', 'コピー / 確定 / もう一度 (くじのとき)'], ['Shift+Enter', '作り直す / 改行 (文字数のとき)'], ['Tab', '別の解釈'], ['↑ ↓', '内訳を選ぶ / 入力履歴 (空欄のとき)'], ['Ctrl+S', 'ブックマークに保存'], ['Ctrl+B', 'ブックマーク一覧'], ['Esc', '消す / 閉じる']],
   },
   en: {
     title: 'Toieba — type it, get it', mark: 'TOIEBA', placeholder: 'e.g. 3980 + 10%', qLabel: 'Type a calculation, conversion, note…',
@@ -112,7 +112,7 @@ const STR = {
       busy: 'Searching…', more: 'Too many files to check them all, so these are partial results. Try a smaller folder', missing: 'That folder was not found',
       offline: 'Could not connect to that location', denied: "You don't have permission to look inside this folder",
     },
-    keysHead: 'KEYS', keys: [['Enter', 'copy / confirm'], ['Shift+Enter', 'regenerate / new line (text)'], ['Tab', 'other reading'], ['↑ ↓', 'choose a detail / history (when empty)'], ['Ctrl+S', 'bookmark'], ['Ctrl+B', 'bookmarks'], ['Esc', 'clear / close']],
+    keysHead: 'KEYS', keys: [['Enter', 'copy / confirm / go again (dice, coins)'], ['Shift+Enter', 'regenerate / new line (text)'], ['Tab', 'other reading'], ['↑ ↓', 'choose a detail / history (when empty)'], ['Ctrl+S', 'bookmark'], ['Ctrl+B', 'bookmarks'], ['Esc', 'clear / close']],
   },
 };
 // 使い方の例

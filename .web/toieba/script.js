@@ -231,9 +231,11 @@ const pick = os => {
   $('.go', install).href = '/monooki/toieba-app/#' + os;
 };
 $$('[data-os]', install).forEach(b => { b.onclick = () => pick(b.dataset.os); });
-pick(/Mac/.test(ua) && !/Mobile/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'windows');
+const mac = /Mac/.test(ua) && !/Mobile/.test(ua);
+pick(mac ? 'mac' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'windows');
 
-// はじめかた
+// はじめかた。Mac で見ているときは、Mac のキーの名前にする
+if (mac) $$('#start kbd').forEach(k => { k.textContent = { Alt: '⌥', Space: 'space', Enter: 'return' }[k.textContent]; });
 const stage = $('.stage'), steps = $$('.steps button'), typed = $('.typed'), paste = $('.paste'), DEMO = '3980円の2割引';
 const key = async k => { const el = $('[data-k=' + k + ']'); el.classList.add('down'); await wait(180); el.classList.remove('down'); };
 $('.stage .answer').innerHTML = card(read(DEMO)[0], DEMO, 96, 0);

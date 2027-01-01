@@ -104,3 +104,4 @@ jobs:
           powershell -ExecutionPolicy Bypass -File pack\site.ps1 -Site .test\site | Select-Object -First 3; "exit $LASTEXITCODE"
           Stop-Process $s
           git diff --stat; git status --short .test; git diff -U0 .test/site | Select-String '^[+-]'; exit 0
+# もう一度: 言葉の直し
