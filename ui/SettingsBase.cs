@@ -55,21 +55,22 @@ public abstract class SettingsBase : Window
     {
         bool dark = ActualThemeVariant == ThemeVariant.Dark;
         var accent = Color.TryParse(Host.Accent, out var c) ? c : Color.Parse("#95af9d");
-        Color ink = Color.Parse(dark ? "#ECE9E2" : "#2E2C28"), card = Color.Parse(dark ? "#21201D" : "#FDFCFA");
-        void Set(string key, double amount, Color with) => Resources[key] = new SolidColorBrush(Shades.Mix(accent, with, amount));
+        Color ink = Color.Parse(dark ? "#ECE9E2" : "#2E2C28"), card = Color.Parse(dark ? "#21201D" : "#FBFAF7");
+        // どれもページ (style.css と app.js の applySettings) と同じ割合
         Resources["Accent"] = new SolidColorBrush(accent);
-        Set("On", dark ? .9 : .8, ink);
-        Set("AccentInk", dark ? .82 : .58, ink);   // ページの --accent-ink と同じ割合
-        Set("Tile", dark ? .2 : .26, card);
-        Set("AccentSoft", dark ? .3 : .28, card);
-        Set("Mark", dark ? .36 : .42, card);
-        Colors(accent, ink, card, dark);
+        Resources["AccentInk"] = new SolidColorBrush(Shades.Mix(accent, ink, dark ? .82 : .58));
+        Resources["AccentSoft"] = new SolidColorBrush(Plain(accent, card, dark ? .20 : .17));
+        Resources["OnAccent"] = new SolidColorBrush(Color.Parse(Luminance(accent) > .3 ? "#2E2C28" : "#FFFFFF"));
+        foreach (var r in new[] { 5, 8, 11, 12, 16, 18 }) Resources["R" + r] = new CornerRadius(r * Host.Round);
         Art.SetAccent(Host.Accent);
         LookChanged?.Invoke(this, EventArgs.Empty);
     }
-
-    /// <summary>その窓だけで使う色。</summary>
-    protected virtual void Colors(Color accent, Color ink, Color card, bool dark) { }
+    static Color Plain(Color a, Color b, double t) => Color.FromRgb((byte)Math.Round(a.R * t + b.R * (1 - t)), (byte)Math.Round(a.G * t + b.G * (1 - t)), (byte)Math.Round(a.B * t + b.B * (1 - t)));
+    static double Luminance(Color c)
+    {
+        static double F(byte v) => v / 255.0 is var x && x <= .03928 ? x / 12.92 : Math.Pow((x + .055) / 1.055, 2.4);
+        return .2126 * F(c.R) + .7152 * F(c.G) + .0722 * F(c.B);
+    }
 
     /// <summary>明るさか色が変わった。窓の帯の色を合わせるのは本体がする。</summary>
     public event EventHandler? LookChanged;
@@ -93,7 +94,7 @@ public abstract class SettingsBase : Window
     protected virtual void Held(KeyModifiers m) { }
 
     protected void OnKeyRow(object? s, RoutedEventArgs e) { if (Model.Capturing) EndCapture(); else StartCapture(); }
-    protected void OnResetKey(object? s, RoutedEventArgs e) { EndCapture(); Model.SetKey(Host.DefaultHotkey); KeyHome?.Focus(); }
+    protected async void OnResetKey(object? s, RoutedEventArgs e) { KeyHome?.Focus(); await SetAsync(Host.DefaultHotkey); }
 
     void StartCapture()
     {
@@ -145,8 +146,15 @@ public abstract class SettingsBase : Window
     {
         var key = Host.Describe(combo);
         if (key == null) { Model.NeedsModifier(); return; }
-        EndCapture();
-        Model.SetKey(key);
+        _ = SetAsync(key);
+    }
+
+    async Task SetAsync(string key)
+    {
+        Model.Capturing = false;
+        Model.KeyProblem = "";
+        await Model.SetKeyAsync(key);
+        Host.ResumeHotkey();   // 使えないキーだったら、前のキーに戻す
     }
 
     // ===================== そのほか =====================

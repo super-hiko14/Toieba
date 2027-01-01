@@ -1,0 +1,7 @@
+CFBundleDisplayName = "トイエバapp";
+CFBundleName = "トイエバapp";
+NSDesktopFolderUsageDescription = "ここにあるファイルを、検索で見つけるために使います。";
+NSDocumentsFolderUsageDescription = "ここにあるファイルを、検索で見つけるために使います。";
+NSDownloadsFolderUsageDescription = "ここにあるファイルを、検索で見つけるために使います。";
+NSRemovableVolumesUsageDescription = "このディスクにあるファイルを、検索で見つけるために使います。";
+NSNetworkVolumesUsageDescription = "このディスクにあるファイルを、検索で見つけるために使います。";

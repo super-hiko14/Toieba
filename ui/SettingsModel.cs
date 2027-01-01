@@ -66,7 +66,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string KeyReads => T.Hotkey + " " + (Capturing ? T.PressKeys : string.Join(" + ", Keys));
     public string KeyButton => Capturing ? T.Cancel : T.ChangeKey;
     public bool CanResetKey => !string.Equals(h.Hotkey, h.DefaultHotkey, StringComparison.OrdinalIgnoreCase);
-    public string ResetKeyText => L($"{Names(h.DefaultHotkey)} に戻す", $"Back to {Names(h.DefaultHotkey)}");
+    public string ResetKeyText => L("既定に戻す", "Reset");
     string Names(string hotkey) => string.Join(h.System == System3.Mac ? " " : "+", hotkey.Split('+').Select(k => KeyNames.Label(k, h.System)));
     public string KeyProblem
     {
@@ -77,9 +77,9 @@ public sealed class SettingsModel : INotifyPropertyChanged
         set { problem = value; Changed(); }
     }
     public void NeedsModifier() => KeyProblem = h.System == System3.Mac ? L("⌘、⌥、⌃ のどれかと組み合わせてください", "Include ⌘, ⌥ or ⌃") : L("Ctrl か Alt と組み合わせてください", "Include Ctrl or Alt");
-    public void SetKey(string hotkey)
+    public async Task SetKeyAsync(string hotkey)
     {
-        bool ok = h.TrySetHotkey(hotkey);
+        bool ok = await h.TrySetHotkeyAsync(hotkey);
         problem = ok ? "" : L($"{Names(hotkey)} は、ほかのアプリが使っています", $"{Names(hotkey)} is used by another app");
         foreach (var n in new[] { nameof(Keys), nameof(KeyReads), nameof(CanResetKey), nameof(KeyProblem) }) Changed(n);
     }
@@ -169,8 +169,12 @@ public sealed class SettingsModel : INotifyPropertyChanged
                 return;
             }
             State(L("確認しています…", "Checking…"));
-            if (await h.CheckUpdateAsync() is { } f) SetFound(f);
-            else State(L("最新です", "Up to date"));
+            try
+            {
+                if (await h.CheckUpdateAsync() is { } f) SetFound(f);
+                else State(L("最新です", "Up to date"));
+            }
+            catch (Exception) { State(L("確認できませんでした", "Could not check")); }
         }
         finally { Busy = false; }
     }
@@ -183,7 +187,7 @@ public static class KeyNames
     {
         ["Oemcomma"] = ",", ["OemPeriod"] = ".", ["OemMinus"] = "-", ["Oemplus"] = ";", ["OemQuestion"] = "/", ["OemSemicolon"] = ":", ["Oemtilde"] = "@",
         ["OemOpenBrackets"] = "[", ["OemCloseBrackets"] = "]", ["Oem6"] = "]", ["OemPipe"] = "\\", ["Oem5"] = "\\", ["OemQuotes"] = "^", ["Oem7"] = "^", ["OemBackslash"] = "\\",
-        ["Comma"] = ",", ["Period"] = ".", ["Minus"] = "-", ["Equal"] = "=", ["Slash"] = "/", ["Semicolon"] = ";", ["Quote"] = "'", ["BracketLeft"] = "[", ["BracketRight"] = "]", ["Backslash"] = "\\", ["Backquote"] = "`",
+        ["Comma"] = ",", ["Period"] = ".", ["Minus"] = "-", ["Equal"] = "=", ["Slash"] = "/", ["Semicolon"] = ";", ["Quote"] = "'", ["BracketLeft"] = "[", ["BracketRight"] = "]", ["Backslash"] = "\\", ["Backquote"] = "`", ["IntlYen"] = "¥", ["IntlRo"] = "_", ["Convert"] = "変換", ["NonConvert"] = "無変換", ["Lang1"] = "かな", ["Lang2"] = "英数", ["Escape"] = "Esc",
         ["Return"] = "Enter", ["Back"] = "Backspace", ["Next"] = "PageDown", ["Prior"] = "PageUp", ["Capital"] = "CapsLock",
         ["ArrowUp"] = "↑", ["ArrowDown"] = "↓", ["ArrowLeft"] = "←", ["ArrowRight"] = "→", ["Up"] = "↑", ["Down"] = "↓", ["Left"] = "←", ["Right"] = "→",
     };

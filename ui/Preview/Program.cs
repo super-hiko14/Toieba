@@ -29,10 +29,11 @@ sealed class Sample(string[] a) : ISettingsHost
     public string Version => "1.0.0";
     public bool? Dark => a.Contains("dark") ? true : a.Contains("light") ? false : null;
     public string Accent => Arg("accent") ?? "#95af9d";
+    public double Round => double.Parse(Arg("round") ?? "1", global::System.Globalization.CultureInfo.InvariantCulture);
     public string Hotkey { get; set; } = a.FirstOrDefault(x => x.StartsWith("key="))?[4..] ?? "Alt+Space";
     public string? ActiveHotkey => a.Contains("taken") ? "Alt+Shift+Space" : Hotkey;
     public string DefaultHotkey => "Alt+Space";
-    public bool TrySetHotkey(string k) { Console.WriteLine("key " + k); if (k.EndsWith("+Q")) return false; Hotkey = k; return true; }
+    public Task<bool> TrySetHotkeyAsync(string k) { Console.WriteLine("key " + k); if (!k.EndsWith("+Q")) Hotkey = k; return Task.FromResult(Hotkey == k); }
     public string? Describe(KeyCombo k) => string.Join("+", new[] { k.Ctrl ? "Ctrl" : "", k.Alt ? "Alt" : "", k.Shift ? "Shift" : "", k.Meta ? "Super" : "", k.Key.ToString() }.Where(x => x.Length > 0));
     public void SuspendHotkey() => Console.WriteLine("suspend");
     public void ResumeHotkey() => Console.WriteLine("resume");

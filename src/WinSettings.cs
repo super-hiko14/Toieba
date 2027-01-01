@@ -88,16 +88,17 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
 
     public System3 System => System3.Windows;
     public bool Japanese { get; } = global::System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
-    public string AppName => Installer.AppName;
-    public string Version => Installer.VersionText;
+    public string AppName => Product.Name;
+    public string Version => Product.VersionText;
     public bool? Dark => launcher.PageDark;
     public string Accent => launcher.PageAccent;
+    public double Round => launcher.PageRound;
 
     // ---- 呼び出しキー
     public string Hotkey => cfg.Hotkey;
     public string? ActiveHotkey => launcher.ActiveHotkey;
     public string DefaultHotkey => "Alt+Space";
-    public bool TrySetHotkey(string hotkey) => launcher.TrySetHotkey(hotkey);
+    public Task<bool> TrySetHotkeyAsync(string hotkey) => Task.FromResult(launcher.TrySetHotkey(hotkey));
     public void SuspendHotkey() => launcher.SuspendHotkey();
     public void ResumeHotkey() => launcher.ResumeHotkey();
     public string? Describe(KeyCombo k)
@@ -140,7 +141,7 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
         switch (place)
         {
             case Place.Look: launcher.ShowPageSettings(); break;
-            case Place.DownloadPage: Start(Installer.DownloadPage); break;
+            case Place.DownloadPage: Start(Product.DownloadPage); break;
             case Place.WebVersion: Start(cfg.Url); break;
             case Place.SettingsFile: cfg.Save(); Start("notepad.exe", "\"" + AppSettings.ConfigPath + "\""); break;
         }

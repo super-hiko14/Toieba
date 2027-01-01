@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- トイエバapp の Mac 版と Linux 版の本体。探し方は core、設定画面は ui と同じものを使う -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>toieba-app</AssemblyName>
+    <RootNamespace>Toieba</RootNamespace>
+    <Version>1.0.0</Version>
+    <Company>Super Hiko14</Company>
+    <Authors>Super Hiko14</Authors>
+    <Copyright>© 2026 Super Hiko14</Copyright>
+    <Product>トイエバapp</Product>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantTimezone>false</InvariantTimezone>
+    <!-- dotnet publish -r osx-arm64 (など) で、.NET が入っていなくても動く形にする -->
+    <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <DebugType>none</DebugType>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../core/*.cs" LinkBase="core" />
+    <ProjectReference Include="../ui/Toieba.Ui.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.2" />
+  </ItemGroup>
+
+</Project>

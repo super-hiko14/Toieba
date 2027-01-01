@@ -39,6 +39,7 @@ sealed class LauncherForm : Form
     Ui.SettingsBase? settings;
     public bool? PageDark { get; private set; }   // ページがまだ知らせてこないうちは null
     public string PageAccent { get; private set; } = "#95af9d";
+    public double PageRound { get; private set; } = 1;
     Version? notifiedVersion;
     ToolStripMenuItem? openItem;
     bool exiting, pageOk, pageReady;
@@ -52,16 +53,14 @@ sealed class LauncherForm : Form
     string T(string japanese, string english) => ja ? japanese : english;
 
     readonly Search search;
-    // ページに渡した検索結果の番号 → 実体。ページには番号しか渡さないので、ページが勝手なものを開かせることはできない
-    readonly Dictionary<string, Found> found = new();
-    int foundSeq;
-    CancellationTokenSource? searchCts;
+    readonly Finder finder;
 
     public LauncherForm(AppSettings settings)
     {
         fade = new Fade(this);
         cfg = settings;
         search = new Search(ja, cfg);
+        finder = new Finder(search, cfg, Post);
         baseUri = new Uri(cfg.Url);
         Text = "トイエバ";
         FormBorderStyle = FormBorderStyle.None;
@@ -145,7 +144,7 @@ sealed class LauncherForm : Form
     // features: このアプリができること。ページはこれを見て、アプリ版だけの機能を出す
     void PostHello() => Post(new
     {
-        type = "hello", hotkey = activeHotkey ?? T("トレイアイコン", "The tray icon"), version = Installer.VersionText, features = new[] { "launch", "path" },
+        type = "hello", hotkey = activeHotkey ?? T("トレイアイコン", "The tray icon"), version = Product.VersionText, features = new[] { "launch", "path" },
         launch = new { web = cfg.SearchWeb, filePrefix = cfg.FilePrefix, hide = true },
     });
 
@@ -330,6 +329,7 @@ sealed class LauncherForm : Form
                     Native.SetFrame(Handle, border, dark);
                     PageDark = dark;
                     if (m.TryGetProperty("accent", out var ac) && ac.GetString() is { Length: 7 } hex && hex[0] == '#') PageAccent = hex;
+                    if (m.TryGetProperty("round", out var ro) && ro.TryGetDouble(out var rad)) PageRound = Math.Clamp(rad, 0, 1);
                     settings?.ApplyLook();
                     break;
                 case "timers":
@@ -344,83 +344,12 @@ sealed class LauncherForm : Form
                     HideLauncher();
                     OpenSettings();
                     break;
-                case "search" when m.TryGetProperty("path", out var ip) && ip.ValueKind == JsonValueKind.True:
-                    _ = FindInPathAsync(m.GetProperty("q").GetString() ?? "", m.GetProperty("seq").GetInt32());
-                    break;
-                case "search":
-                    _ = FindAsync(m.GetProperty("q").GetString() ?? "", m.GetProperty("seq").GetInt32(),
-                                  m.TryGetProperty("files", out var fl) && fl.ValueKind == JsonValueKind.Number ? fl.GetInt32() : 0);
-                    break;
-                case "hideFound":
-                    // この候補を次から出さない (設定画面で戻せる)
-                    if (m.GetProperty("id").GetString() is string hid && found.TryGetValue(hid, out var hf))
-                    {
-                        var key = hf.Kind + ":" + hf.Target;
-                        if (!cfg.SearchHidden.Contains(key, StringComparer.OrdinalIgnoreCase)) { cfg.SearchHidden.Add(key); cfg.Save(); }
-                    }
-                    break;
-                case "launch":
-                    if (m.GetProperty("id").GetString() is string id && found.TryGetValue(id, out var f))
-                    {
-                        bool reveal = m.TryGetProperty("reveal", out var rv) && rv.ValueKind == JsonValueKind.True;
-                        var error = search.Open(f, reveal);
-                        if (error == null) HideLauncher();
-                        else Post(new { type = "launchFailed", name = f.Name, error });
-                    }
+                case "search" or "hideFound" or "launch":
+                    if (finder.Handle(type.GetString()!, m)) HideLauncher();
                     break;
             }
         }
         catch (Exception) { /* 形のおかしい連絡は無視 */ }
-    }
-
-    // ===================== アプリ・ファイルを探す =====================
-    async Task FindAsync(string q, int seq, int files)
-    {
-        var cts = NewSearch(false);
-        files = Math.Clamp(files, 0, 2);
-        if (files == 1 && !cfg.SearchFilesWhileTyping) files = 0;   // ふだんは「f 」のときだけファイルを探す
-        try
-        {
-            // アプリや設定はすぐ返す。ファイルも探すときは、打ち終わるのを少し待ってから、もう一度ぜんぶを返す
-            if (files < 2) await SendFound(await search.FindAsync(q, 0, cts.Token), seq, cts);
-            if (files == 0) return;
-            await Task.Delay(150, cts.Token);
-            await SendFound(await search.FindAsync(q, files, cts.Token), seq, cts);
-        }
-        catch (OperationCanceledException) { }
-        catch (Exception) { if (!cts.IsCancellationRequested) Post(new { type = "found", seq, items = Array.Empty<object>() }); }
-    }
-
-    /// <summary>「path=」: 場所を決めて探す。</summary>
-    async Task FindInPathAsync(string q, int seq)
-    {
-        var cts = NewSearch(true);
-        try { await search.FindInPathAsync(q, r => SendFound(r.Items, seq, cts, r.State, r.Hit), cts.Token); }
-        catch (OperationCanceledException) { }
-        catch (Exception) { if (!cts.IsCancellationRequested) Post(new { type = "found", seq, items = Array.Empty<object>(), state = "done" }); }
-    }
-
-    bool searchingPath;
-    CancellationTokenSource NewSearch(bool path)
-    {
-        searchCts?.Cancel();
-        searchingPath = path;
-        return searchCts = new CancellationTokenSource();
-    }
-
-    // state と hit は「path=」のときだけ (古いページは見ない)
-    async Task SendFound(List<Found> list, int seq, CancellationTokenSource cts, string? state = null, string? hit = null)
-    {
-        var icons = await search.IconsAsync(list);
-        if (cts.IsCancellationRequested) return;
-        if (found.Count > 400) found.Clear();
-        var items = list.Select((f, i) =>
-        {
-            var id = (++foundSeq).ToString();
-            found[id] = f;
-            return new { id, kind = f.Kind, name = f.Name, sub = f.Sub, icon = icons[i], reveal = f.Reveal != null, fill = f.Fill };
-        }).ToArray();
-        Post(new { type = "found", seq, items, state, hit });
     }
 
     void Post(object message)
@@ -464,7 +393,7 @@ sealed class LauncherForm : Form
     void HideLauncher()
     {
         if (!Visible) return;
-        if (searchingPath) searchCts?.Cancel();   // 大きいフォルダを探している途中なら、しまったらやめる (次に出したとき、ページがまた聞いてくる)
+        finder.Pause();   // 大きいフォルダを探している途中なら、しまったらやめる (次に出したとき、ページがまた聞いてくる)
         hiddenAtTick = Environment.TickCount64;
         // 出しかけですぐ引っこめたときは、残像もなし (まだはっきり見えていない)
         if (Motion && hiddenAtTick - shownAtTick > FadeInMs) Ghost.FadeAway(Bounds, border, dark, FadeOutMs);
@@ -576,7 +505,7 @@ sealed class LauncherForm : Form
     async Task CheckUpdateAsync()
     {
         if (!cfg.CheckUpdates) return;
-        var info = await Updater.CheckAsync();
+        var info = await Updater.PeekAsync();
         if (info == null || info.Version == notifiedVersion) return;
         notifiedVersion = info.Version;
         Balloon(T($"新しいバージョン v{info.Version.ToString(3)} があります。クリックで更新できます。", $"Version {info.Version.ToString(3)} is available. Click to update."),

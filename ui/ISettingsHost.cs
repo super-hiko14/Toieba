@@ -24,13 +24,15 @@ public interface ISettingsHost
     bool? Dark { get; }
     /// <summary>ページのテーマカラー (#rrggbb)。</summary>
     string Accent { get; }
+    /// <summary>ページの「角の形」(まるい = 1、ひかえめ = 0.45、四角 = 0.15)。</summary>
+    double Round { get; }
 
     /// <summary>設定してあるキー ("Alt+Space") と、実際に使えているキー (ほかのアプリに取られていたら違うキーか null)。</summary>
     string Hotkey { get; }
     string? ActiveHotkey { get; }
     string DefaultHotkey { get; }
     /// <summary>組み合わせを登録する。使えなければ false で、前のキーのまま。</summary>
-    bool TrySetHotkey(string hotkey);
+    Task<bool> TrySetHotkeyAsync(string hotkey);
     /// <summary>押されたキーを、設定ファイルに書く形にする。使えないキーなら null。</summary>
     string? Describe(KeyCombo combo);
     /// <summary>キーを聞いている間は、登録してあるキーを外しておく。</summary>
@@ -54,6 +56,7 @@ public interface ISettingsHost
     bool AutoStart { get; set; }
     bool CheckUpdates { get; set; }
 
+    /// <summary>新しいものがなければ null、確認できなければ例外。</summary>
     Task<UpdateInfo?> CheckUpdateAsync();
     /// <summary>新しい版を入れる。うまくいかなければ理由を返す。</summary>
     Task<string?> InstallUpdateAsync(UpdateInfo info);

@@ -1,7 +1,5 @@
 using System.Collections.Concurrent;
 using System.IO.Enumeration;
-using System.Runtime.InteropServices;
-using System.Text;
 
 namespace Toieba;
 
@@ -16,9 +14,10 @@ sealed record PathReply(List<Found> Items, string State, string Hit = "");
 /// 場所を決めて、その中 (下の階層も全部) のファイルとフォルダを名前で探す。
 /// ディスクを読むのは全部うしろのスレッド。打ち直したら (ct)、読んでいる途中でもすぐやめる。
 /// </summary>
-static class PathSearch
+static partial class PathSearch
 {
     const int Max = 12;
+    static readonly char Sep = Path.DirectorySeparatorChar;
     /// <summary>とても大きいフォルダでも、ここまでで切り上げる。</summary>
     internal static TimeSpan Limit = TimeSpan.FromSeconds(60);
 
@@ -28,37 +27,6 @@ static class PathSearch
     /// Words が null でなければ、引用符で場所がはっきり区切られている。
     /// </summary>
     internal sealed record Typed(string Parent, string Leaf, string? Words);
-
-    /// <summary>場所の形になっていなければ null。全角の ￥ や ： 、/ 、%APPDATA% 、~ 、引用符も読む。</summary>
-    internal static Typed? Read(string text, Func<string, string>? expand = null, string? home = null)
-    {
-        var s = text.Trim();
-        string? words = null;
-        if (s.StartsWith('"') || s.StartsWith('“') || s.StartsWith('”'))
-        {
-            int end = s.IndexOfAny(['"', '“', '”'], 1);
-            if (end > 0) { words = s[(end + 1)..].Trim(); s = s[1..end]; }
-            else s = s[1..];
-        }
-        s = s.Replace("\"", "").Replace('￥', '\\').Replace('¥', '\\').Replace('/', '\\').Trim();
-        if (s.Length >= 2 && s[1] is ':' or '：') s = s[..1].Normalize(NormalizationForm.FormKC) + ":" + s[2..];
-        if (s.StartsWith('%')) s = (expand ?? Environment.ExpandEnvironmentVariables)(s);
-        if (s == "~" || s.StartsWith("~\\") || s.StartsWith("~ ")) s = (home ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)) + (s.Length > 1 && s[1] == ' ' ? "\\" : "") + s[1..];
-
-        if (s.StartsWith(@"\\"))
-        {
-            // \\サーバー\共有\ まで打ち終わらないうちは、よその PC を探しにいかない
-            int a = s.IndexOf('\\', 2), b = a < 0 ? -1 : s.IndexOf('\\', a + 1);
-            if (a <= 2 || b <= a + 1) return new Typed("", s, words);
-        }
-        else
-        {
-            if (s.Length < 2 || s[1] != ':' || !char.IsAsciiLetter(s[0])) return null;
-            if (s.Length == 2 || s[2] != '\\') s = s[..2] + "\\" + s[2..];   // C: や「C: 言葉」
-        }
-        int cut = s.LastIndexOf('\\') + 1;
-        return new Typed(s[..cut], s[cut..], words);
-    }
 
     /// <summary>
     /// どこまでがフォルダで、どこからが探す言葉か。空白の入ったフォルダ名があるので、本当にあるいちばん長いものをフォルダとみなす。
@@ -163,7 +131,7 @@ static class PathSearch
                 if (!end && !net) index ??= Task.Run(() => FileSearch.Within(dir, text, ct), ct);
                 var hits = crawl.Top(Max * 2);
                 if (index is { IsCompletedSuccessfully: true }) hits = [.. hits.Concat(index.Result).OrderByDescending(h => h.Score).ThenByDescending(h => h.Modified)];
-                var items = first.Concat(hits.Select(h => ToFound(h, net, h.Score, parent: true))).DistinctBy(f => f.Target, StringComparer.OrdinalIgnoreCase).Take(Max).ToList();
+                var items = first.Concat(hits.Select(h => ToFound(h, net, h.Score, parent: true))).DistinctBy(f => f.Target, StringComparer.FromComparison(Case)).Take(Max).ToList();
                 var state = stuck || (end && crawl.Cut) ? "more" : !end ? "busy" : crawl.Denied ? "denied" : "done";
                 var now = state + "|" + string.Join('|', items.Select(f => f.Target));
                 if (now != shown) { shown = now; await send(new PathReply(items, state, text)); }
@@ -176,7 +144,7 @@ static class PathSearch
     // ===================== 1 階層を読む =====================
     internal sealed record Hit(string Path, bool Dir, DateTime Modified, int Score, int Depth)
     {
-        public string Name => System.IO.Path.GetFileName(Path.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : Path;
+        public string Name => System.IO.Path.GetFileName(Path.TrimEnd(Sep)) is { Length: > 0 } n ? n : Path;
     }
 
     static readonly EnumerationOptions Flat = new() { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden };
@@ -222,12 +190,10 @@ static class PathSearch
 
     // プログラムの部品が大量に入っているフォルダ。最後に見て、下のほうに出す (C:\Windows も、C:\ から探したときは後回し)
     static readonly HashSet<string> MinorDirs = new(StringComparer.OrdinalIgnoreCase) { "node_modules", ".git", "site-packages", "__pycache__", ".vs", "obj", ".cache", "Cache" };
-    static readonly string Windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-    static bool IsMinorDir(string path, string name) => MinorDirs.Contains(name) || (Windows.Length > 0 && path.Equals(Windows, StringComparison.OrdinalIgnoreCase));
     /// <summary>root より下に、後回しにするフォルダがはさまっているか。</summary>
     internal static bool IsMinor(string root, string path)
     {
-        for (var d = Path.GetDirectoryName(path); d != null && d.Length > root.TrimEnd('\\', '/').Length; d = Path.GetDirectoryName(d))
+        for (var d = Path.GetDirectoryName(path); d != null && d.Length > root.TrimEnd(Sep).Length; d = Path.GetDirectoryName(d))
             if (IsMinorDir(d, Path.GetFileName(d))) return true;
         return false;
     }
@@ -302,7 +268,7 @@ static class PathSearch
                 var name = Path.GetFileName(e.Path);
                 if (Matches(name, words)) Add(new Hit(e.Path, e.Dir, e.Modified, Rank(name, words, e.Modified, at.Depth, at.Minor, e.Dir), at.Depth));
                 // ほかの場所へのリンクはたどらない (同じ所をぐるぐる回らないように)。OneDrive のフォルダも印は同じなので、リンク先があるかで見分ける
-                if (!e.Dir || (e.Link && IsLink(e.Path))) continue;
+                if (!e.Dir || (e.Link && IsLink(e.Path)) || IsPackage(e.Path)) continue;
                 next.Add((e.Path, at.Depth + 1, at.Minor || IsMinorDir(e.Path, name)));
             }
         }
@@ -323,12 +289,6 @@ static class PathSearch
 
     // ===================== つながるか =====================
     static readonly ConcurrentDictionary<string, (Task<bool> Task, long At)> probes = new(StringComparer.OrdinalIgnoreCase);
-
-    static bool IsNetwork(string root)
-    {
-        if (root.StartsWith(@"\\")) return true;
-        try { return new DriveInfo(root).DriveType == DriveType.Network; } catch (Exception) { return false; }
-    }
 
     /// <summary>ネットワークの場所は、つながらないと返事に何十秒もかかる。聞くのは場所ごとにひとつだけにして、4 秒で見切る。</summary>
     static async Task<bool> Reachable(string root, CancellationToken ct)
@@ -353,26 +313,16 @@ static class PathSearch
         Place(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "ビデオ", "Videos");
         Place(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "ミュージック", "Music");
         Place(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "ホーム", "Home");
-        foreach (var d in Environment.GetLogicalDrives()) list.Add((d, d, d));
+        foreach (var d in Drives()) list.Add(d);
         var nq = Search.Norm(text);
         return [.. list.Where(x => nq.Length == 0 || Search.Norm(x.Keys).Split(' ').Any(k => k.StartsWith(nq, StringComparison.Ordinal))).Take(Max)
             .Select(x => new Found("folder", x.Name, x.Path, x.Path, x.Path, IsNetwork(Path.GetPathRoot(x.Path) ?? x.Path) ? null : x.Path, x.Path, 1000, Slash(x.Path)))];
     }
 
-    static string Downloads()
-    {
-        var id = new Guid("374DE290-123F-4565-9164-39C4925E467B");
-        if (SHGetKnownFolderPath(ref id, 0, IntPtr.Zero, out var p) != 0) return "";
-        try { return Marshal.PtrToStringUni(p) ?? ""; } finally { Marshal.FreeCoTaskMem(p); }
-    }
-
-    [DllImport("shell32.dll")]
-    static extern int SHGetKnownFolderPath(ref Guid id, uint flags, IntPtr token, out IntPtr path);
-
     // ===================== 候補の形にする =====================
-    static string Slash(string dir) => dir.EndsWith('\\') ? dir : dir + "\\";
-    static bool Same(string a, string b) => string.Equals(a.TrimEnd('\\'), b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
-    static string Full(string dir) => dir.Length > 3 ? dir.TrimEnd('\\') : dir;
+    static string Slash(string dir) => dir.EndsWith(Sep) ? dir : dir + Sep;
+    static bool Same(string a, string b) => string.Equals(a.TrimEnd(Sep), b.TrimEnd(Sep), Case);
+    static string Full(string dir) => dir.Length > Path.GetPathRoot(dir)?.Length ? dir.TrimEnd(Sep) : dir;
 
     /// <summary>ネットワークの場所のアイコンは取りにいかない (返事が遅いと、ほかの候補のアイコンまで待たせてしまう)。</summary>
     static Found ToFound(Hit h, bool net, int score, bool parent = false) =>

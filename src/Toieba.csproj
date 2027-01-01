@@ -32,6 +32,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- 探し方・設定など、3 つの OS で同じところ -->
+    <Compile Include="../core/*.cs" LinkBase="core" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
     <PackageReference Include="System.Data.OleDb" Version="11.0.1" />
     <!-- 設定画面 (3 つの OS で同じもの) -->
