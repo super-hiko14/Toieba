@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 kind=$1; out=$(realpath -m "$2")
-version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' desktop/Toieba.Desktop.csproj)
+version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
 work=$(mktemp -d); app=$work/toieba-app
 mkdir -p "$out"
 dotnet publish desktop -c Release -r "linux-$kind" -o "$app"

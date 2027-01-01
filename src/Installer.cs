@@ -125,6 +125,7 @@ static class Installer
             foreach (var other in OtherShortcuts) File.Delete(other);   // なければ何もしない
             SetAutoStart(autoStart, InstalledExe);
             WriteUninstallEntry();
+            SHChangeNotify(0x08000000, 0, 0, 0);   // 絵が変わったことを Windows に伝える (タスクバーなどに前のアイコンが残らないように)
 
             // 「このまま使う」で覚えていた場所は、もういらない
             var s = AppSettings.LoadFile();
@@ -133,6 +134,8 @@ static class Installer
         }
         catch (Exception e) { return e.Message; }
     }
+
+    [System.Runtime.InteropServices.DllImport("shell32.dll")] static extern void SHChangeNotify(int what, uint flags, nint a, nint b);
 
     static void WriteUninstallEntry()
     {

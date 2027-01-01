@@ -16,7 +16,7 @@ sealed class SetupForm : Form
     public SetupForm()
     {
         var installed = Installer.InstalledVersion();
-        // 名前が変わる前の版は、番号が大きくても「入れ替える」
+        // 名前が変わる前の版は、番号が大きくても「更新する」(前の版の設定画面が「セットアップ画面の「更新する」を押して」と案内する)
         bool old = Installer.IsOldProduct(), update = installed != null, again = update && !old && installed! >= Product.Version;
 
         Text = Product.Name + T(" セットアップ", " Setup");
@@ -61,7 +61,8 @@ sealed class SetupForm : Form
             col.Controls.Add(new Label
             {
                 Text = old
-                    ? T("いま入っている「トイエバ for Windows」を、新しい「トイエバapp」に入れ替えます。設定やデータはそのまま残ります。", "Toieba for Windows will be replaced by the new Toieba app. Your settings and data are kept.")
+                    ? T($"「トイエバ for Windows」(v{installed.ToString(3)}) は、名前が「トイエバapp」に変わりました。番号は 1.0.0 から数え直したので小さく見えますが、こちらが新しい版です。設定やデータはそのまま残ります。",
+                        $"Toieba for Windows (v{installed.ToString(3)}) is now called Toieba app. Version numbers start again from 1.0.0, so this is the newer one. Your settings and data are kept.")
                     : again
                     ? (installed > Product.Version
                         ? T($"このパソコンにはもっと新しい v{installed.ToString(3)} が入っています。入れ直すと v{Product.VersionText} に戻ります。", $"A newer version (v{installed.ToString(3)}) is installed. Reinstalling goes back to v{Product.VersionText}.")
@@ -94,7 +95,7 @@ sealed class SetupForm : Form
         var portable = new LinkLabel { Text = T("インストールせずに使う", "Use without installing"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = Padding.Empty };
         portable.LinkClicked += (_, _) => UsePortable();
         var buttons = new FlowLayoutPanel { AutoSize = true, Margin = Padding.Empty, WrapContents = false };
-        installBtn = new Button { Text = old ? T("入れ替える", "Replace") : again ? T("入れ直す", "Reinstall") : update ? T("更新する", "Update") : T("インストール", "Install"), AutoSize = true, MinimumSize = new Size(110, 32), Margin = new Padding(8, 0, 0, 0) };
+        installBtn = new Button { Text = again ? T("入れ直す", "Reinstall") : update ? T("更新する", "Update") : T("インストール", "Install"), AutoSize = true, MinimumSize = new Size(110, 32), Margin = new Padding(8, 0, 0, 0) };
         var cancel = new Button { Text = T("キャンセル", "Cancel"), AutoSize = true, MinimumSize = new Size(90, 32), DialogResult = DialogResult.Cancel, Margin = new Padding(8, 0, 0, 0) };
         installBtn.Click += (_, _) => DoInstall();
         buttons.Controls.Add(installBtn);
@@ -112,6 +113,7 @@ sealed class SetupForm : Form
     {
         installBtn.Enabled = false;
         UseWaitCursor = true;
+        bool moving = Installer.IsOldProduct();
         var error = Installer.Install(autoStart.Checked, startMenu.Checked);
         UseWaitCursor = false;
         if (error != null)
@@ -120,7 +122,7 @@ sealed class SetupForm : Form
             MessageBox.Show(this, T("インストールできませんでした。\n", "Installation failed.\n") + error, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
-        Installer.Launch(Installer.InstalledExe, "--welcome");
+        Installer.Launch(Installer.InstalledExe, moving ? "--moved" : "--welcome");
         Result = SetupResult.Installed;
         Close();
     }

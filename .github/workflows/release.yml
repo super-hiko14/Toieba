@@ -1,4 +1,5 @@
-# v1.0.0 のようなタグを push すると、Windows・Mac・Linux 用を作って Releases に載せる
+# v1.0.0 のようなタグを push すると、Windows・Mac・Linux 用を作って、Releases に「下書き」で載せる。
+# 下書きは自分にだけ見える。中身を見て、GitHub の画面で「Publish release」を押すと公開になる
 name: Release
 
 on:
@@ -11,19 +12,20 @@ permissions:
 env: { AVALONIA_TELEMETRY_OPTOUT: '1', DOTNET_CLI_TELEMETRY_OPTOUT: '1' }
 
 jobs:
+  # 番号・更新履歴・説明の書き忘れは、作り始める前に止める
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pack/version.py "$GITHUB_REF_NAME"
+
   windows:
+    needs: check
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '10.0.x' }
-      - name: Check the versions match the tag
-        shell: bash
-        run: |
-          for f in src/Toieba.csproj desktop/Toieba.Desktop.csproj; do
-            v=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' $f)
-            [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "$GITHUB_REF_NAME does not match <Version>$v</Version> in $f"; exit 1; }
-          done
       - run: dotnet publish src -c Release -o build
       - shell: bash
         run: mkdir dist && cp build/Toieba.exe dist/toieba-app-windows.exe
@@ -31,6 +33,7 @@ jobs:
         with: { name: windows, path: dist }
 
   mac:
+    needs: check
     runs-on: macos-15
     strategy: { matrix: { kind: [arm64, x64] } }
     steps:
@@ -42,6 +45,7 @@ jobs:
         with: { name: 'mac-${{ matrix.kind }}', path: dist }
 
   linux:
+    needs: check
     runs-on: ubuntu-24.04
     strategy: { matrix: { kind: [arm64, x64] } }
     steps:
@@ -65,5 +69,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           name: トイエバapp ${{ github.ref_name }}
+          draft: true
           files: dist/*
+          fail_on_unmatched_files: true
           body_path: pack/notes.md

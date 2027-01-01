@@ -9,7 +9,6 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>toieba-app</AssemblyName>
     <RootNamespace>Toieba</RootNamespace>
-    <Version>1.0.0</Version>
     <Company>Super Hiko14</Company>
     <Authors>Super Hiko14</Authors>
     <Copyright>© 2026 Super Hiko14</Copyright>

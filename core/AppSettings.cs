@@ -43,6 +43,8 @@ sealed partial class AppSettings
     [JsonIgnore] public bool DevTools { get; private set; }
     [JsonIgnore] public bool Stay { get; private set; }
     [JsonIgnore] public bool Welcome { get; private set; }
+    /// <summary>「トイエバ for Windows」(1.4 まで) から入れ替わって、はじめて開いた。</summary>
+    [JsonIgnore] public bool Moved { get; private set; }
     /// <summary>--url / --hotkey で一時的に変えたか (そのときは設定ファイルに書き戻さない)。</summary>
     [JsonIgnore] public bool Overridden { get; private set; }
 
@@ -79,6 +81,7 @@ sealed partial class AppSettings
                 case "--stay": s.Stay = true; break;
                 case "--devtools": s.DevTools = true; break;
                 case "--welcome": s.Welcome = true; s.ShowOnStart = true; break;
+                case "--moved": s.Moved = true; s.ShowOnStart = true; break;
             }
         }
         if (!Uri.TryCreate(s.Url, UriKind.Absolute, out var u) || (u.Scheme != "https" && u.Scheme != "http")) s.Url = new AppSettings().Url;
