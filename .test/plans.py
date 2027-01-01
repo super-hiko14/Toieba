@@ -23,7 +23,7 @@ def mem():
 def start(exe,*a):
     t=time.perf_counter(); p=subprocess.Popen([exe,*a],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT); return p,t
 def shot(h,n):
-    move(5,5); time.sleep(.5); r=W.RECT(); C.windll.dwmapi.DwmGetWindowAttribute(h,9,C.byref(r),16); ImageGrab.grab((r.left,r.top,r.right,r.bottom)).save(f'{out}/{n}.png')
+    move(1900,900) if u.GetSystemMetrics(0)>1300 else move(5,700); time.sleep(.8); r=W.RECT(); C.windll.dwmapi.DwmGetWindowAttribute(h,9,C.byref(r),16); ImageGrab.grab((r.left,r.top,r.right,r.bottom)).save(f'{out}/{n}.png')
 def at(h,x,y):
     s=u.GetDpiForWindow(h)/96; p=W.POINT(int(x*s),int(y*s)); u.ClientToScreen(h,C.byref(p)); move(p.x,p.y); time.sleep(.1); click(); time.sleep(.35)
 setmode(1920,1080); time.sleep(1); smooth(); tidy()
@@ -36,6 +36,7 @@ scale(150); time.sleep(2); tidy()
 for dark in (0,1):
     theme(not dark); kill(); start(new,'--settings'); h=opened()
     if not h: P('NG no window'); continue
+    u.SetWindowPos(h,0,200,20,0,0,5); time.sleep(1); click(); time.sleep(6)
     shot(h,'dark' if dark else 'light')
 kill(); theme(True); scale(100); time.sleep(2); tidy()
 os.path.exists(cfgp) and os.remove(cfgp); start(new,'--settings'); h=opened(); P('rect',rect(h))
