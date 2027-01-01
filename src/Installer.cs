@@ -158,12 +158,15 @@ static class Installer
         dynamic shell = Activator.CreateInstance(type)!;
         try
         {
-            dynamic sc = shell.CreateShortcut(lnk);
+            // この仕組みは、Windows の文字の設定が日本語でないと、日本語の名前では保存できない。英字の名前で作ってから付けかえる
+            var temp = Path.Combine(Path.GetDirectoryName(lnk)!, "toieba-" + Environment.ProcessId + ".lnk");
+            dynamic sc = shell.CreateShortcut(temp);
             sc.TargetPath = target;
             sc.WorkingDirectory = Path.GetDirectoryName(target);
             sc.IconLocation = target + ",0";
-            sc.Description = "打てば返る万能ボックス";
+            try { sc.Description = Product.Japanese ? "打てば返る万能ボックス" : "Type it, get it"; } catch (Exception) { }
             sc.Save();
+            File.Move(temp, lnk, true);
         }
         finally { System.Runtime.InteropServices.Marshal.FinalReleaseComObject(shell); }
     }
