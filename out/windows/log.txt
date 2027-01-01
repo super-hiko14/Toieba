@@ -1,7 +1,4 @@
-new settings visible 7.31 s
-new settings visible 1.85 s
-new settings visible 1.86 s
-new mem with settings 40 MB app, 104 MB webview x6
+new settings visible 5.52 s
 size 3678947 26517058
 small (272, 74, 1008, 672)
 OK Ctrl+Shift+K に変わる
