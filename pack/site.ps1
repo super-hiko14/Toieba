@@ -31,7 +31,7 @@ function Edit-Page($path, $rules) {
     if ($new -ne $old) { [IO.File]::WriteAllText("$Site\$path", $new, $utf8); Write-Host "書きかえた: $path" }
 }
 Edit-Page 'monooki\toieba-app\index.html' @(@('/releases/download/v[\d.]+/', "/releases/download/v$version/"), @('<small>v[\d.]+ ·', "<small>v$version ·"))
-Edit-Page 'toieba\index.html' @(, @('(アプリ版をダウンロード</b><span class="ver">)v[\d.]+', "`${1}v$version"))
+Edit-Page 'toieba\index.html' @(, @('(class="ver">)v[\d.]+', "`${1}v$version"))
 # 更新履歴。同じ版がもうあれば、入れかえる
 $entry = [IO.File]::ReadAllText("$temp\changelog.html"); $mark = '<!-- 新しい版はここに入る -->'
 $path = "$Site\toieba\changelog\index.html"; $page = [IO.File]::ReadAllText($path).Replace("`r`n", "`n")
