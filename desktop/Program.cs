@@ -70,7 +70,7 @@ static class Desk
 {
     public static IDesk Current { get; } = OperatingSystem.IsMacOS() ? new Mac.MacDesk() : new Linux.LinuxDesk();
     /// <summary>画面の部品を使いはじめる前にすること。</summary>
-    public static void Prepare() { if (OperatingSystem.IsLinux()) Linux.LinuxDesk.Prepare(); }
+    public static void Prepare() { if (OperatingSystem.IsLinux()) Linux.LinuxDesk.Prepare(); else if (OperatingSystem.IsMacOS()) Mac.MacDesk.Prepare(); }
 }
 
 /// <summary>同時に 1 つだけ動かす。あとから開いた分は、先に動いているほうへ頼みごとを渡す。</summary>

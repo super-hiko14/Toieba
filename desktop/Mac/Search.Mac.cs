@@ -101,7 +101,7 @@ sealed partial class Search
         var context = Send(g, "graphicsContextWithBitmapImageRep:", rep);
         Send(g, "setCurrentContext:", context);
         Send(context, "setImageInterpolation:", 3);   // きれいに縮める
-        Send(image, "drawInRect:fromRect:operation:fraction:", new NSRect(0, 0, size, size), default, 2, 1);
+        Send(image, "drawInRect:fromRect:operation:fraction:", new NSRect(0, 0, size, size), default(NSRect), 2, 1.0);
         Send(g, "restoreGraphicsState");
         var png = Send(rep, "representationUsingType:properties:", 4, Send(Class("NSDictionary"), "dictionary"));
         if (png == 0) return null;

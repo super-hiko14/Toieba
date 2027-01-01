@@ -114,7 +114,6 @@ sealed unsafe class MacBox : IBox
         }
         Send(layer, "setBackgroundColor:", Color(back));
         Send(layer, "setBorderColor:", Color(line));
-        Send(win, "setAppearance:", Send(Class("NSAppearance"), "appearanceNamed:", Str(dark ? "NSAppearanceNameDarkAqua" : "NSAppearanceNameAqua")));
     }
 
     string last = "";

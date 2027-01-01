@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security;
 using Avalonia.Threading;
@@ -10,6 +11,15 @@ namespace Toieba.Mac;
 sealed unsafe class MacDesk : IDesk
 {
     const string Id = "com.super-hiko14.toieba-app";
+
+    /// <summary>画面の言葉は、Mac の「優先する言語」に合わせる (.NET は Finder から開いたとき、これを見てくれない)。</summary>
+    public static void Prepare()
+    {
+        Framework("AppKit");
+        var langs = Send(Class("NSLocale"), "preferredLanguages");
+        if (Send(langs, "count") == 0 || ObjC.Str(Send(langs, "objectAtIndex:", 0)) is not { } first) return;
+        try { CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(first.StartsWith("ja") ? "ja" : "en"); } catch (CultureNotFoundException) { }
+    }
 
     public IBox NewBox(Uri page) => new MacBox(page);
     public IHotkey NewHotkey() => new MacHotkey();

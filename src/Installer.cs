@@ -45,7 +45,8 @@ static class Installer
     /// <summary>名前が変わる前の「トイエバ for Windows」が入っているか。番号は 1.4 まで進んでいたが、いまのトイエバapp より古い。</summary>
     public static bool IsOldProduct()
     {
-        try { return IsInstalled && FileVersionInfo.GetVersionInfo(InstalledExe).ProductName != "トイエバapp";   // Toieba.csproj の <Product> }
+        // 「トイエバapp」は Toieba.csproj の <Product>
+        try { return IsInstalled && FileVersionInfo.GetVersionInfo(InstalledExe).ProductName != "トイエバapp"; }
         catch (Exception) { return false; }
     }
 
