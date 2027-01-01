@@ -5,7 +5,7 @@
         <Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource AccentInk}" CornerRadius="19" Margin="-3" /></FocusAdornerTemplate></Setter>
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Template"><ControlTemplate><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" /></ControlTemplate></Setter>
+        <Setter Property="Template"><ControlTemplate><Panel Background="Transparent"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" /></Panel></ControlTemplate></Setter>
         
       </ControlTheme>
       <ControlTheme x:Key="Word" TargetType="RadioButton">
@@ -26,7 +26,7 @@
         <Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" BorderBrush="{DynamicResource AccentInk}" CornerRadius="6" Margin="-5,-2" /></FocusAdornerTemplate></Setter>
         <Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource AccentInk}" /><Setter Property="FontSize" Value="13" /><Setter Property="Padding" Value="0,3" /><Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Template"><ControlTemplate><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" /></ControlTemplate></Setter>
+        <Setter Property="Template"><ControlTemplate><Panel Background="Transparent"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" /></Panel></ControlTemplate></Setter>
         <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style><Style Selector="^:disabled"><Setter Property="Opacity" Value=".5" /></Style>
       </ControlTheme>
     </ResourceDictionary>
