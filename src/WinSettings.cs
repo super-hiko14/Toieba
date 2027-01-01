@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Themes.Simple;
@@ -28,12 +29,14 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
     {
         Start();
         var w = new SettingsWindow(new WinSettings(launcher, cfg));
+        var keys = new KeyFilter(w);
+        global::System.Windows.Forms.Application.AddMessageFilter(keys);
+        w.Closed += (_, _) => global::System.Windows.Forms.Application.RemoveMessageFilter(keys);
         w.Opened += (_, _) => { Caption(w); if (Handle(w) is var h && h != 0) Native.BringToFront(h); };
         w.LookChanged += (_, _) => Caption(w);
         // Alt+Space は、ふつう窓のメニューを出すキー。キーを聞いている間は、メニューを出さずに受け取る
         Win32Properties.AddWndProcHookCallback(w, (nint _, uint msg, nint wp, nint _, ref bool handled) =>
         {
-            if (msg is >= 0x100 and <= 0x109 or 0x112 or 7 or 8 or 6 or 0x1c or 0x211 or 0x212) File.AppendAllText(Path.Combine(Path.GetTempPath(), "trace.txt"), $"{Environment.TickCount64} {msg:x} {wp:x} cap={w.Capturing}\n"); //TRACE
             const uint SysKeyDown = 0x104, SysChar = 0x106, SysCommand = 0x112;
             if (msg == SysKeyDown && wp == (nint)Keys.Space && w.Capturing)
             {
@@ -47,6 +50,28 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
         return w;
     }
     static bool swallow;
+
+    /// <summary>
+    /// WinForms の繰り返し処理は、自分の部品ではない窓への Enter・Esc・Tab・矢印を、昔ながらのダイアログのキーとして食べてしまう。
+    /// 設定画面へのキーは、その前にそのまま渡す。
+    /// </summary>
+    sealed class KeyFilter(SettingsWindow w) : IMessageFilter
+    {
+        public bool PreFilterMessage(ref Message m)
+        {
+            if (m.Msg is < 0x100 or > 0x109 || m.HWnd == 0 || m.HWnd != Handle(w)) return false;
+            var msg = new MSG { Hwnd = m.HWnd, Message = (uint)m.Msg, WParam = m.WParam, LParam = m.LParam };
+            TranslateMessage(ref msg);
+            DispatchMessageW(ref msg);
+            return true;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct MSG { public nint Hwnd; public uint Message; public nint WParam, LParam; public uint Time; public int X, Y; }
+        [DllImport("user32.dll")] static extern bool TranslateMessage(ref MSG m);
+        [DllImport("user32.dll")] static extern nint DispatchMessageW(ref MSG m);
+    }
+
     static nint Handle(SettingsWindow w) => w.TryGetPlatformHandle()?.Handle ?? 0;
 
     /// <summary>窓の帯を、中の地の色にそろえる (Windows 11)。</summary>

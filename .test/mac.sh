@@ -1,5 +1,5 @@
 # 設定画面と、ページを出す窓を本物の Mac で
-set -x; mkdir -p out/mac; L=out/mac/log.txt; sw_vers > $L; cd out/mac
+set -x; macpub/Preview light >/dev/null 2>&1 & sleep 14; kill %1; mkdir -p out/mac; L=out/mac/log.txt; sw_vers > $L; cd out/mac
 APP=$PWD/../../macpub/Preview
 shoot(){ "$APP" "${@:2}" >> log-app.txt 2>&1 & P=$!; sleep 5; screencapture -x $1.png; kill $P; sleep .5; }
 for m in light dark; do for i in 0 1 2 3; do shoot $m-$i $m tab=$i; done; done; shoot found dark tab=3 found accent=#7b8fd4

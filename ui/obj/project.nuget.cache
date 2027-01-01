@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "dgSpecHash": "VAiSpy63QKE=",
+  "success": true,
+  "projectFilePath": "/root/w/toieba/ui/Toieba.Ui.csproj",
+  "expectedPackageFiles": [
+    "/root/.nuget/packages/avalonia/12.2.2/avalonia.12.2.2.nupkg.sha512",
+    "/root/.nuget/packages/avalonia.buildservices/12.0.0/avalonia.buildservices.12.0.0.nupkg.sha512",
+    "/root/.nuget/packages/avalonia.remote.protocol/12.2.2/avalonia.remote.protocol.12.2.2.nupkg.sha512",
+    "/root/.nuget/packages/avalonia.themes.simple/12.2.2/avalonia.themes.simple.12.2.2.nupkg.sha512",
+    "/root/.nuget/packages/microcom.runtime/0.11.7/microcom.runtime.0.11.7.nupkg.sha512",
+    "/root/.nuget/packages/microsoft.net.illink.tasks/10.0.16/microsoft.net.illink.tasks.10.0.16.nupkg.sha512",
+    "/root/.nuget/packages/microsoft.windowsdesktop.app.ref/10.0.16/microsoft.windowsdesktop.app.ref.10.0.16.nupkg.sha512"
+  ],
+  "logs": []
+}
