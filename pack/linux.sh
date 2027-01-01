@@ -34,7 +34,7 @@ Version: $version
 Architecture: $deb
 Maintainer: Super Hiko14 <super-hiko14@users.noreply.github.com>
 Installed-Size: $(du -sk "$root" | cut -f1)
-Depends: libwebkit2gtk-4.1-0, libgtk-3-0t64 | libgtk-3-0, libx11-6, libfontconfig1, libicu-dev | libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70
+Depends: libwebkit2gtk-4.1-0, libgtk-3-0t64 | libgtk-3-0, libx11-6, libfontconfig1
 Section: utils
 Priority: optional
 Homepage: https://super-hiko14.com/monooki/toieba-app/
@@ -58,7 +58,7 @@ Release: 1
 Summary: One box for answers, apps and files
 License: MIT and OFL-1.1
 URL: https://super-hiko14.com/monooki/toieba-app/
-Requires: libwebkit2gtk-4.1.so.0()(64bit), libgtk-3.so.0()(64bit), libfontconfig.so.1()(64bit), libicu
+Requires: libwebkit2gtk-4.1.so.0()(64bit), libgtk-3.so.0()(64bit), libfontconfig.so.1()(64bit)
 %description
 Calculate, convert units and currencies, set timers, and open apps, folders
 and files from one box you can summon with a key.
