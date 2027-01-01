@@ -1,50 +1,27 @@
   Determining projects to restore...
-  Restored /Users/runner/work/Toieba/Toieba/ui/Toieba.Ui.csproj (in 10.58 sec).
-  Restored /Users/runner/work/Toieba/Toieba/desktop/Toieba.Desktop.csproj (in 13.35 sec).
+  Restored /Users/runner/work/Toieba/Toieba/ui/Toieba.Ui.csproj (in 17.81 sec).
+  Restored /Users/runner/work/Toieba/Toieba/desktop/Toieba.Desktop.csproj (in 22.83 sec).
   Toieba.Ui -> /Users/runner/work/Toieba/Toieba/ui/bin/Release/net10.0/Toieba.Ui.dll
-/Users/runner/work/Toieba/Toieba/desktop/Program.cs(103,13): warning CA1416: This call site is reachable on all platforms. 'File.SetUnixFileMode(string, UnixFileMode)' is unsupported on: 'windows'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [/Users/runner/work/Toieba/Toieba/desktop/Toieba.Desktop.csproj]
 /Users/runner/work/Toieba/Toieba/desktop/Program.cs(47,20): warning AVA2003: ApplicationLifetime is cast to 'IClassicDesktopStyleApplicationLifetime' without a type check. The lifetime may be null (designer previewer, unit tests, setup without a lifetime) or of another type (mobile, browser). Use pattern matching and handle the other cases. [/Users/runner/work/Toieba/Toieba/desktop/Toieba.Desktop.csproj]
+/Users/runner/work/Toieba/Toieba/desktop/Program.cs(103,13): warning CA1416: This call site is reachable on all platforms. 'File.SetUnixFileMode(string, UnixFileMode)' is unsupported on: 'windows'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [/Users/runner/work/Toieba/Toieba/desktop/Toieba.Desktop.csproj]
   Toieba.Desktop -> /Users/runner/work/Toieba/Toieba/desktop/bin/Release/net10.0/osx-x64/toieba-app.dll
   Optimizing assemblies for size may change the behavior of the app. Be sure to test after publishing. See: https://aka.ms/dotnet-illink
   Optimizing assemblies for size. This process might take a while.
-  Toieba.Desktop -> /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.OZ8kbnFc66/disk/Toieba app.app/Contents/MacOS/
+  Toieba.Desktop -> /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.K3TmFqL2zM/disk/Toieba app.app/Contents/MacOS/
 created: /Users/runner/work/Toieba/Toieba/macout/toieba-app-mac-x64.dmg
-total 80040
--rw-r--r--@ 1 runner  staff  21628905 Jan  1 14:13 toieba-app-mac-x64.dmg
--rw-r--r--  1 runner  staff  18959308 Jan  1 14:13 toieba-app-mac-x64.zip
+total 79896
+-rw-r--r--@ 1 runner  staff  21628859 Jan  1 14:18 toieba-app-mac-x64.dmg
+-rw-r--r--  1 runner  staff  18959359 Jan  1 14:18 toieba-app-mac-x64.zip
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
 /dev/disk2s1        	Apple_HFS                      	/Volumes/トイエバapp
 total 8
-drwxr-xr-x  4 runner  staff  204 Jan  1 14:13 .
-drwxr-xr-x  4 root    wheel  128 Jan  1 14:14 ..
-lrwxr-xr-x  1 runner  staff   13 Jan  1 14:13 Applications -> /Applications
-drwxr-xr-x  3 runner  staff  102 Jan  1 14:12 Toieba app.app
+drwxr-xr-x  4 runner  staff  204 Jan  1 14:18 .
+drwxr-xr-x  4 root    wheel  128 Jan  1 14:19 ..
+lrwxr-xr-x  1 runner  staff   13 Jan  1 14:18 Applications -> /Applications
+drwxr-xr-x  3 runner  staff  102 Jan  1 14:17 Toieba app.app
 1.0.0
+page 200
 cat: /tmp/note.log: No such file or directory
 No matching processes belonging to you were found
-680, 61, 560, 898
-window 680 61
-cat: /Users/runner/Library/LaunchAgents/*toieba*: No such file or directory
-/Users/runner/Library/LaunchAgents/*toieba*: file does not exist or is not readable or is not a regular file (Error Domain=NSCocoaErrorDomain Code=260 "The file “*toieba*” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Users/runner/Library/LaunchAgents/*toieba*, NSURL=file:///Users/runner/Library/LaunchAgents/*toieba*, NSUnderlyingError=0x6000002a8870 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}})
-1.0.1
-Toieba app.app
-signed-ok
-{
-  "url": "http://127.0.0.1:8099/monooki/toieba/",
-  "hotkey": "Alt+Space",
-  "checkUpdates": false,
-  "searchApps": true,
-  "searchSettings": true,
-  "searchFolders": true,
-  "searchFilesWhileTyping": false,
-  "searchWeb": true,
-  "searchCount": 5,
-  "searchMinChars": 1,
-  "filePrefix": "f",
-  "searchHidden": [],
-  "portablePath": null
-}5374 /Users/runner/Applications/Toieba app.app/Contents/MacOS/toieba-app
-Retired
-localspeechrecognition-2026-12-15-045058.ips
