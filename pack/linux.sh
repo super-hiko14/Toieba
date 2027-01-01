@@ -38,7 +38,7 @@ Section: utils
 Priority: optional
 Homepage: https://super-hiko14.com/monooki/toieba-app/
 Description: Toieba app - one box for answers, apps and files
- Calculate, convert units and currencies, set timers, and open apps,
+ Calculate, convert units, work out dates, set timers, and open apps,
  folders and files from one box you can summon with a key.
 C
 dpkg-deb --root-owner-group -Zxz --build "$work/deb" "$out/toieba-app-linux-$kind.deb"
@@ -59,7 +59,7 @@ License: MIT and OFL-1.1
 URL: https://super-hiko14.com/monooki/toieba-app/
 Requires: libwebkit2gtk-4.1.so.0()(64bit), libgtk-3.so.0()(64bit), libfontconfig.so.1()(64bit)
 %description
-Calculate, convert units and currencies, set timers, and open apps, folders
+Calculate, convert units, work out dates, set timers, and open apps, folders
 and files from one box you can summon with a key.
 %install
 cp -a $root/. %{buildroot}/
