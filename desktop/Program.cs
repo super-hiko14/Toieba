@@ -57,6 +57,8 @@ sealed class DeskApp : Application
                 default: launcher.Show(); break;
             }
         }));
+        // Mac で、もう開いているアプリをもう一度開いたとき (Finder や Launchpad から)
+        if (this.TryGetFeature<IActivatableLifetime>() is { } again) again.Activated += (_, e) => { if (e.Kind == ActivationKind.Reopen) launcher.Show(); };
         _ = launcher.StartAsync();
         if (Program.Args.Contains("--settings")) launcher.OpenSettings();
         base.OnFrameworkInitializationCompleted();

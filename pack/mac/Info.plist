@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>com.super-hiko14.toieba-app</string>
+  <key>CFBundleName</key><string>Toieba app</string>
+  <key>CFBundleDisplayName</key><string>Toieba app</string>
+  <key>CFBundleExecutable</key><string>toieba-app</string>
+  <key>CFBundleIconFile</key><string>icon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleShortVersionString</key><string>VERSION</string>
+  <key>CFBundleVersion</key><string>VERSION</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>ja</string></array>
+  <key>CFBundleAllowMixedLocalizations</key><true/>
+  <key>LSMinimumSystemVersion</key><string>MINIMUM</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>© 2026 Super Hiko14</string>
+  <key>NSDesktopFolderUsageDescription</key><string>To find files in this folder when you search.</string>
+  <key>NSDocumentsFolderUsageDescription</key><string>To find files in this folder when you search.</string>
+  <key>NSDownloadsFolderUsageDescription</key><string>To find files in this folder when you search.</string>
+  <key>NSRemovableVolumesUsageDescription</key><string>To find files on this disk when you search.</string>
+  <key>NSNetworkVolumesUsageDescription</key><string>To find files on this disk when you search.</string>
+</dict></plist>
