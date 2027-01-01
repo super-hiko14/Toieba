@@ -84,8 +84,12 @@ sealed unsafe class MacDesk : IDesk
         Dispatcher.UIThread.Post(() => { if (id != null && actions.Remove(id, out var a)) a?.Invoke(); });
     }
 
-    /// <summary>通知を許可していないとき。時間が来たことだけは、音で知らせる。</summary>
-    static void Simple(Note n) { if (n.Sound) Send(Send(Class("NSSound"), "soundNamed:", ObjC.Str("Glass")), "play"); }
+    /// <summary>このアプリからの通知が使えないとき。Mac に最初から入っているスクリプトの仕組みで出す (押しても何も開かない)。</summary>
+    static void Simple(Note n)
+    {
+        if (n.Sound) Send(Send(Class("NSSound"), "soundNamed:", ObjC.Str("Glass")), "play");
+        try { Process.Start("/usr/bin/osascript", ["-e", "on run a", "-e", "display notification (item 2 of a) with title (item 1 of a)", "-e", "end run", n.Title, n.Text])?.Dispose(); } catch (Exception) { }
+    }
 
     // ===================== 起動時に開始 =====================
     static string AgentFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library/LaunchAgents", Id + ".plist");
