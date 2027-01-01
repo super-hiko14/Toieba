@@ -1,10 +1,6 @@
 # 本物の Mac で、作って、さわって、写す:  mac.sh arm64|x64
 K=$1; O=$PWD/out/mac-$K; rm -rf out/mac-$K; mkdir -p $O; exec > $O/log.txt 2>&1
-perl -pi -e 's/(OnAllowed\(nint block, byte yes, nint error\)) => Dispatcher.UIThread.Post\(\(\) =>/$1 { var why = "allowed " + yes + " " + (error == 0 ? "" : ObjC.Str(Send(error, "description"))) + "\\n"; File.AppendAllText("\/tmp\/note.log", why); Dispatcher.UIThread.Post(() =>/; s/(static void OnShow.*?) => Call\((.*?)\);/$1 { Call($2); File.AppendAllText("\/tmp\/note.log", "shown\\n"); }/' desktop/Mac/MacDesk.cs
-python3 - <<'P'
-p='desktop/Mac/MacDesk.cs';s=open(p).read();i=s.index('OnAllowed(nint block');j=s.index('\n    });',i);s=s[:j]+'\n    }); }'+s[j+len('\n    });'):];open(p,'w').write(s)
-P
-git diff desktop/Mac | head -40
+python3 .test/why.py
 bash pack/mac.sh $K $PWD/macout 2>&1 | grep -v replacing || { echo PACKFAIL; exit 0; }
 # 更新を試すための、1 つ先の版
 sed -i '' 's:<Version>1.0.0<:<Version>1.0.1<:' desktop/Toieba.Desktop.csproj; bash pack/mac.sh $K $PWD/macout2 >/dev/null 2>&1; cp macout2/*.zip .test/page/new.zip
