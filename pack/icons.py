@@ -2,7 +2,7 @@
 """
 元の絵から、3 つの OS とサイトで使うアイコンを全部作る。  (Pillow を使う)
 
-    python3 pack/icons.py [--site ../portfolio] [--mac-back '#DDE5DE'] [--out 試しの置き場所]
+    python3 pack/icons.py [--site ../portfolio] [--mac-back '#FBFAF7'] [--out 試しの置き場所]
 
 元の絵は、リポジトリ直下の PNG。正方形で、背景は透明のまま。
     icon.png        かならず要る。ドット絵なら 16x16 や 32x32 のまま (大きく書き出したものでもよい)、なめらかな絵なら 1024x1024
@@ -47,6 +47,8 @@ class Art:
         if self.dot is None: return self.full.resize((n, n), SOFT)
         k = self.dot.width
         if n % k == 0: return self.dot.resize((n, n), NEAR)
+        # 少しだけ大きい (20px など) ときは、広げるとにじむだけなので、くっきりしたまま真ん中に置く
+        if k < n < k * 1.5: out = Image.new("RGBA", (n, n)); out.alpha_composite(self.dot, ((n - k) // 2,) * 2); return out
         # 割り切れない大きさ: 小さいほうの絵が半分なら、そこから。ちょうど何倍かに広げてから縮めると、にじみが最小になる
         src = self.own[16] if own and 16 in self.own and n < k else self.dot
         m = math.ceil(n / src.width) * 4 * src.width
@@ -112,7 +114,7 @@ def ico(art, path):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--site"); a.add_argument("--mac-back", default="#DDE5DE"); a.add_argument("--out"); a.add_argument("--art"); o = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("--site"); a.add_argument("--mac-back", default="#FBFAF7"); a.add_argument("--out"); a.add_argument("--art"); o = a.parse_args()
     folder = pathlib.Path(o.art) if o.art else root; art = Art(folder)
     base = pathlib.Path(o.out) if o.out else root
     site = (base / "site") if o.out else (pathlib.Path(o.site) if o.site else None)
@@ -126,6 +128,8 @@ def main():
     if site:
         for n in (192, 512): put(art.at(n), site / f"monooki/toieba/icon-{n}.png")
         apple = Image.new("RGBA", (180, 180), "#F1EFEA"); im = art.at(144); apple.alpha_composite(im, (18, 18)); put(apple.convert("RGB"), site / "monooki/toieba/icon-180.png")
+        # Android のホーム画面用。丸などに切られても欠けないように、まわりを空ける
+        mask = Image.new("RGBA", (512, 512), o.mac_back); im = art.at(320); mask.alpha_composite(im, (96, 96)); put(mask.convert("RGB"), site / "monooki/toieba/icon-maskable-512.png")
         for d in ("toieba-app", "toieba-windows"): put(art.at(128), site / f"monooki/{d}/icon.png")
 
 
