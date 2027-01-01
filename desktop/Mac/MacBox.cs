@@ -72,7 +72,9 @@ sealed unsafe class MacBox : IBox
         Send(view, "setUIDelegate:", helper);
         if (Program.Settings.DevTools && Can(view, "setInspectable:")) Send(view, "setInspectable:", 1);
         Send(content, "addSubview:", view);
-        SetLook("#21201D", "#3A3832", true);
+        // ページが読み込まれて色を知らせてくるまで。Mac の明るさに合わせておく
+        bool dark = Avalonia.Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        SetLook(dark ? "#21201D" : "#FBFAF7", dark ? "#3A3832" : "#E4DED4", dark);
     }
 
     // ===================== 出し入れ =====================

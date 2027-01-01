@@ -1,4 +1,4 @@
-# v1.2.0 のようなタグを push すると、Toieba.exe をビルドして Releases に載せる
+# v1.0.0 のようなタグを push すると、Windows・Mac・Linux 用を作って Releases に載せる
 name: Release
 
 on:
@@ -8,57 +8,62 @@ on:
 permissions:
   contents: write
 
+env: { AVALONIA_TELEMETRY_OPTOUT: '1', DOTNET_CLI_TELEMETRY_OPTOUT: '1' }
+
 jobs:
-  release:
-    runs-on: windows-latest
+  windows:
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Check the version matches the tag
-        shell: pwsh
+        with: { dotnet-version: '10.0.x' }
+      - name: Check the versions match the tag
+        shell: bash
         run: |
-          $tag = "${{ github.ref_name }}".TrimStart('v')
-          $ver = [regex]::Match([IO.File]::ReadAllText("$PWD/src/Toieba.csproj"), '<Version>([^<]+)</Version>').Groups[1].Value
-          if ($tag -ne $ver) { throw "Tag v$tag does not match <Version>$ver</Version> in src/Toieba.csproj" }
+          for f in src/Toieba.csproj desktop/Toieba.Desktop.csproj; do
+            v=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' $f)
+            [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "$GITHUB_REF_NAME does not match <Version>$v</Version> in $f"; exit 1; }
+          done
+      - run: dotnet publish src -c Release -o build
+      - shell: bash
+        run: mkdir dist && cp build/Toieba.exe dist/toieba-app-windows.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist }
 
-      - name: Build
-        run: dotnet publish src -c Release -o dist
+  mac:
+    runs-on: macos-15
+    strategy: { matrix: { kind: [arm64, x64] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: pack/mac.sh ${{ matrix.kind }} dist
+      - uses: actions/upload-artifact@v4
+        with: { name: 'mac-${{ matrix.kind }}', path: dist }
 
-      - name: Checksum
-        id: sum
-        shell: pwsh
-        run: |
-          $hash = (Get-FileHash dist/Toieba.exe -Algorithm SHA256).Hash.ToLower()
-          "sha256=$hash" >> $env:GITHUB_OUTPUT
+  linux:
+    runs-on: ubuntu-24.04
+    strategy: { matrix: { kind: [arm64, x64] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq rpm imagemagick
+      - run: pack/linux.sh ${{ matrix.kind }} dist
+      - uses: actions/upload-artifact@v4
+        with: { name: 'linux-${{ matrix.kind }}', path: dist }
 
-      - name: Publish the release
-        uses: softprops/action-gh-release@v2
+  release:
+    needs: [windows, mac, linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      # version.json はダウンロードページに置くもの (アプリが更新を確認するときに読む)
+      - run: python3 pack/version.py "$GITHUB_REF_NAME" dist && ls -l dist && cat dist/version.json
+      - uses: softprops/action-gh-release@v2
         with:
-          files: dist/Toieba.exe
-          generate_release_notes: false
-          body: |
-            場所を決めてファイルを探せるようになりました。
-
-            ### 変わったこと
-            - 「path=C:\フォルダ 言葉」と打つと、そのフォルダの中 (下の階層も) のファイルを探します。途中まで打つと続きの候補が出ます
-            - アプリを探したとき、アイコンが大きく、くっきり出ます
-            - しまうときに、一瞬だけ枠線が残るちらつきを直しました
-
-            ### 1.3.1 のあとに、画面のほうに入ったもの
-            アプリを更新していなくても使えます。
-            - 「3割引」や「15% off」だけ打つと、何倍になるかを出す
-            - 「5000円3割引」のように続けて打つと違う答えになっていたのを直した
-            - 答えの左のドット絵が、テーマカラーに合わせて変わる
-            - アプリやファイルの候補のカードが低くなって、窓が小さくおさまる
-
-            ### ダウンロード
-            下の **Toieba.exe** を開いて「インストール」を押してください。もう入れている人は、設定の「更新を確認」から更新できます。Windows 10 / 11(64 ビット)用です。
-            「Windows によって PC が保護されました」と出たら、「詳細情報」→「実行」を押してください。
-
-            細かい変更は CHANGELOG にあります。
-
-            SHA-256: ${{ steps.sum.outputs.sha256 }}
+          name: トイエバapp ${{ github.ref_name }}
+          files: dist/*
+          body_path: pack/notes.md
