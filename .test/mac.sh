@@ -19,7 +19,7 @@ k 'keystroke "a" using command down'; k 'keystroke "gomibako"'; sleep 1.5; s 4tr
 k 'keystroke "a" using command down'; k 'keystroke "timer 2s"'; sleep .7; k 'keystroke return'; sleep 1.5; s 6timer; sleep 2; s 7timer; cat /tmp/note.log; log show --last 1m --predicate 'process == "usernoted" OR process == "NotificationCenter"' --style compact | grep -i toieba | head; pgrep -fl toieba-app
 k 'key code 53'; k 'key code 53'; k 'key code 53'; sleep .6
 k 'keystroke space using option down'; sleep .8; k 'keystroke "textedit"'; sleep 1.2; k 'keystroke return'; sleep 3; s 8opened; pgrep -l TextEdit; killall TextEdit
-"$BIN" --settings & sleep 1; sleep 3; s 9settings
+hdiutil attach macout/toieba-app-mac-$K.dmg | tail -1; sleep 3; open "/Volumes/トイエバapp"; sleep 3; s i-dmg; open $HOME/Applications; sleep 3; s j-apps; "$BIN" --settings & sleep 1; sleep 3; s 9settings
 # 起動時に開始、更新
 osascript -e 'tell application "System Events" to tell process "toieba-app" to get {position, size} of window 1'
 cat > /tmp/c.swift <<'S'

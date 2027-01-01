@@ -49,6 +49,15 @@ state(); ImageGrab.grab().save(out+'/4new.png'); P('count kept',cfg().get('searc
 key('alt','space'); time.sleep(1); key('alt','space'); time.sleep(1.5); burst('12*34'); time.sleep(1.5); ImageGrab.grab().save(out+'/5calc.png'); key('ctrl','a'); burst('notepad'); time.sleep(2); ImageGrab.grab().save(out+'/6app.png')
 key('ctrl','a'); burst('path=C:\\Windows\\'); time.sleep(2); ImageGrab.grab().save(out+'/7path.png')
 P(mem()); P(subprocess.run(['tasklist','/fi','imagename eq Toieba.exe'],capture_output=True,text=True).stdout)
+# アイコンの見え方: タスクバー、トレイ、スタートメニューのフォルダ、インストール先
+subprocess.run(['powershell','-c',"Get-ChildItem 'HKCU:\\Control Panel\\NotifyIconSettings' -EA 0 | %{ Set-ItemProperty $_.PSPath IsPromoted 1 -Type DWord }; Stop-Process -Name explorer -Force"],capture_output=True); time.sleep(8)
+for light in (1,0):
+    subprocess.run(['reg','add',r'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize','/v','SystemUsesLightTheme','/t','REG_DWORD','/d',str(light),'/f'],capture_output=True); theme(light)
+    subprocess.run(['powershell','-c',"Stop-Process -Name explorer -Force"],capture_output=True); time.sleep(6)
+    subprocess.Popen([ins+'\\Toieba.exe','--settings']); time.sleep(4)
+    subprocess.Popen(['explorer',menu]); time.sleep(4)
+    subprocess.run(['powershell','-c',"$w=(New-Object -ComObject Shell.Application).Windows(); foreach($x in $w){ $x.Document.CurrentViewMode=1; $x.Document.IconSize=96; $x.Left=900; $x.Top=60; $x.Width=900; $x.Height=700 }"],capture_output=True); time.sleep(2)
+    ImageGrab.grab().save(out+('/a-light.png' if light else '/a-dark.png'))
 # もう一度開くと「入れ直す」
 start(new); h=until(lambda:find('セットアップ') or find(' Setup'),25); time.sleep(1.5); shot(h,'8again'); key('esc'); time.sleep(1)
 subprocess.Popen([ins+'\\Toieba.exe','--uninstall']); time.sleep(3); ImageGrab.grab().save(out+'/9uninstall.png')
