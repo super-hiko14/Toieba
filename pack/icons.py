@@ -5,12 +5,12 @@
     python3 pack/icons.py [--site ../portfolio] [--mac-back '#FBFAF7'] [--out 試しの置き場所]
 
 元の絵は、リポジトリ直下の PNG。正方形で、背景は透明のまま。
-    icon.png        かならず要る。ドット絵なら 16x16 や 32x32 のまま (大きく書き出したものでもよい)、なめらかな絵なら 1024x1024
+    icon.png        かならず要る。ドット絵なら 1 マス 1 ピクセルのまま。まわりの空きは勝手に取る (大きく書き出したものでもよい)、なめらかな絵なら 1024x1024
     icon_16_16.png  あれば 16px にそのまま使う (トレイやブラウザのタブ用)。ほかに icon_24_24.png、icon_32_32.png なども置ける
     icon_mono.png   あれば Mac のメニューバーに使う 1 色の絵。なければ、絵の濃いところから作る
 """
 import argparse, io, math, pathlib, struct
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 
 root = pathlib.Path(__file__).resolve().parents[1]
 NEAR, SOFT = Image.Resampling.NEAREST, Image.Resampling.LANCZOS
@@ -19,7 +19,7 @@ NEAR, SOFT = Image.Resampling.NEAREST, Image.Resampling.LANCZOS
 def dots(im):
     """ドット絵なら、1 マス 1 ピクセルに戻した絵。なめらかな絵なら None。"""
     if im.width <= 64: return im
-    for n in (16, 20, 24, 32, 40, 48, 64):
+    for n in (16, 18, 20, 24, 32, 40, 48, 64):
         small = im.resize((n, n), NEAR)
         back = small.resize(im.size, NEAR)
         # 割り切れない大きさで書き出した絵は、マスの境目が 1 ピクセルずれることがある。そのくらいは同じとみなす
@@ -34,6 +34,9 @@ class Art:
         self.full = Image.open(folder / "icon.png").convert("RGBA")
         if self.full.width != self.full.height: raise SystemExit(f"icon.png が正方形ではありません: {self.full.size}")
         self.dot = dots(self.full)
+        if self.dot and (box := self.dot.getbbox()):   # まわりの空いたマスは取る (そのままだと、小さい場所でよけいに小さくなる)
+            w, h = box[2] - box[0], box[3] - box[1]; n = max(w, h); x, y = box[0] - (n - w) // 2, box[1] - (n - h) // 2
+            self.dot = self.dot.crop((x, y, x + n, y + n)); self.full = self.dot.resize((n * 32, n * 32), NEAR)
         if self.dot is None and self.full.width < 512: raise SystemExit(f"なめらかな絵は 1024x1024 でください (いまは {self.full.width})")
         self.own = {}
         for p in folder.glob("icon_*_*.png"):
@@ -85,7 +88,11 @@ def mac(art, back):
         im = art.at(art.dot.width * round(900 / art.dot.width) if art.dot else 860, own=False)
         layer = Image.new("RGBA", out.size); layer.alpha_composite(im, ((1024 - im.width) // 2,) * 2)
         out.paste(layer, (0, 0), ImageChops.multiply(mask, layer.getchannel("A"))); return out
-    out.paste(Image.new("RGBA", out.size, back), (0, 0), mask)
+    # 白い窓の上でも台の形がわかるように、Mac のほかのアイコンと同じうすい影と、ふちの線を付ける
+    shade = Image.new("L", out.size, 0); shade.paste(mask, (0, 12)); shade = shade.filter(ImageFilter.GaussianBlur(14)).point([v * 30 // 100 for v in range(256)])
+    out.putalpha(shade)
+    out.paste(Image.new("RGBA", out.size, tuple(v * 90 // 100 for v in ImageColor.getrgb(back)) + (255,)), (0, 0), mask)
+    inner = squircle(1024, 105); out.paste(Image.new("RGBA", out.size, back), (0, 0), inner)
     im = art.at(art.dot.width * max(1, int(672 / art.dot.width)) if art.dot else 620, own=False)
     box = im.getbbox(); im = im.crop(box)
     out.alpha_composite(im, ((1024 - im.width) // 2, (1024 - im.height) // 2)); return out
