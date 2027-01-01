@@ -1,16 +1,17 @@
-new settings visible 8.93 s
-new settings visible 1.92 s
-new settings visible 1.92 s
-new mem with settings 40 MB app, 105 MB webview x6
-size 3678947 26510914
+new settings visible 4.82 s
+new settings visible 0.9 s
+new settings visible 0.96 s
+new mem with settings 40 MB app, 106 MB webview x6
+size 3678947 26515010
 small (272, 74, 1008, 672)
 OK Ctrl+Shift+K に変わる
 OK Esc でやめても窓は残る
-NG Alt+Space も受け取れる
+OK Alt+Space も受け取れる
 OK アプリ off / ファイル on
 OK 候補の数 8 / 3文字目から
-NG 合図
+OK 合図
 OK 更新を知らせない
+OK 見た目と言語で入力欄が出る
 UIA
 ControlType.ListItem | 一般 | 
 ControlType.ListItem | 検索 | 
@@ -31,6 +32,6 @@ ControlType.Edit | ファイルだけを探す合図 |
 ControlType.Button | よく開くものの記録を消す | 
 ControlType.Button | 出さないようにした候補を戻す | 
 
-NG Esc で閉じる
+OK Esc で閉じる
 OK 閉じたあと Alt+Space で入力欄
-OK 終わる 0.8s
+OK 終わる 0.5s
