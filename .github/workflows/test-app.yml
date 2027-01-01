@@ -10,19 +10,19 @@ jobs:
   windows:
     runs-on: windows-2025
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { plan: ['1', '2'] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '10.0.x' }
       - run: dotnet publish src -c Release -o dist
       - run: dotnet build .test/hook -c Release -o hook
-      - run: pip install pillow
-      - run: python .test/plans.py ${{ matrix.plan }}
+      - shell: bash
+        run: pip install pillow; mkdir -p old; curl -sSL -o old/Toieba.exe https://github.com/super-hiko14/toieba/releases/download/v1.4.0/Toieba.exe
+      - run: python .test/plans.py
         env: { PYTHONUTF8: '1' }
       - if: always()
         shell: bash
-        run: bash .test/push.sh plan${{ matrix.plan }}
+        run: bash .test/push.sh one
   mac:
     runs-on: macos-15
     timeout-minutes: 15
@@ -33,4 +33,4 @@ jobs:
       - run: dotnet publish ui/Preview -c Release -r osx-arm64 --self-contained -o macpub
       - run: bash .test/mac.sh
       - if: always()
-        run: bash .test/push.sh mac2
+        run: bash .test/push.sh mac3
