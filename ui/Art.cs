@@ -12,6 +12,13 @@ public sealed class Art : Control
     public static readonly StyledProperty<string> NameOfArtProperty = AvaloniaProperty.Register<Art, string>(nameof(NameOfArt), "");
     public string NameOfArt { get => GetValue(NameOfArtProperty); set => SetValue(NameOfArtProperty, value); }
 
+    /// <summary>何倍で見せるか (1 = 32×24)。</summary>
+    public static readonly StyledProperty<double> ZoomedProperty = AvaloniaProperty.Register<Art, double>(nameof(Zoomed), 1);
+    public double Zoomed { get => GetValue(ZoomedProperty); set => SetValue(ZoomedProperty, value); }
+    /// <summary>色を抜いて、形だけにする (使わないもの)。</summary>
+    public static readonly StyledProperty<bool> FadedProperty = AvaloniaProperty.Register<Art, bool>(nameof(Faded));
+    public bool Faded { get => GetValue(FadedProperty); set => SetValue(FadedProperty, value); }
+
     const int W = 32, H = 24, Zoom = 8;
     static readonly Lazy<Dictionary<string, string>> Lines = new(() =>
     {
@@ -30,28 +37,33 @@ public sealed class Art : Control
         Cache.Clear();
     }
 
-    static Art() => AffectsRender<Art>(NameOfArtProperty);
-    protected override Size MeasureOverride(Size availableSize) => new(W, H);
+    static Art() { AffectsRender<Art>(NameOfArtProperty, FadedProperty); AffectsMeasure<Art>(ZoomedProperty); }
+    protected override Size MeasureOverride(Size availableSize) => new(W * Zoomed, H * Zoomed);
 
     public override void Render(DrawingContext g)
     {
-        if (Get(NameOfArt) is not { } bmp) return;
+        if (Get(NameOfArt, Faded) is not { } bmp) return;
         // 1 ドットを画面の点にそろえる。1.5 倍などのきりの悪い大きさでは、大きく描いたものをなめらかに縮める
-        double s = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        double s = (TopLevel.GetTopLevel(this)?.RenderScaling ?? 1) * Zoomed;
         var mode = Math.Abs(s - Math.Round(s)) < .01 ? BitmapInterpolationMode.None : BitmapInterpolationMode.HighQuality;
         using (g.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = mode }))
-            g.DrawImage(bmp, new Rect(0, 0, W * Zoom, H * Zoom), new Rect(0, 0, W, H));
+            g.DrawImage(bmp, new Rect(0, 0, W * Zoom, H * Zoom), new Rect(0, 0, W * Zoomed, H * Zoomed));
     }
 
-    static unsafe WriteableBitmap? Get(string name)
+    static unsafe WriteableBitmap? Get(string name, bool faded)
     {
-        if (Cache.TryGetValue(name, out var hit)) return hit;
+        if (Cache.TryGetValue(name + faded, out var hit)) return hit;
         if (!Lines.Value.TryGetValue(name, out var line)) return null;
         var px = new uint[W * H];
         foreach (var r in line.Split(';'))
         {
             var a = r.Split(',');
             var c = a[0][0] == '#' ? Color.Parse(a[0]) : inks[a[0]];
+            if (faded)   // 明るさの差だけを残した、うすい灰色
+            {
+                byte v = (byte)(150 + (c.R * 3 + c.G * 6 + c.B) / 10 * 60 / 255);
+                c = Color.FromRgb(v, (byte)(v - 3), (byte)(v - 9));
+            }
             int x = int.Parse(a[1]), y = int.Parse(a[2]), w = int.Parse(a[3]), h = int.Parse(a[4]);
             for (int j = y; j < Math.Min(y + h, H); j++)
                 for (int i = x; i < Math.Min(x + w, W); i++) px[j * W + i] = c.ToUInt32();
@@ -63,7 +75,7 @@ public sealed class Art : Control
                 var row = (uint*)((byte*)f.Address + y * f.RowBytes);
                 for (int x = 0; x < W * Zoom; x++) row[x] = px[y / Zoom * W + x / Zoom];
             }
-        return Cache[name] = bmp;
+        return Cache[name + faded] = bmp;
     }
 }
 

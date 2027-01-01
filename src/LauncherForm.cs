@@ -36,7 +36,7 @@ sealed class LauncherForm : Form
     bool hotkeySuspended;               // 設定画面でキーを入力している間は外しておく
     public string? ActiveHotkey => activeHotkey;
     Action? balloonAction;              // 通知をクリックしたときにすること (なければ入力欄を出す)
-    Ui.SettingsWindow? settings;
+    Ui.SettingsBase? settings;
     public bool? PageDark { get; private set; }   // ページがまだ知らせてこないうちは null
     public string PageAccent { get; private set; } = "#95af9d";
     Version? notifiedVersion;

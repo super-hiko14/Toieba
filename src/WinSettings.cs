@@ -9,7 +9,7 @@ using Toieba.Ui;
 namespace Toieba;
 
 /// <summary>
-/// 設定画面 (ui フォルダの SettingsWindow) と、この本体のあいだをつなぐ。
+/// 設定画面 (ui フォルダ) と、この本体のあいだをつなぐ。
 /// 画面は 3 つの OS で同じものを使い、Windows でしかできないこと (キーの登録・レジストリなど) はここが受け持つ。
 /// </summary>
 sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
@@ -25,10 +25,11 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
         AppBuilder.Configure<App>().With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] }).UseWin32().UseSkia().UseHarfBuzz().SetupWithoutStarting();
     }
 
-    public static SettingsWindow Create(LauncherForm launcher, AppSettings cfg)
+    public static SettingsBase Create(LauncherForm launcher, AppSettings cfg)
     {
         Start();
-        var w = new SettingsWindow(new WinSettings(launcher, cfg));
+        var host = new WinSettings(launcher, cfg);
+        SettingsBase w = Environment.GetEnvironmentVariable("TOIEBA_PLAN") == "2" ? new WordsWindow(host) : new DeskWindow(host);   // 見比べる間だけ
         var keys = new KeyFilter(w);
         global::System.Windows.Forms.Application.AddMessageFilter(keys);
         w.Closed += (_, _) => global::System.Windows.Forms.Application.RemoveMessageFilter(keys);
@@ -55,7 +56,7 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
     /// WinForms の繰り返し処理は、自分の部品ではない窓への Enter・Esc・Tab・矢印を、昔ながらのダイアログのキーとして食べてしまう。
     /// 設定画面へのキーは、その前にそのまま渡す。
     /// </summary>
-    sealed class KeyFilter(SettingsWindow w) : IMessageFilter
+    sealed class KeyFilter(SettingsBase w) : IMessageFilter
     {
         public bool PreFilterMessage(ref Message m)
         {
@@ -72,15 +73,17 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
         [DllImport("user32.dll")] static extern nint DispatchMessageW(ref MSG m);
     }
 
-    static nint Handle(SettingsWindow w) => w.TryGetPlatformHandle()?.Handle ?? 0;
+    static nint Handle(SettingsBase w) => w.TryGetPlatformHandle()?.Handle ?? 0;
 
     /// <summary>窓の帯を、中の地の色にそろえる (Windows 11)。</summary>
-    static void Caption(SettingsWindow w)
+    static void Caption(SettingsBase w)
     {
         if (Handle(w) is not (not 0 and var h)) return;
         bool dark = w.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        var ground = (w.Background as Avalonia.Media.ISolidColorBrush)?.Color ?? default;
+        var back = Color.FromArgb(ground.R, ground.G, ground.B);
         Native.SetFrame(h, dark ? Color.FromArgb(0x35, 0x33, 0x2E) : Color.FromArgb(0xD8, 0xD3, 0xC8), dark);
-        Native.SetCaption(h, dark ? Color.FromArgb(0x17, 0x16, 0x14) : Color.FromArgb(0xF1, 0xEF, 0xEA), dark ? Color.FromArgb(0xA3, 0x9E, 0x93) : Color.FromArgb(0x71, 0x6C, 0x62));
+        Native.SetCaption(h, back, dark ? Color.FromArgb(0xA3, 0x9E, 0x93) : Color.FromArgb(0x5A, 0x57, 0x4F));
     }
 
     public System3 System => System3.Windows;

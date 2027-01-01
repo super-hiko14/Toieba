@@ -12,8 +12,7 @@ sealed class PreviewApp : Application
     {
         if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime d) return;
         var a = d.Args ?? [];
-        var w = new SettingsWindow(new Sample(a));
-        if (a.FirstOrDefault(x => x.StartsWith("tab=")) is { } t) w.ShowTab(int.Parse(t[4..]));
+        SettingsBase w = a.Contains("plan=2") ? new WordsWindow(new Sample(a)) : new DeskWindow(new Sample(a));
         if (a.Contains("found")) w.SetFound(new UpdateInfo("1.1.0", "タイマーを止めたり、続きから動かしたりできるようになりました。"));
         d.MainWindow = w;
         base.OnFrameworkInitializationCompleted();
