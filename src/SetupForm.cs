@@ -16,9 +16,10 @@ sealed class SetupForm : Form
     public SetupForm()
     {
         var installed = Installer.InstalledVersion();
-        bool update = installed != null, again = update && installed! >= Product.Version;
+        // 名前が変わる前の版は、番号が大きくても「入れ替える」
+        bool old = Installer.IsOldProduct(), update = installed != null, again = update && !old && installed! >= Product.Version;
 
-        Text = T("トイエバ セットアップ", "Toieba Setup");
+        Text = Product.Name + T(" セットアップ", " Setup");
         Font = new Font("Yu Gothic UI", 9.75f);
         AutoScaleMode = AutoScaleMode.Dpi;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -39,7 +40,7 @@ sealed class SetupForm : Form
             Size = new Size(48, 48), Margin = new Padding(0, 0, 14, 0),
         };
         var names = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, Margin = Padding.Empty, Anchor = AnchorStyles.Left };
-        names.Controls.Add(new Label { Text = "トイエバ", AutoSize = true, Font = new Font("Yu Gothic UI Semibold", 16f), Margin = Padding.Empty });
+        names.Controls.Add(new Label { Text = Product.Name, AutoSize = true, Font = new Font("Yu Gothic UI Semibold", 16f), Margin = Padding.Empty });
         names.Controls.Add(new Label
         {
             Text = T("打てば返る万能ボックス", "Type it, get it") + $"  ·  v{Product.VersionText}",
@@ -59,7 +60,9 @@ sealed class SetupForm : Form
         if (installed != null)
             col.Controls.Add(new Label
             {
-                Text = again
+                Text = old
+                    ? T("いま入っている「トイエバ for Windows」を、新しい「トイエバapp」に入れ替えます。設定やデータはそのまま残ります。", "Toieba for Windows will be replaced by the new Toieba app. Your settings and data are kept.")
+                    : again
                     ? (installed > Product.Version
                         ? T($"このパソコンにはもっと新しい v{installed.ToString(3)} が入っています。入れ直すと v{Product.VersionText} に戻ります。", $"A newer version (v{installed.ToString(3)}) is installed. Reinstalling goes back to v{Product.VersionText}.")
                         : T($"このパソコンにはすでに v{installed.ToString(3)} が入っています。設定やデータを残したまま入れ直せます。", $"v{installed.ToString(3)} is already installed. You can reinstall it and keep your settings and data."))
@@ -91,7 +94,7 @@ sealed class SetupForm : Form
         var portable = new LinkLabel { Text = T("インストールせずに使う", "Use without installing"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = Padding.Empty };
         portable.LinkClicked += (_, _) => UsePortable();
         var buttons = new FlowLayoutPanel { AutoSize = true, Margin = Padding.Empty, WrapContents = false };
-        installBtn = new Button { Text = again ? T("入れ直す", "Reinstall") : update ? T("更新する", "Update") : T("インストール", "Install"), AutoSize = true, MinimumSize = new Size(110, 32), Margin = new Padding(8, 0, 0, 0) };
+        installBtn = new Button { Text = old ? T("入れ替える", "Replace") : again ? T("入れ直す", "Reinstall") : update ? T("更新する", "Update") : T("インストール", "Install"), AutoSize = true, MinimumSize = new Size(110, 32), Margin = new Padding(8, 0, 0, 0) };
         var cancel = new Button { Text = T("キャンセル", "Cancel"), AutoSize = true, MinimumSize = new Size(90, 32), DialogResult = DialogResult.Cancel, Margin = new Padding(8, 0, 0, 0) };
         installBtn.Click += (_, _) => DoInstall();
         buttons.Controls.Add(installBtn);

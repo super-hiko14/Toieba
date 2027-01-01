@@ -62,7 +62,7 @@ sealed class LauncherForm : Form
         search = new Search(ja, cfg);
         finder = new Finder(search, cfg, Post);
         baseUri = new Uri(cfg.Url);
-        Text = "トイエバ";
+        Text = Product.Name;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         TopMost = true;
@@ -74,7 +74,7 @@ sealed class LauncherForm : Form
         Place(Screen.PrimaryScreen!);
 
         tray.Icon = AppIcon.Sized(SystemInformation.SmallIconSize);   // 16x16 (100% のとき) は専用に描いた絵
-        tray.Text = "トイエバ";
+        tray.Text = Product.Name;
         tray.ContextMenuStrip = BuildMenu();
         tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left && Environment.TickCount64 - hiddenAtTick > 250) ShowLauncher(); };
         tray.BalloonTipClicked += (_, _) => { var a = balloonAction ?? ShowLauncher; balloonAction = null; a(); };
@@ -137,7 +137,7 @@ sealed class LauncherForm : Form
     void HotkeyChanged()
     {
         if (openItem != null) openItem.Text = T("開く", "Open") + (activeHotkey != null ? $"  ({activeHotkey})" : "");
-        tray.Text = "トイエバ" + (activeHotkey != null ? $" ({activeHotkey})" : "");
+        tray.Text = Product.Name + (activeHotkey != null ? $" ({activeHotkey})" : "");
         if (pageReady) PostHello();
     }
 
@@ -201,7 +201,7 @@ sealed class LauncherForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(T("WebView2 ランタイムを起動できませんでした。\n", "Could not start the WebView2 runtime.\n") + ex.Message, "トイエバ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(T("WebView2 ランタイムを起動できませんでした。\n", "Could not start the WebView2 runtime.\n") + ex.Message, Product.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
             ExitApp();
             return;
         }
@@ -247,15 +247,15 @@ sealed class LauncherForm : Form
         };
 
         if (cfg.Welcome)
-            Balloon(T($"トイエバを開始しました。{activeHotkey ?? "トレイのアイコン"} でいつでも呼び出せます。設定や終了はトレイのアイコンから。",
-                      $"Toieba is running. Summon it anytime with {activeHotkey ?? "the tray icon"}. Settings and Quit are in the tray icon."), ToolTipIcon.Info);
+            Balloon(T($"{Product.Name}を開始しました。{activeHotkey ?? "トレイのアイコン"} でいつでも呼び出せます。設定や終了はトレイのアイコンから。",
+                      $"{Product.Name} is running. Summon it anytime with {activeHotkey ?? "the tray icon"}. Settings and Quit are in the tray icon."), ToolTipIcon.Info);
         else if (activeHotkey == null)
-            tray.ShowBalloonTip(8000, "トイエバ",
+            tray.ShowBalloonTip(8000, Product.Name,
                 T($"{cfg.Hotkey} を登録できませんでした (ほかのアプリが使用中)。トレイのアイコンから開けます。キーはトレイの「設定」で変えられます。",
                   $"Could not register {cfg.Hotkey} (another app is using it). Open Toieba from the tray icon, or change the key in Settings."),
                 ToolTipIcon.Warning);
         else if (!string.Equals(activeHotkey, cfg.Hotkey, StringComparison.OrdinalIgnoreCase))
-            tray.ShowBalloonTip(8000, "トイエバ",
+            tray.ShowBalloonTip(8000, Product.Name,
                 T($"{cfg.Hotkey} はほかのアプリが使っているので、{activeHotkey} で呼び出せるようにしました。",
                   $"{cfg.Hotkey} is used by another app, so Toieba opens with {activeHotkey} instead."),
                 ToolTipIcon.Info);
@@ -498,7 +498,7 @@ sealed class LauncherForm : Form
     void Balloon(string text, ToolTipIcon icon, Action? onClick = null, int ms = 8000)
     {
         balloonAction = onClick;
-        tray.ShowBalloonTip(ms, "トイエバ", text, icon);
+        tray.ShowBalloonTip(ms, Product.Name, text, icon);
     }
 
     // ===================== 更新の確認 =====================

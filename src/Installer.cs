@@ -17,7 +17,9 @@ static class Installer
 
     public static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Toieba");
     public static string InstalledExe => Path.Combine(InstallDir, "Toieba.exe");
-    static string ShortcutPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "トイエバ.lnk");
+    static string ShortcutPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Product.Name + ".lnk");
+    /// <summary>ほかの名前で作ったかもしれないショートカット: 「トイエバ for Windows」(1.4 まで) のときのものと、別の言語の Windows だったときのもの。</summary>
+    static IEnumerable<string> OtherShortcuts => new[] { "トイエバ", "トイエバapp", "Toieba app" }.Where(n => n != Product.Name).Select(n => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), n + ".lnk"));
 
     public static string CurrentExe => Environment.ProcessPath ?? Application.ExecutablePath;
     public static bool IsRunningInstalled => SamePath(CurrentExe, InstalledExe);
@@ -38,6 +40,13 @@ static class Installer
     {
         try { return IsInstalled && Version.TryParse(FileVersionInfo.GetVersionInfo(InstalledExe).FileVersion, out var v) ? v : null; }
         catch (Exception) { return null; }
+    }
+
+    /// <summary>名前が変わる前の「トイエバ for Windows」が入っているか。番号は 1.4 まで進んでいたが、いまのトイエバapp より古い。</summary>
+    public static bool IsOldProduct()
+    {
+        try { return IsInstalled && FileVersionInfo.GetVersionInfo(InstalledExe).ProductName != "トイエバapp";   // Toieba.csproj の <Product> }
+        catch (Exception) { return false; }
     }
 
     // ===================== 起動時に開始 =====================
@@ -112,6 +121,7 @@ static class Installer
 
             if (startMenu) CreateShortcut(ShortcutPath, InstalledExe);
             else if (File.Exists(ShortcutPath)) File.Delete(ShortcutPath);
+            foreach (var other in OtherShortcuts) File.Delete(other);   // なければ何もしない
             SetAutoStart(autoStart, InstalledExe);
             WriteUninstallEntry();
 
@@ -126,7 +136,7 @@ static class Installer
     static void WriteUninstallEntry()
     {
         using var k = Registry.CurrentUser.CreateSubKey(UninstallKey);
-        k.SetValue("DisplayName", "トイエバ");
+        k.SetValue("DisplayName", Product.Name);
         k.SetValue("DisplayVersion", Product.VersionText);
         k.SetValue("Publisher", Product.Publisher);
         k.SetValue("DisplayIcon", InstalledExe + ",0");
@@ -174,9 +184,9 @@ static class Installer
         var yes = new TaskDialogButton(T("アンインストール", "Uninstall"));
         var page = new TaskDialogPage
         {
-            Caption = "トイエバ",
-            Heading = T("トイエバをアンインストールしますか?", "Uninstall Toieba?"),
-            Text = T("このパソコンからトイエバを削除します。", "Toieba will be removed from this PC."),
+            Caption = Product.Name,
+            Heading = T($"{Product.Name}をアンインストールしますか?", $"Uninstall {Product.Name}?"),
+            Text = T($"このパソコンから{Product.Name}を削除します。", $"{Product.Name} will be removed from this PC."),
             Icon = TaskDialogIcon.Warning,
             Verification = removeData,
             Buttons = { yes, TaskDialogButton.Cancel },
@@ -191,7 +201,7 @@ static class Installer
         bool ja = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
         string T(string j, string e) => ja ? j : e;
         StopRunning();
-        try { if (File.Exists(ShortcutPath)) File.Delete(ShortcutPath); } catch (Exception) { }
+        foreach (var lnk in OtherShortcuts.Append(ShortcutPath)) try { if (File.Exists(lnk)) File.Delete(lnk); } catch (Exception) { }
         // 起動時の登録は、インストール先を指しているときだけ消す (別の場所の exe を登録していたらそのまま)
         try
         {
@@ -205,8 +215,8 @@ static class Installer
         if (removeData) dirs.AddRange([AppSettings.DataDir, Path.GetDirectoryName(AppSettings.ConfigPath)!]);
         if (!quiet) TaskDialog.ShowDialog(new TaskDialogPage
         {
-            Caption = "トイエバ",
-            Heading = T("アンインストールしました", "Toieba was uninstalled"),
+            Caption = Product.Name,
+            Heading = T("アンインストールしました", $"{Product.Name} was uninstalled"),
             Text = T("使ってくれてありがとうございました。", "Thanks for using Toieba."),
             Icon = TaskDialogIcon.Information,
             Buttons = { TaskDialogButton.OK },
