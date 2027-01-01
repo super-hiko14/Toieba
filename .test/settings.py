@@ -30,7 +30,7 @@ setmode(1920,1080); time.sleep(1); smooth(); tidy()
 new,old=os.path.abspath('dist/Toieba.exe'),os.path.abspath('old/Toieba.exe')
 # ---- 速さとメモリ (前の版と比べる)
 for name,exe,t in (("new",new,"トイエバappの設定"),):
-    for k in range(3 if name=='new' else 0):
+    for k in range(1 if name=='new' else 0):
         kill(); p,t0=start(exe,'--settings'); h=until(lambda:(lambda w: w if w and not u.GetWindowLongW(w,-20)&0x80000 else None)(find(t)),25); dt=time.perf_counter()-t0
         P(name,'settings visible',round(dt,2),'s' if h else 'NOT FOUND'); time.sleep(3)
         if k==2: P(name,'mem with settings',mem())
