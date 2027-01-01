@@ -11,7 +11,7 @@ public sealed class Words(ISettingsHost h)
     string L(string ja, string en) => h.Japanese ? ja : en;
     public string Title => L(h.AppName + "の設定", h.AppName + " settings");
     public string General => L("一般", "General");
-    public string Search => L("検索", "Search");
+    public string Search => L("検索の候補", "Search results");
     public string Typing => L("打ち方", "How to type");
     public string About => L("このアプリ", "About");
     public string Hotkey => L("呼び出しキー", "Hotkey");
@@ -34,37 +34,15 @@ public sealed class Words(ISettingsHost h)
     public string WebVersion => L("ブラウザ版", "Web version");
     public string SettingsFile => L("設定ファイル", "Settings file");
 
-    // 文章の設定で使う言葉
-    public string S1a => L("", "Open it with");
-    public string S1b => L("で呼び出す。", ".");
-    public string S2a => L("パソコンの起動時に", "When I log in,");
-    public string Start => L("始める", "start");
-    public string NoStart => L("始めない", "don’t start");
-    public string S3a => L("", "After");
-    public string S3b => L("文字打つと、候補を", "letters, show up to");
-    public string S3c => L("個まで出す。", "results.");
-    public string S4a => L("候補に出すのは", "Look for");
-    public string S5a => L("ファイルだけを探すときは、はじめに", "For files only, type");
-    public string S5b => L("と打つ。", "first.");
-    public string S6a => L("新しいバージョンが出たら", "When there is a new version,");
-    public string Tell => L("知らせる", "tell me");
-    public string NoTell => L("知らせない", "don’t tell me");
-    public string StartName => S2a + " " + Start;
-    public string NoStartName => S2a + " " + NoStart;
-    public string TellName => S6a + " " + Tell;
-    public string NoTellName => S6a + " " + NoTell;
-    public string End => L("。", ".");
-
-    // 小さなパソコンの設定で使う言葉
-    public string Letters => L("文字目から", "letters to start");
-    public string Example => L("打ち方を見る", "How to type");
-    public string PrefixShort => L("ファイルだけの合図", "Files only");
-    public string CountShort => L("候補\nの数", "Rows");
-    public string AutoShort => L("起動時に開始", "Start at login");
-    public string NotifyShort => L("更新を知らせる", "Notify of updates");
-    public string LookShort => L("見た目と言語", "Look, language");
-    public string UsageShort => L("よく開くものの記録を消す", "Forget what I open often");
-    public string HiddenShort => L("出さない候補を戻す", "Show hidden results");
+    public string ChangeKey => L("キーを変える", "Change");
+    public string Cancel => L("やめる", "Cancel");
+    public string StartUpdate => L("起動と更新", "Startup and updates");
+    public string More => L("そのほか", "More");
+    public string Space => L("+ 空白", "+ space");
+    public string Usage => L("よく開くものの記録", "What I open often");
+    public string Clear => L("消す", "Forget");
+    public string Hidden => L("出さないようにした候補", "Hidden results");
+    public string Restore => L("戻す", "Show again");
 }
 
 /// <summary>設定画面の中身。値は本体 (<see cref="ISettingsHost"/>) が持ち、ここは見せる形にするだけ。</summary>
@@ -82,11 +60,11 @@ public sealed class SettingsModel : INotifyPropertyChanged
     // ===================== 呼び出しキー =====================
     bool capturing;
     string problem = "";
-    public bool Capturing { get => capturing; set { if (capturing == value) return; capturing = value; Changed(); Changed(nameof(KeyReads)); Changed(nameof(KeyText)); } }
+    public bool Capturing { get => capturing; set { if (capturing == value) return; capturing = value; Changed(); Changed(nameof(KeyReads)); Changed(nameof(KeyButton)); } }
     string Shown => h.ActiveHotkey ?? h.Hotkey;
     public IReadOnlyList<string> Keys => [.. Shown.Split('+').Select(k => KeyNames.Label(k.Trim(), h.System))];
     public string KeyReads => T.Hotkey + " " + (Capturing ? T.PressKeys : string.Join(" + ", Keys));
-    public string KeyText => Capturing ? T.PressKeys : string.Join(h.System == System3.Mac ? " " : " + ", Keys);
+    public string KeyButton => Capturing ? T.Cancel : T.ChangeKey;
     public bool CanResetKey => !string.Equals(h.Hotkey, h.DefaultHotkey, StringComparison.OrdinalIgnoreCase);
     public string ResetKeyText => L($"{Names(h.DefaultHotkey)} に戻す", $"Back to {Names(h.DefaultHotkey)}");
     string Names(string hotkey) => string.Join(h.System == System3.Mac ? " " : "+", hotkey.Split('+').Select(k => KeyNames.Label(k, h.System)));
@@ -103,11 +81,10 @@ public sealed class SettingsModel : INotifyPropertyChanged
     {
         bool ok = h.TrySetHotkey(hotkey);
         problem = ok ? "" : L($"{Names(hotkey)} は、ほかのアプリが使っています", $"{Names(hotkey)} is used by another app");
-        foreach (var n in new[] { nameof(Keys), nameof(KeyReads), nameof(KeyText), nameof(CanResetKey), nameof(KeyProblem) }) Changed(n);
+        foreach (var n in new[] { nameof(Keys), nameof(KeyReads), nameof(CanResetKey), nameof(KeyProblem) }) Changed(n);
     }
 
-    public bool AutoStart { get => h.AutoStart; set { h.AutoStart = value; Changed(); Changed(nameof(NoAutoStart)); } }
-    public bool NoAutoStart { get => !h.AutoStart; set { if (value) AutoStart = false; } }
+    public bool AutoStart { get => h.AutoStart; set { h.AutoStart = value; Changed(); } }
 
     // ===================== 検索 =====================
     public bool Apps { get => h.SearchApps; set { h.SearchApps = value; Changed(); } }
@@ -132,7 +109,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
             var p = new string([.. value.Where(c => !char.IsWhiteSpace(c) && !char.IsControl(c)).Take(12)]);
             p = p.Length > 0 ? p : "f";
             if (p != h.FilePrefix) h.FilePrefix = p;
-            Changed(); Changed(nameof(Ways)); Changed(nameof(MoreWays));
+            Changed(); Changed(nameof(Ways));
         }
     }
     public bool HasUsage => h.HasUsage;
@@ -161,24 +138,20 @@ public sealed class SettingsModel : INotifyPropertyChanged
         }
     }
 
-    /// <summary>文章の設定で、下に並べる打ち方。</summary>
-    public IReadOnlyList<Way> MoreWays => [.. Ways.Skip(2)];
-
     // ===================== このアプリ =====================
     UpdateInfo? found;
     string state = "";
     bool busy;
     public string AppName => h.AppName;
-    public string AboutName => T.About + (HasUpdate ? " " + state : "");
     public bool HasUpdate => found != null;
     public bool Busy { get => busy; private set { busy = value; Changed(); } }
-    public string VersionText => "v" + h.Version + (state.Length > 0 ? "  ·  " + state : "");
+    public string VersionText => L("バージョン ", "Version ") + h.Version;
+    public string StateText => state;
     public string News => found?.Notes ?? "";
     public string UpdateButton => HasUpdate ? L("更新する", "Update") : L("更新を確認", "Check for updates");
-    public bool CheckUpdates { get => h.CheckUpdates; set { h.CheckUpdates = value; Changed(); Changed(nameof(NoCheckUpdates)); } }
-    public bool NoCheckUpdates { get => !h.CheckUpdates; set { if (value) CheckUpdates = false; } }
+    public bool CheckUpdates { get => h.CheckUpdates; set { h.CheckUpdates = value; Changed(); } }
 
-    void State(string s) { state = s; foreach (var n in new[] { nameof(VersionText), nameof(AboutName), nameof(HasUpdate), nameof(News), nameof(UpdateButton) }) Changed(n); }
+    void State(string s) { state = s; foreach (var n in new[] { nameof(StateText), nameof(HasUpdate), nameof(News), nameof(UpdateButton) }) Changed(n); }
     public void SetFound(UpdateInfo info) { found = info; State(L($"v{info.Version} があります", $"v{info.Version} is available")); }
 
     public async Task UpdateAsync()

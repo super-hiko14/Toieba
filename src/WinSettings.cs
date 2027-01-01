@@ -29,7 +29,7 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
     {
         Start();
         var host = new WinSettings(launcher, cfg);
-        SettingsBase w = Environment.GetEnvironmentVariable("TOIEBA_PLAN") == "2" ? new WordsWindow(host) : new DeskWindow(host);   // 見比べる間だけ
+        SettingsBase w = new SettingsWindow(host);
         var keys = new KeyFilter(w);
         global::System.Windows.Forms.Application.AddMessageFilter(keys);
         w.Closed += (_, _) => global::System.Windows.Forms.Application.RemoveMessageFilter(keys);
