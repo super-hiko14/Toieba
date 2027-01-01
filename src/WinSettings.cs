@@ -98,7 +98,7 @@ sealed class WinSettings(LauncherForm launcher, AppSettings cfg) : ISettingsHost
     public string Hotkey => cfg.Hotkey;
     public string? ActiveHotkey => launcher.ActiveHotkey;
     public string DefaultHotkey => "Alt+Space";
-    public bool TrySetHotkey(string hotkey) => launcher.TrySetHotkey(hotkey);
+    public Task<bool> TrySetHotkeyAsync(string hotkey) => Task.FromResult(launcher.TrySetHotkey(hotkey));
     public void SuspendHotkey() => launcher.SuspendHotkey();
     public void ResumeHotkey() => launcher.ResumeHotkey();
     public string? Describe(KeyCombo k)

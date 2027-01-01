@@ -37,6 +37,8 @@ sealed partial class AppSettings
     /// <summary>「インストールせずに使う」を選んだ exe の場所 (ここから開いたときはセットアップ画面を出さない)。</summary>
     public string? PortablePath { get; set; }
 
+    /// <summary>はじめて開いた (設定ファイルがまだなかった)。</summary>
+    [JsonIgnore] public bool FirstRun { get; private set; }
     [JsonIgnore] public bool ShowOnStart { get; private set; }
     [JsonIgnore] public bool DevTools { get; private set; }
     [JsonIgnore] public bool Stay { get; private set; }
@@ -44,9 +46,11 @@ sealed partial class AppSettings
     /// <summary>--url / --hotkey で一時的に変えたか (そのときは設定ファイルに書き戻さない)。</summary>
     [JsonIgnore] public bool Overridden { get; private set; }
 
-    static string ConfigDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Toieba");
+    /// <summary>まだフォルダがなくても、あるはずの場所を返す (Linux ではないことがある)。</summary>
+    static string Folder(Environment.SpecialFolder f) => Environment.GetFolderPath(f, Environment.SpecialFolderOption.DoNotVerify);
+    static string ConfigDir => Path.Combine(Folder(Environment.SpecialFolder.ApplicationData), "Toieba");
     public static string ConfigPath => Path.Combine(ConfigDir, "settings.json");
-    public static string DataDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Toieba");
+    public static string DataDir => Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData), "Toieba");
 
     static readonly JsonSerializerOptions Json = new()
     {
@@ -60,7 +64,7 @@ sealed partial class AppSettings
         try
         {
             if (File.Exists(ConfigPath)) s = (JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(ConfigPath), Json) ?? s).Migrate();
-            else { Directory.CreateDirectory(ConfigDir); File.WriteAllText(ConfigPath, JsonSerializer.Serialize(s, Json)); }
+            else { s.FirstRun = true; Directory.CreateDirectory(ConfigDir); File.WriteAllText(ConfigPath, JsonSerializer.Serialize(s, Json)); }
         }
         catch (Exception) { /* 読めなければ既定値で動かす */ }
 

@@ -94,7 +94,7 @@ public abstract class SettingsBase : Window
     protected virtual void Held(KeyModifiers m) { }
 
     protected void OnKeyRow(object? s, RoutedEventArgs e) { if (Model.Capturing) EndCapture(); else StartCapture(); }
-    protected void OnResetKey(object? s, RoutedEventArgs e) { EndCapture(); Model.SetKey(Host.DefaultHotkey); KeyHome?.Focus(); }
+    protected async void OnResetKey(object? s, RoutedEventArgs e) { KeyHome?.Focus(); await SetAsync(Host.DefaultHotkey); }
 
     void StartCapture()
     {
@@ -146,8 +146,15 @@ public abstract class SettingsBase : Window
     {
         var key = Host.Describe(combo);
         if (key == null) { Model.NeedsModifier(); return; }
-        EndCapture();
-        Model.SetKey(key);
+        _ = SetAsync(key);
+    }
+
+    async Task SetAsync(string key)
+    {
+        Model.Capturing = false;
+        Model.KeyProblem = "";
+        await Model.SetKeyAsync(key);
+        Host.ResumeHotkey();   // 使えないキーだったら、前のキーに戻す
     }
 
     // ===================== そのほか =====================

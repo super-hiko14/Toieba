@@ -32,7 +32,7 @@ public interface ISettingsHost
     string? ActiveHotkey { get; }
     string DefaultHotkey { get; }
     /// <summary>組み合わせを登録する。使えなければ false で、前のキーのまま。</summary>
-    bool TrySetHotkey(string hotkey);
+    Task<bool> TrySetHotkeyAsync(string hotkey);
     /// <summary>押されたキーを、設定ファイルに書く形にする。使えないキーなら null。</summary>
     string? Describe(KeyCombo combo);
     /// <summary>キーを聞いている間は、登録してあるキーを外しておく。</summary>
