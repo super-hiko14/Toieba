@@ -1,0 +1,98 @@
+<ui:SettingsBase xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="using:Toieba.Ui"
+        x:Class="Toieba.Ui.DeskWindow" x:DataType="ui:SettingsModel"
+        Title="{Binding T.Title}" Icon="avares://Toieba.Ui/Assets/icon.png"
+        Width="776" SizeToContent="Height" CanResize="False" CanMaximize="False" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Body}" Foreground="{DynamicResource Ink}" FontFamily="{DynamicResource Face}" FontSize="14" FontWeight="Medium">
+  <Window.Styles>
+    <StyleInclude Source="avares://Toieba.Ui/Theme.axaml" />
+    <StyleInclude Source="avares://Toieba.Ui/Desk.axaml" />
+  </Window.Styles>
+
+  <ScrollViewer x:Name="Body">
+    <StackPanel Margin="24,20,24,16">
+      <Grid ColumnDefinitions="426,10,34,*" RowDefinitions="Auto,8,34">
+        <!-- 画面 -->
+        <ui:PixelBox Fill="{DynamicResource Card}" Edge="{DynamicResource BodyEdge}" Padding="4">
+          <StackPanel Height="295">
+            <Grid ColumnDefinitions="Auto,Auto,*" Height="44" Margin="12,0">
+              <TextBlock x:Name="Typed" FontSize="18" VerticalAlignment="Center" />
+              <Rectangle Grid.Column="1" Width="2" Height="20" Margin="2,0" Fill="{DynamicResource Ink}" />
+              <TextBlock x:Name="Does" Grid.Column="2" FontSize="12" Foreground="{DynamicResource Sub}" TextAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="10,0,0,0" AutomationProperties.LiveSetting="Polite" />
+            </Grid>
+            <Border Height="2" Background="{DynamicResource Line}" />
+            <ItemsControl x:Name="Hits">
+              <ItemsControl.ItemTemplate><DataTemplate x:DataType="ui:Hit">
+                <Panel Height="27">
+                  <Border Background="{DynamicResource AccentSoft}" IsVisible="{Binding Picked}" />
+                  <Grid ColumnDefinitions="44,*,Auto" Margin="8,0,12,0">
+                    <ui:Art NameOfArt="{Binding Art}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding Where}" FontSize="11.5" Foreground="{DynamicResource Sub}" VerticalAlignment="Center" />
+                  </Grid>
+                </Panel>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ui:PixelBox>
+
+        <!-- 候補の数。出る行の高さに並んでいる -->
+        <Canvas Grid.Column="2" AutomationProperties.Name="{Binding T.Count}">
+          <TextBlock Canvas.Top="10" Width="34" TextAlignment="Center" FontSize="12" LineHeight="16" Text="{Binding T.CountShort}" />
+          <RadioButton GroupName="count" Theme="{StaticResource Num}" Content="3" IsChecked="{Binding Count3}" AutomationProperties.Name="{Binding T.Count, StringFormat='{}{0} 3'}" Height="30" Canvas.Top="106" />
+          <RadioButton GroupName="count" Theme="{StaticResource Num}" Content="5" IsChecked="{Binding Count5}" AutomationProperties.Name="{Binding T.Count, StringFormat='{}{0} 5'}" Height="30" Canvas.Top="160" />
+          <RadioButton GroupName="count" Theme="{StaticResource Num}" Content="8" IsChecked="{Binding Count8}" AutomationProperties.Name="{Binding T.Count, StringFormat='{}{0} 8'}" Height="30" Canvas.Top="241" />
+        </Canvas>
+
+        <!-- 候補に出すもの -->
+        <Grid Grid.Column="3" Margin="16,0,0,0" ColumnDefinitions="*,*" RowDefinitions="*,*,*" ColumnSpacing="8" RowSpacing="8">
+          <ToggleButton Grid.Column="0" Grid.Row="0" Theme="{StaticResource Lamp}" IsChecked="{Binding Apps}" AutomationProperties.Name="{Binding T.Apps}"><StackPanel Spacing="4" VerticalAlignment="Center"><ui:Art NameOfArt="app" Zoomed="1.5" Faded="{Binding !Apps}" HorizontalAlignment="Center" /><TextBlock Text="{Binding T.Apps}" HorizontalAlignment="Center" /></StackPanel></ToggleButton>
+          <ToggleButton Grid.Column="1" Grid.Row="0" Theme="{StaticResource Lamp}" IsChecked="{Binding Settings}" AutomationProperties.Name="{Binding T.SysSettings}"><StackPanel Spacing="4" VerticalAlignment="Center"><ui:Art NameOfArt="gear" Zoomed="1.5" Faded="{Binding !Settings}" HorizontalAlignment="Center" /><TextBlock Text="{Binding T.SysSettings}" HorizontalAlignment="Center" /></StackPanel></ToggleButton>
+          <ToggleButton Grid.Column="0" Grid.Row="1" Theme="{StaticResource Lamp}" IsChecked="{Binding Folders}" AutomationProperties.Name="{Binding T.Folders}"><StackPanel Spacing="4" VerticalAlignment="Center"><ui:Art NameOfArt="folder" Zoomed="1.5" Faded="{Binding !Folders}" HorizontalAlignment="Center" /><TextBlock Text="{Binding T.Folders}" HorizontalAlignment="Center" /></StackPanel></ToggleButton>
+          <ToggleButton Grid.Column="1" Grid.Row="1" Theme="{StaticResource Lamp}" IsChecked="{Binding Files}" AutomationProperties.Name="{Binding T.Files}"><StackPanel Spacing="4" VerticalAlignment="Center"><ui:Art NameOfArt="file" Zoomed="1.5" Faded="{Binding !Files}" HorizontalAlignment="Center" /><TextBlock Text="{Binding T.Files}" HorizontalAlignment="Center" /></StackPanel></ToggleButton>
+          <ToggleButton Grid.Column="0" Grid.Row="2" Theme="{StaticResource Lamp}" IsChecked="{Binding Web}" AutomationProperties.Name="{Binding T.Web}"><StackPanel Spacing="4" VerticalAlignment="Center"><ui:Art NameOfArt="globe" Zoomed="1.5" Faded="{Binding !Web}" HorizontalAlignment="Center" /><TextBlock Text="{Binding T.Web}" HorizontalAlignment="Center" /></StackPanel></ToggleButton>
+          <StackPanel Grid.Column="1" Grid.Row="2" Spacing="7" VerticalAlignment="Center">
+            <TextBox Classes="cell" Text="{Binding Prefix, Mode=OneWay}" LostFocus="OnPrefixDone" KeyDown="OnPrefixKey" GotFocus="OnPrefixFocus" AutomationProperties.Name="{Binding T.Prefix}" />
+            <TextBlock Text="{Binding T.PrefixShort}" FontSize="13" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <RadioButton GroupName="min" Theme="{StaticResource Num}" Content="1" IsChecked="{Binding Min1}" AutomationProperties.Name="{Binding T.MinChars, StringFormat='{}{0} 1'}" /><RadioButton GroupName="min" Theme="{StaticResource Num}" Content="2" IsChecked="{Binding Min2}" AutomationProperties.Name="{Binding T.MinChars, StringFormat='{}{0} 2'}" /><RadioButton GroupName="min" Theme="{StaticResource Num}" Content="3" IsChecked="{Binding Min3}" AutomationProperties.Name="{Binding T.MinChars, StringFormat='{}{0} 3'}" />
+            <TextBlock Text="{Binding T.Letters}" FontSize="13" VerticalAlignment="Center" Margin="4,0,0,0" />
+          </StackPanel>
+          <Button Grid.Column="2" Theme="{StaticResource Push}" Click="OnExample" Content="{Binding T.Example}" />
+        </Grid>
+        <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" />
+      </Grid>
+
+      <Border Height="2" Background="{DynamicResource BodyEdge}" Opacity=".35" Margin="0,16,0,12" />
+
+      <Grid ColumnDefinitions="Auto,*">
+        <StackPanel Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="10" Height="22">
+            <TextBlock Text="{Binding T.Hotkey}" VerticalAlignment="Center" FontSize="13" />
+            <TextBlock Text="{Binding KeyText}" VerticalAlignment="Center" FontWeight="Bold" />
+            <Button Theme="{StaticResource Link}" Click="OnResetKey" IsVisible="{Binding CanResetKey}" Content="{Binding ResetKeyText}" />
+          </StackPanel>
+          <TextBlock Classes="bad" Text="{Binding KeyProblem}" IsVisible="{Binding KeyProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+          <Button x:Name="KeyRow" Theme="{StaticResource Bare}" Click="OnKeyRow" AutomationProperties.Name="{Binding KeyReads}"><ui:Keyboard x:Name="Board" /></Button>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Margin="20,30,0,0" Spacing="8">
+          <ToggleButton Theme="{StaticResource Lamp}" Height="48" IsChecked="{Binding AutoStart}" AutomationProperties.Name="{Binding T.AutoStart}"><StackPanel Orientation="Horizontal" Spacing="10"><ui:Art NameOfArt="power" Faded="{Binding !AutoStart}" VerticalAlignment="Center" /><TextBlock Text="{Binding T.AutoShort}" VerticalAlignment="Center" /></StackPanel></ToggleButton>
+          <ToggleButton Theme="{StaticResource Lamp}" Height="48" IsChecked="{Binding CheckUpdates}" AutomationProperties.Name="{Binding T.Notify}"><StackPanel Orientation="Horizontal" Spacing="10"><ui:Art NameOfArt="talk" Faded="{Binding !CheckUpdates}" VerticalAlignment="Center" /><TextBlock Text="{Binding T.NotifyShort}" VerticalAlignment="Center" /></StackPanel></ToggleButton>
+          <Button Theme="{StaticResource Push}" Height="48" Click="OnOpen" Tag="Look" AutomationProperties.Name="{Binding T.Look}"><StackPanel Orientation="Horizontal" Spacing="10"><ui:Art NameOfArt="palette" VerticalAlignment="Center" /><TextBlock Text="{Binding T.LookShort}" VerticalAlignment="Center" /></StackPanel></Button>
+        </StackPanel>
+      </Grid>
+
+      <WrapPanel ItemSpacing="18" LineSpacing="2" Margin="0,16,0,0">
+        <TextBlock FontSize="12.5" VerticalAlignment="Center" Text="{Binding VersionText}" AutomationProperties.LiveSetting="Polite" />
+        <Button Theme="{StaticResource Link}" Click="OnUpdate" IsEnabled="{Binding !Busy}" Content="{Binding UpdateButton}" />
+        <Button Theme="{StaticResource Link}" Click="OnOpen" Tag="DownloadPage" Content="{Binding T.DownloadPage}" /><Button Theme="{StaticResource Link}" Click="OnOpen" Tag="WebVersion" Content="{Binding T.WebVersion}" /><Button Theme="{StaticResource Link}" Click="OnOpen" Tag="SettingsFile" Content="{Binding T.SettingsFile}" />
+        <Button Theme="{StaticResource Link}" Click="OnResetUsage" IsEnabled="{Binding HasUsage}" Content="{Binding T.ResetUsage}" />
+        <Button Theme="{StaticResource Link}" Click="OnResetHidden" IsEnabled="{Binding HasHidden}" AutomationProperties.Name="{Binding T.ResetHidden}"><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="{Binding T.ResetHidden}" /><TextBlock Text="{Binding HiddenText}" /></StackPanel></Button>
+      </WrapPanel>
+      <TextBlock FontSize="13" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding News}" IsVisible="{Binding HasUpdate}" />
+    </StackPanel>
+  </ScrollViewer>
+</ui:SettingsBase>

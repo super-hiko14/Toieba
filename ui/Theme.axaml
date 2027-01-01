@@ -32,7 +32,7 @@
           <SolidColorBrush x:Key="KeyEdge" Color="#45423B" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
-      <!-- テーマカラーから作る色。SettingsWindow が入れ替える -->
+      <!-- テーマカラーから作る色。SettingsBase が入れ替える -->
       <SolidColorBrush x:Key="Accent" Color="#95AF9D" />
       <SolidColorBrush x:Key="On" Color="#7E9686" />
       <SolidColorBrush x:Key="AccentInk" Color="#68806F" />
