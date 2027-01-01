@@ -44,6 +44,7 @@ def full(n): time.sleep(.5); ImageGrab.grab().save(f'{out}/{n}.png')
 def state(t):
     P('==',t); P(ps("$i=(Get-Item '%s').VersionInfo; $i.ProductName+' '+$i.FileVersion; $u=Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Toieba'; $u.DisplayName+' '+$u.DisplayVersion; 'run '+(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run').Toieba"%exe).replace('\r\n',' / '))
     P('menu',[f for f in os.listdir(menu) if 'トイエバ' in f or 'oieba' in f],'pins',os.listdir(pins) if os.path.isdir(pins) else None); P('cfg',json.dumps(cfg(),ensure_ascii=False))
+os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--lang=ja'
 def front(h): u.SetForegroundWindow(h); time.sleep(.4)
 # --- 1.4.0 を、日本語の Windows で入れたのと同じ形にする
 start(old); h=until(lambda:find('トイエバ セットアップ'),25); time.sleep(1); front(h); key('enter'); time.sleep(5); key('enter'); time.sleep(1); key('esc'); time.sleep(1); kill()
@@ -70,14 +71,14 @@ P('settings',title(h) if h else None); front(h); full('2settings')
 x0,y0,x1,y1=rect(h); P('rect',rect(h)); move(0,0)
 # 左下の文字が「更新を確認」/「今すぐ更新」。幅は少しずつ試す
 def foot():
-    for dx in (120,150,180,100): yield x0+dx,y1-28
+    a=rect(h); yield a[0]+160,a[3]-42
 for n in ('3found','4downloading'):
     for X,Y in list(foot())[:1]: move(X,Y); time.sleep(.3); click()
     time.sleep(3 if n=='3found' else 8); full(n)
 s=until(lambda:find('トイエバapp セットアップ'),15); P('setup by itself',bool(s))
 if not s: start(new); s=until(lambda:find('トイエバapp セットアップ'),25)
 time.sleep(1.5); front(s); shot(s,'5setup'); full('5setup-full'); key('enter'); time.sleep(4); full('6a'); time.sleep(5); full('6moved')
-fg=u.GetForegroundWindow(); P('front window',title(fg)); shot(fg,'6moved-only'); key('enter'); time.sleep(2); full('7box'); state('after')
+fg=u.GetForegroundWindow(); P('front window',title(fg)); shot(fg,'6moved-only'); full('6bar'); key('enter'); time.sleep(2); full('7box'); state('after')
 c=cfg(); P('cfg same',{k:(before.get(k),c.get(k)) for k in set(before)|set(c) if before.get(k)!=c.get(k)})
 key('esc'); time.sleep(1); key('alt','space'); time.sleep(1.5); key('ctrl','b'); time.sleep(1.5); full('8bookmarks'); key('esc'); key('esc'); time.sleep(1)
 u.keybd_event(0x5B,0,0,0); u.keybd_event(0x5B,0,2,0); time.sleep(3); full('9start'); key('esc'); time.sleep(1)
@@ -86,6 +87,7 @@ for f in os.listdir(pins) if os.path.isdir(pins) else []: P(f,ps("(New-Object -C
 kill(); subprocess.Popen([exe]); time.sleep(9); P('shown again',bool(find('トイエバapp')) ); full('a-second')
 # エクスプローラーを開き直したあとのタスクバー
 ps('Stop-Process -Name explorer -Force'); time.sleep(10); full('b-taskbar')
+P('web',ps('(Invoke-WebRequest https://super-hiko14.com/monooki/toieba-windows/version.json -UseBasicParsing).Content'))
 # 引き返す: 1.4.0 をもう一度入れる
 start(old); h=until(lambda:find('トイエバ セットアップ'),25); time.sleep(1); front(h); shot(h,'c-back'); key('enter'); time.sleep(7); full('c-back2'); key('enter'); time.sleep(1); state('back to 1.4.0')
 subprocess.run(['taskkill','/f','/im','Toieba.exe'],capture_output=True)
