@@ -1,35 +1,36 @@
   Determining projects to restore...
-  Restored /Users/runner/work/Toieba/Toieba/ui/Toieba.Ui.csproj (in 4.36 sec).
-  Restored /Users/runner/work/Toieba/Toieba/desktop/Toieba.Desktop.csproj (in 9 sec).
+  Restored /Users/runner/work/Toieba/Toieba/ui/Toieba.Ui.csproj (in 4.33 sec).
+  Restored /Users/runner/work/Toieba/Toieba/desktop/Toieba.Desktop.csproj (in 7.69 sec).
   Toieba.Ui -> /Users/runner/work/Toieba/Toieba/ui/bin/Release/net10.0/Toieba.Ui.dll
 /Users/runner/work/Toieba/Toieba/desktop/Program.cs(47,20): warning AVA2003: ApplicationLifetime is cast to 'IClassicDesktopStyleApplicationLifetime' without a type check. The lifetime may be null (designer previewer, unit tests, setup without a lifetime) or of another type (mobile, browser). Use pattern matching and handle the other cases. [/Users/runner/work/Toieba/Toieba/desktop/Toieba.Desktop.csproj]
 /Users/runner/work/Toieba/Toieba/desktop/Program.cs(103,13): warning CA1416: This call site is reachable on all platforms. 'File.SetUnixFileMode(string, UnixFileMode)' is unsupported on: 'windows'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [/Users/runner/work/Toieba/Toieba/desktop/Toieba.Desktop.csproj]
   Toieba.Desktop -> /Users/runner/work/Toieba/Toieba/desktop/bin/Release/net10.0/osx-arm64/toieba-app.dll
   Optimizing assemblies for size may change the behavior of the app. Be sure to test after publishing. See: https://aka.ms/dotnet-illink
   Optimizing assemblies for size. This process might take a while.
-  Toieba.Desktop -> /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.uRKGXGsDHJ/disk/Toieba app.app/Contents/MacOS/
+  Toieba.Desktop -> /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.2IGG9nPAer/disk/Toieba app.app/Contents/MacOS/
 created: /Users/runner/work/Toieba/Toieba/macout/toieba-app-mac-arm64.dmg
-total 79120
--rw-r--r--@ 1 runner  staff  21061639 Jan  1 14:27 toieba-app-mac-arm64.dmg
--rw-r--r--  1 runner  staff  18448128 Jan  1 14:27 toieba-app-mac-arm64.zip
+total 78504
+-rw-r--r--@ 1 runner  staff  21061287 Jan  1 16:03 toieba-app-mac-arm64.dmg
+-rw-r--r--  1 runner  staff  18448315 Jan  1 16:03 toieba-app-mac-arm64.zip
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
 /dev/disk5s1        	Apple_HFS                      	/Volumes/トイエバapp
 total 8
-drwxr-xr-x  4 runner  staff  204 Jan  1 14:27 .
-drwxr-xr-x  4 root    wheel  128 Jan  1 14:28 ..
-lrwxr-xr-x  1 runner  staff   13 Jan  1 14:27 Applications -> /Applications
-drwxr-xr-x  3 runner  staff  102 Jan  1 14:27 Toieba app.app
-1.0.0
+drwxr-xr-x  4 runner  staff  204 Jan  1 16:03 .
+drwxr-xr-x  4 root    wheel  128 Jan  1 16:03 ..
+lrwxr-xr-x  1 runner  staff   13 Jan  1 16:03 Applications -> /Applications
+drwxr-xr-x  3 runner  staff  102 Jan  1 16:02 Toieba app.app
+1.0.0 Beta
 page 200
 allowed 0 Error Domain=UNErrorDomain Code=1 "Notifications are not allowed for this application" UserInfo={NSLocalizedDescription=Notifications are not allowed for this application}
-2027-01-01 14:28:44.085 Df usernoted[364:2462] [com.apple.unc:application] Sending request for permission for com.super-hiko14.toieba-app with path /Users/runner/Applications/Toieba app.app
-2027-01-01 14:28:44.089 Df usernoted[364:2462] [com.apple.unc:application] <NotificationRecord app:"com.apple.notificationcenter.askpermissions" ident:"9C38-FCCD" req:"com.super-hiko14.toieba-app" uuid:"2CFD039F" source:"2EB44E2E"> successfully processed by pipeline, scheduled for delivery.
-2027-01-01 14:28:44.190 Df usernoted[364:2845] [com.apple.unc:application] Delivering <NotificationRecord app:"com.apple.notificationcenter.askpermissions" ident:"9C38-FCCD" req:"com.super-hiko14.toieba-app" uuid:"2CFD039F" source:"2EB44E2E"> to [ .alert ]: shouldDeliver: true, updatedExisting: false
-2027-01-01 14:28:44.190 Df usernoted[364:2845] [com.apple.unc:application] Presenting <NotificationRecord app:"com.apple.notificationcenter.askpermissions" ident:"9C38-FCCD" req:"com.super-hiko14.toieba-app" uuid:"2CFD039F" source:"2EB44E2E"> as alert (["badge", "sound", "alert"])
-2073 /Users/runner/Applications/Toieba app.app/Contents/MacOS/toieba-app
-2544 TextEdit
+2027-01-01 16:04:00.740 Df usernoted[405:28a8] [com.apple.unc:application] Sending request for permission for com.super-hiko14.toieba-app with path /Users/runner/Applications/Toieba app.app
+2027-01-01 16:04:00.746 Df usernoted[405:28a8] [com.apple.unc:application] <NotificationRecord app:"com.apple.notificationcenter.askpermissions" ident:"9C38-FCCD" req:"com.super-hiko14.toieba-app" uuid:"4B70E674" source:"56C41D8A"> successfully processed by pipeline, scheduled for delivery.
+2027-01-01 16:04:00.854 Df usernoted[405:28a8] [com.apple.unc:application] Delivering <NotificationRecord app:"com.apple.notificationcenter.askpermissions" ident:"9C38-FCCD" req:"com.super-hiko14.toieba-app" uuid:"4B70E674" source:"56C41D8A"> to [ .alert ]: shouldDeliver: true, updatedExisting: false
+2027-01-01 16:04:00.854 Df usernoted[405:28a8] [com.apple.unc:application] Presenting <NotificationRecord app:"com.apple.notificationcenter.askpermissions" ident:"9C38-FCCD" req:"com.super-hiko14.toieba-app" uuid:"4B70E674" source:"56C41D8A"> as alert (["badge", "sound", "alert"])
+2128 /Users/runner/Applications/Toieba app.app/Contents/MacOS/toieba-app
+2755 TextEdit
+/dev/disk5s1        	Apple_HFS                      	/Volumes/トイエバapp
 232, 29, 560, 676
 window 232 29
 <?xml version="1.0" encoding="UTF-8"?>
@@ -42,9 +43,9 @@ window 232 29
   <key>ProcessType</key><string>Interactive</string>
 </dict></plist>
 /Users/runner/Library/LaunchAgents/com.super-hiko14.toieba-app.plist: OK
-1.0.1
+1.0.1 Beta
 Toieba app.app
 signed-ok
 {"url":"http://127.0.0.1:8099/monooki/toieba/"}
-3072 /Users/runner/Applications/Toieba app.app/Contents/MacOS/toieba-app
+3501 /Users/runner/Applications/Toieba app.app/Contents/MacOS/toieba-app
 Retired
