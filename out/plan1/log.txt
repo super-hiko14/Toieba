@@ -1,4 +1,4 @@
-rect (564, 148, 1356, 883)
+rect (564, 188, 1356, 844)
 OK ファイル on・8個・3文字
 OK Ctrl+Shift+K
 OK Esc でやめても窓は残る
@@ -20,10 +20,10 @@ ControlType.RadioButton | 何文字目から出すか 2 | False
 ControlType.RadioButton | 何文字目から出すか 3 | True
 ControlType.Button | 打ち方を見る | 
 ControlType.Button | 呼び出しキー Alt + Space | 
+ControlType.Button | 更新を確認 | 
 ControlType.Button | パソコンの起動時に開始 | Off
 ControlType.Button | 新しいバージョンを知らせる | Off
 ControlType.Button | 見た目と言語 | 
-ControlType.Button | 更新を確認 | 
 ControlType.Button | ダウンロードページ | 
 ControlType.Button | ブラウザ版 | 
 ControlType.Button | 設定ファイル | 
@@ -33,4 +33,4 @@ ControlType.Button | 出さないようにした候補を戻す |
 OK 見た目と言語で入力欄が出る トイエバ
 OK Esc で閉じる
 OK Alt+Space で入力欄
-small (244, 4, 1036, 668)
+small (244, 8, 1036, 664)
